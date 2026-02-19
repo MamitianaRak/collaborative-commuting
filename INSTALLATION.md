@@ -1,4 +1,4 @@
-# ⚠️ Instructions d'installation
+#  Instructions d'installation
 
 ## Problème d'installation automatique
 
@@ -97,4 +97,4 @@ Vous devriez voir tous les packages listés dans package.json.
 Si vous rencontrez des problèmes, consultez:
 - La documentation officielle de Vite: https://vitejs.dev/
 - La documentation de React: https://react.dev/
-- Ou demandez de l'aide à vos collègues de groupe
+- Ou demandez de l'aide à vos collègues de groupe comme notre cas

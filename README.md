@@ -2,7 +2,7 @@
 
 Application React pour la plateforme de covoiturage collaboratif.
 
-## 🚀 Technologies
+##  Technologies
 
 - **React 18** - Bibliothèque UI
 - **Vite** - Build tool et dev server
@@ -13,13 +13,13 @@ Application React pour la plateforme de covoiturage collaboratif.
 - **Tailwind CSS** - Styling
 - **date-fns** - Date utilities
 
-## 📦 Installation
+##  Installation
 
 ```bash
 npm install
 ```
 
-## 🏃 Lancement
+##  Lancement
 
 ```bash
 # Mode développement
@@ -32,7 +32,7 @@ npm run build
 npm run preview
 ```
 
-## 📁 Structure du projet
+##  Structure du projet
 
 ```
 src/
@@ -49,7 +49,7 @@ src/
 └── assets/          # Images, icons, etc.
 ```
 
-## 🔑 Fonctionnalités principales
+##  Fonctionnalités principales
 
 - Authentification (Login/Register)
 - Recherche de trajets avec filtres
@@ -59,7 +59,7 @@ src/
 - Système de notation
 - Messagerie (optionnel)
 
-## 🌐 Variables d'environnement
+##  Variables d'environnement
 
 Copier `.env.example` vers `.env` et configurer:
 
@@ -67,6 +67,6 @@ Copier `.env.example` vers `.env` et configurer:
 VITE_API_URL=http://localhost:5000/api
 ```
 
-## 👥 Équipe
+##  Équipe
 
 Projet développé dans le cadre du TPI MBDS 2025-2026

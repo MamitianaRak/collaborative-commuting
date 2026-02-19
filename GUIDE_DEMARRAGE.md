@@ -1,8 +1,8 @@
 # 🚗 CovoitHub - Frontend
 
-## ✅ Projet initialisé avec succès !
+##  Projet initialisé avec succès !
 
-### 📁 Structure du projet
+###  Structure du projet
 
 ```
 collaborative-commuting-front/
@@ -39,7 +39,7 @@ collaborative-commuting-front/
 └── tailwind.config.js
 ```
 
-### 🚀 Étapes suivantes
+###  Étapes suivantes
 
 1. **Installer les dépendances**
    ```bash
@@ -57,7 +57,7 @@ collaborative-commuting-front/
    - Assurez-vous que le backend tourne sur http://localhost:5000
    - Si le port est différent, modifiez `.env`
 
-### 📦 Technologies utilisées
+###  Technologies utilisées
 
 - **React 18** - Bibliothèque UI
 - **Vite** - Build tool ultra-rapide
@@ -68,28 +68,28 @@ collaborative-commuting-front/
 - **Tailwind CSS** - Styling
 - **date-fns** - Manipulation de dates
 
-### 🎨 Fonctionnalités implémentées
+###  Fonctionnalités implémentées
 
 #### Pages
-✅ Accueil avec recherche de trajets  
-✅ Authentification (Login/Register)  
-✅ Recherche de trajets avec filtres  
-✅ Création de trajets  
-✅ Détails d'un trajet avec réservation  
-✅ Dashboard utilisateur  
-✅ Profil utilisateur
+ Accueil avec recherche de trajets  
+ Authentification (Login/Register)  
+ Recherche de trajets avec filtres  
+ Création de trajets  
+ Détails d'un trajet avec réservation  
+ Dashboard utilisateur  
+ Profil utilisateur
 
 #### Composants
-✅ Layout avec Navbar et Footer  
-✅ Composants UI réutilisables (Button, Input, Card, Loading)  
-✅ Cards de trajets  
-✅ Formulaire de recherche
+ Layout avec Navbar et Footer  
+ Composants UI réutilisables (Button, Input, Card, Loading)  
+ Cards de trajets  
+ Formulaire de recherche
 
 #### Services
-✅ Service d'authentification  
-✅ Service de gestion des trajets  
-✅ Service utilisateur  
-✅ Intercepteurs Axios pour les tokens
+ Service d'authentification  
+ Service de gestion des trajets  
+ Service utilisateur  
+ Intercepteurs Axios pour les tokens
 
 ### 🔧 Personnalisation
 
@@ -111,7 +111,7 @@ theme: {
 <Route path="/nouvelle-route" element={<NouveauComposant />} />
 ```
 
-### 📝 À faire pour vos collègues
+###  À faire pour vos collègues
 
 **Backend (collègue 1):**
 - API REST avec Express.js/Node.js
@@ -124,7 +124,7 @@ theme: {
 - Utiliser la même API REST
 - Fonctionnalités similaires au front-end web
 
-### 🐛 Développement
+###  Développement
 
 ```bash
 # Lancer en mode dev
@@ -140,7 +140,7 @@ npm run preview
 npm run lint
 ```
 
-### 📚 Documentation API attendue
+###  Documentation API attendue
 
 Le frontend s'attend à ces endpoints:
 
@@ -165,7 +165,7 @@ Le frontend s'attend à ces endpoints:
 - GET /api/users/:id/bookings
 - POST /api/users/:id/rate
 
-### 🎯 Prochaines améliorations possibles
+###  Prochaines améliorations possibles
 
 - [ ] Système de notifications en temps réel
 - [ ] Messagerie entre utilisateurs
@@ -178,7 +178,7 @@ Le frontend s'attend à ces endpoints:
 - [ ] Internationalisation (i18n)
 - [ ] PWA (Progressive Web App)
 
-### ❓ Besoin d'aide ?
+###  Besoin d'aide ?
 
 Consultez la documentation:
 - [React](https://react.dev/)
@@ -188,4 +188,4 @@ Consultez la documentation:
 
 ---
 
-**Bon développement ! 🚀**
+**Bon développement ! amine48**
