@@ -1,10 +1,10 @@
-# 📋 Spécifications API Backend
+#  Spécifications API Backend
 
 ## Pour le collègue qui développe le Backend
 
 Ce document décrit l'API REST que le frontend attend. Le backend doit implémenter ces endpoints.
 
-## 🔧 Technologies recommandées
+##  Technologies recommandées
 
 - **Node.js** avec **Express.js**
 - **MongoDB** avec **Mongoose**
@@ -12,7 +12,7 @@ Ce document décrit l'API REST que le frontend attend. Le backend doit implémen
 - **bcrypt** pour hasher les mots de passe
 - **CORS** activé
 
-## 📡 Base URL
+##  Base URL
 
 ```
 http://localhost:5000/api
@@ -20,7 +20,7 @@ http://localhost:5000/api
 
 ---
 
-## 🔐 Authentification
+##  Authentification
 
 ### POST /auth/register
 Créer un nouveau compte utilisateur
@@ -76,7 +76,7 @@ Se connecter
 
 ---
 
-## 🚗 Trajets (Rides)
+##  Trajets (Rides)
 
 ### GET /rides/search
 Rechercher des trajets
