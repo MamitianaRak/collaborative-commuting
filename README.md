@@ -1,72 +1,110 @@
-# Collaborative Commuting - Frontend
+# Collaborative Commuting
 
-Application React pour la plateforme de covoiturage collaboratif.
+Plateforme de covoiturage collaborative avec communication P2P (WebRTC).
 
-##  Technologies
+## Description
 
-- **React 18** - Bibliothèque UI
-- **Vite** - Build tool et dev server
-- **React Router** - Routing
-- **Axios** - HTTP client
-- **TanStack Query** - Data fetching & caching
-- **Zustand** - State management
-- **Tailwind CSS** - Styling
-- **date-fns** - Date utilities
+Application de covoiturage permettant aux utilisateurs de proposer et rechercher des trajets en temps réel avec communication pair-à-pair (P2P) via PeerJS.
 
-##  Installation
+## Architecture
+
+- **Backend**: NestJS + MongoDB + PeerJS Server
+- **Frontend Mobile**: React Native (Expo) + TypeScript
+- **Frontend Web**: (À venir)
+
+## Installation
+
+### Prérequis
+
+- Node.js 16+ et npm/yarn
+- MongoDB
+- Android Studio (pour émulateur Android) ou appareil physique
+- Expo Go app (pour tests sur appareil réel)
+
+## Mobile (React Native)
+
+### Installation
 
 ```bash
-npm install
+cd mobile
+yarn install
 ```
 
-##  Lancement
+### Configuration
+
+Créer un fichier `.env` basé sur `.env.example` :
+
+```bash
+cp .env.example .env
+```
+
+**Note**: Pour Android emulator, utilisez `http://10.0.2.2:5000/api` au lieu de `localhost` si ça marche pas
+
+### Lancement
+
+```bash
+# Démarrer le serveur de développement
+yarn start
+
+# Ou directement sur Android
+yarn android
+
+# Ou sur iOS
+yarn ios
+```
+
+## Backend (NestJS)
+
+### Installation
+
+```bash
+cd backend
+npm install
+# ou
+yarn install
+```
+
+### Configuration
+
+Créer un fichier `.env` basé sur `.env.example` :
+
+```bash
+cp .env.example .env
+```
+
+### Lancement
 
 ```bash
 # Mode développement
-npm run dev
+npm run start:dev
+# ou
+yarn start:dev
 
-# Build de production
+# Mode production
 npm run build
-
-# Prévisualiser le build
-npm run preview
+npm run start:prod
 ```
 
-##  Structure du projet
+Le serveur démarre sur `http://localhost:5000`
 
-```
-src/
-├── components/       # Composants réutilisables
-│   ├── common/      # Composants génériques (Button, Input, etc.)
-│   ├── layout/      # Layout components (Navbar, Footer, etc.)
-│   └── rides/       # Composants spécifiques aux trajets
-├── pages/           # Pages de l'application
-├── services/        # Services API
-├── hooks/           # Custom hooks
-├── context/         # Contextes React
-├── utils/           # Utilitaires
-├── config/          # Configuration
-└── assets/          # Images, icons, etc.
-```
+Le serveur PeerJS démarre sur le port `9000`
 
-##  Fonctionnalités principales
+## Technologies
 
-- Authentification (Login/Register)
-- Recherche de trajets avec filtres
-- Création et publication de trajets
-- Réservation de places
-- Profil utilisateur
-- Système de notation
-- Messagerie (optionnel)
+### Backend
 
-##  Variables d'environnement
+- NestJS
+- MongoDB + Mongoose
+- JWT (Passport)
+- PeerJS Server
+- WebSocket
 
-Copier `.env.example` vers `.env` et configurer:
+### Mobile
 
-```
-VITE_API_URL=http://localhost:5000/api
-```
-
-##  Équipe
-
-Projet développé dans le cadre du TPI MBDS 2025-2026
+- React Native 0.81
+- Expo SDK ~54
+- TypeScript
+- React Navigation v7
+- Axios
+- PeerJS Client
+- AsyncStorage
