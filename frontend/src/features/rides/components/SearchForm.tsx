@@ -1,55 +1,47 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { Input, Button } from '../../../shared/components'
-import type { SearchParams } from '../types/ride.types'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { ControlledInput, Button } from '../../../shared/components'
+import { searchRideSchema, type SearchParams } from '../zod-schemas/ride.schemas'
 
 interface SearchFormProps {
   onSearch: (data: SearchParams) => void
 }
 
 const SearchForm = ({ onSearch }: SearchFormProps) => {
-  const [formData, setFormData] = useState<SearchParams>({
-    departure: '',
-    destination: '',
-    date: '',
+  const {
+    control,
+    handleSubmit,
+  } = useForm<SearchParams>({
+    resolver: zodResolver(searchRideSchema),
+    defaultValues: { departure: '', destination: '', date: '' },
   })
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    })
-  }
-
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    onSearch(formData)
+  const onSubmit = (data: SearchParams) => {
+    onSearch(data)
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-lg p-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-lg shadow-lg p-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Input
-          label="Départ"
+        <ControlledInput
+          control={control}
           name="departure"
-          value={formData.departure}
-          onChange={handleChange}
+          label="Départ"
           placeholder="Ville de départ"
           required
         />
-        <Input
-          label="Destination"
+        <ControlledInput
+          control={control}
           name="destination"
-          value={formData.destination}
-          onChange={handleChange}
+          label="Destination"
           placeholder="Ville d'arrivée"
           required
         />
-        <Input
-          label="Date"
+        <ControlledInput
+          control={control}
           name="date"
+          label="Date"
           type="date"
-          value={formData.date}
-          onChange={handleChange}
           required
         />
       </div>

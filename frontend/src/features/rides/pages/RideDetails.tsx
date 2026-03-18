@@ -100,7 +100,7 @@ const RideDetails = () => {
                 <div className="w-16 h-16 rounded-full bg-primary-100 flex items-center justify-center">
                 </div>
                 <div>
-                  <div className="font-medium">{ride.driver?.name || 'Conducteur'}</div>
+                  <div className="font-medium">{ride.driver ? `${ride.driver.firstName} ${ride.driver.lastName}` : 'Conducteur'}</div>
                   <div className="flex items-center gap-1 text-sm text-gray-600">
                     <span>{ride.driver?.rating || '5.0'}</span>
                   </div>

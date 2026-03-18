@@ -1,39 +1,33 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '../context/AuthContext'
-import { Input, Button, Card } from '../../../shared/components'
+import { ControlledInput, Button, Card } from '../../../shared/components'
+import { loginSchema, type LoginCredentials } from '../zod-schemas/auth.schemas'
 import type { AxiosError } from 'axios'
 
 const Login = () => {
   const navigate = useNavigate()
   const { login } = useAuth()
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
+  const [serverError, setServerError] = useState('')
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<LoginCredentials>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
   })
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    })
-  }
-
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
-
+  const onSubmit = async (data: LoginCredentials) => {
+    setServerError('')
     try {
-      await login(formData)
-      navigate('/dashboard')
+      await login(data)
+      navigate('/')
     } catch (err) {
       const axiosError = err as AxiosError<{ message: string }>
-      setError(axiosError.response?.data?.message || 'Erreur de connexion')
-    } finally {
-      setLoading(false)
+      setServerError(axiosError.response?.data?.message || 'Erreur de connexion')
     }
   }
 
@@ -48,29 +42,27 @@ const Login = () => {
         </div>
 
         <Card>
-          <form onSubmit={handleSubmit}>
-            {error && (
+          <form onSubmit={handleSubmit(onSubmit)}>
+            {serverError && (
               <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4">
-                {error}
+                {serverError}
               </div>
             )}
 
-            <Input
+            <ControlledInput
+              control={control}
+              name="email"
               label="Email"
               type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
               placeholder="votre@email.com"
               required
             />
 
-            <Input
+            <ControlledInput
+              control={control}
+              name="password"
               label="Mot de passe"
               type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
               placeholder="••••••••"
               required
             />
@@ -79,13 +71,19 @@ const Login = () => {
               type="submit"
               variant="primary"
               className="w-full"
-              disabled={loading}
+              disabled={isSubmitting}
             >
-              {loading ? 'Connexion...' : 'Se connecter'}
+              {isSubmitting ? 'Connexion...' : 'Se connecter'}
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
+          <div className="mt-4 text-center">
+            <Link to="/forgot-password" className="text-sm text-primary-600 hover:text-primary-700">
+              Mot de passe oublié ?
+            </Link>
+          </div>
+
+          <div className="mt-4 text-center">
             <p className="text-gray-600">
               Pas encore de compte ?{' '}
               <Link to="/register" className="text-primary-600 hover:text-primary-700 font-medium">

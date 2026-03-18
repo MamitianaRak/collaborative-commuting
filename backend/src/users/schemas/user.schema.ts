@@ -1,14 +1,22 @@
-import { Schema } from "mongoose";
+import { Schema } from 'mongoose';
 
 export const UserSchema = new Schema(
   {
-    name: { type: String, required: true },
+    firstName: { type: String, required: true },
+    lastName: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     phone: { type: String, required: true },
-    rating: { type: Number, default: 5.0 },
-    ridesOffered: [{ type: Schema.Types.ObjectId, ref: "Ride" }],
-    ridesTaken: [{ type: Schema.Types.ObjectId, ref: "Ride" }],
+    bio: { type: String, maxlength: 200 },
+    photo: { type: String },
+    isDriver: { type: Boolean, default: false },
+    rating: { type: Number, default: 0 },
+    ratingCount: { type: Number, default: 0 },
+    ridesOffered: [{ type: Schema.Types.ObjectId, ref: 'Ride' }],
+    ridesTaken: [{ type: Schema.Types.ObjectId, ref: 'Ride' }],
+    refreshToken: { type: String },
+    resetPasswordToken: { type: String },
+    resetPasswordExpires: { type: Date },
   },
-  { timestamps: true }
+  { timestamps: true },
 );

@@ -1,11 +1,10 @@
-export const API_CONFIG = {
-  BASE_URL: "http://localhost:5000/api",
-  PEER_HOST: "localhost",
-  PEER_PORT: 5000,
-  TIMEOUT: 10000,
-};
+import Constants from "expo-constants";
 
-export const APP_CONFIG = {
-  APP_NAME: "Collaborative Commuting",
-  VERSION: "1.0.0",
+const extra = Constants.expoConfig?.extra ?? {};
+
+export const API_CONFIG = {
+  BASE_URL: extra.apiUrl as string,
+  TIMEOUT: extra.apiTimeout as number,
+  PEER_HOST: extra.peerHost as string,
+  PEER_PORT: extra.peerPort as number,
 };

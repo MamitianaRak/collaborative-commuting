@@ -1,19 +1,9 @@
 import type { User } from '../../users/types/user.types'
-
-export interface LoginCredentials {
-  email: string
-  password: string
-}
-
-export interface RegisterData {
-  name: string
-  email: string
-  password: string
-  phone: string
-}
+import type { LoginCredentials, RegisterData } from '../zod-schemas/auth.schemas'
 
 export interface AuthResponse {
   token: string
+  refreshToken: string
   user: User
 }
 
@@ -21,7 +11,7 @@ export interface AuthContextType {
   user: User | null
   login: (credentials: LoginCredentials) => Promise<AuthResponse>
   register: (userData: RegisterData) => Promise<AuthResponse>
-  logout: () => void
+  logout: () => Promise<void>
   isAuthenticated: boolean
   loading: boolean
 }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef } from "react";
 import {
   View,
   Text,
@@ -9,12 +9,19 @@ import {
   Platform,
   Alert,
   ScrollView,
-  Switch,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { StackNavigationProp } from "@react-navigation/stack";
-import { useAuth } from "../hooks/useAuth";
-import type { RegisterData } from "../types/auth.types";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import PhoneInput from "react-native-phone-number-input";
+import { User, Mail, Lock } from "lucide-react-native";
+import { useAuth } from "../context/AuthContext";
+import { colors } from "../../../shared/theme";
+import {
+  registerSchema,
+  type RegisterFormData,
+} from "../zod-schemas/auth.schemas";
 import type { RootStackParamList } from "../../../navigation/RootNavigator";
 
 type RegisterScreenNavigationProp = StackNavigationProp<
@@ -24,40 +31,34 @@ type RegisterScreenNavigationProp = StackNavigationProp<
 
 export const RegisterScreen: React.FC = () => {
   const navigation = useNavigation<RegisterScreenNavigationProp>();
-  const { register, isLoading } = useAuth();
-  const [formData, setFormData] = useState<RegisterData>({
-    email: "",
-    password: "",
-    username: "",
-    firstName: "",
-    lastName: "",
-    phone: "",
-    isDriver: false,
+  const { register: registerUser, isLoading } = useAuth();
+  const phoneInputRef = useRef<PhoneInput>(null);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterFormData>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      password: "",
+      confirmPassword: "",
+    },
   });
 
-  const handleRegister = async () => {
-    // Validation basique
-    if (
-      !formData.email ||
-      !formData.password ||
-      !formData.username ||
-      !formData.firstName ||
-      !formData.lastName
-    ) {
-      Alert.alert("Erreur", "Veuillez remplir tous les champs obligatoires");
-      return;
-    }
-
-    if (formData.password.length < 6) {
-      Alert.alert(
-        "Erreur",
-        "Le mot de passe doit contenir au moins 6 caractères"
-      );
-      return;
-    }
-
+  const onSubmit = async (data: RegisterFormData) => {
     try {
-      await register(formData);
+      await registerUser({
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        password: data.password,
+        phone: data.phone,
+      });
       Alert.alert("Succès", "Inscription réussie !");
     } catch (error: any) {
       Alert.alert(
@@ -77,84 +78,150 @@ export const RegisterScreen: React.FC = () => {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.content}>
-          <Text style={styles.title}>Collaborative Commuting</Text>
+          <Text style={styles.title}>CovoitHub</Text>
           <Text style={styles.subtitle}>Inscription</Text>
 
-          <TextInput
-            style={styles.input}
-            placeholder="Nom d'utilisateur *"
-            value={formData.username}
-            onChangeText={(text) =>
-              setFormData({ ...formData, username: text })
-            }
-            autoCapitalize="none"
-          />
-
-          <TextInput
-            style={styles.input}
-            placeholder="Email *"
-            value={formData.email}
-            onChangeText={(text) => setFormData({ ...formData, email: text })}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-          />
-
-          <TextInput
-            style={styles.input}
-            placeholder="Mot de passe *"
-            value={formData.password}
-            onChangeText={(text) =>
-              setFormData({ ...formData, password: text })
-            }
-            secureTextEntry
-            autoComplete="password"
-          />
-
-          <TextInput
-            style={styles.input}
-            placeholder="Prénom *"
-            value={formData.firstName}
-            onChangeText={(text) =>
-              setFormData({ ...formData, firstName: text })
-            }
-            autoComplete="name-given"
-          />
-
-          <TextInput
-            style={styles.input}
-            placeholder="Nom *"
-            value={formData.lastName}
-            onChangeText={(text) =>
-              setFormData({ ...formData, lastName: text })
-            }
-            autoComplete="name-family"
-          />
-
-          <TextInput
-            style={styles.input}
-            placeholder="Téléphone (optionnel)"
-            value={formData.phone}
-            onChangeText={(text) => setFormData({ ...formData, phone: text })}
-            keyboardType="phone-pad"
-            autoComplete="tel"
-          />
-
-          <View style={styles.switchContainer}>
-            <Text style={styles.switchLabel}>Je suis conducteur</Text>
-            <Switch
-              value={formData.isDriver}
-              onValueChange={(value) =>
-                setFormData({ ...formData, isDriver: value })
-              }
-              trackColor={{ false: "#767577", true: "#81b0ff" }}
-              thumbColor={formData.isDriver ? "#2196F3" : "#f4f3f4"}
+          <View style={styles.inputContainer}>
+            <User size={18} color={colors.gray[400]} style={styles.inputIcon} />
+            <Controller
+              control={control}
+              name="firstName"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Prénom *"
+                  placeholderTextColor={colors.gray[400]}
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  autoComplete="name-given"
+                />
+              )}
             />
           </View>
+          {errors.firstName && (
+            <Text style={styles.errorText}>{errors.firstName.message}</Text>
+          )}
+
+          <View style={styles.inputContainer}>
+            <User size={18} color={colors.gray[400]} style={styles.inputIcon} />
+            <Controller
+              control={control}
+              name="lastName"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Nom *"
+                  placeholderTextColor={colors.gray[400]}
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  autoComplete="name-family"
+                />
+              )}
+            />
+          </View>
+          {errors.lastName && (
+            <Text style={styles.errorText}>{errors.lastName.message}</Text>
+          )}
+
+          <View style={styles.inputContainer}>
+            <Mail size={18} color={colors.gray[400]} style={styles.inputIcon} />
+            <Controller
+              control={control}
+              name="email"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Email *"
+                  placeholderTextColor={colors.gray[400]}
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoComplete="email"
+                />
+              )}
+            />
+          </View>
+          {errors.email && (
+            <Text style={styles.errorText}>{errors.email.message}</Text>
+          )}
+
+          <Controller
+            control={control}
+            name="phone"
+            render={({ field: { onChange, value } }) => (
+              <PhoneInput
+                ref={phoneInputRef}
+                defaultCode="FR"
+                layout="first"
+                placeholder="Téléphone *"
+                value={value}
+                onChangeFormattedText={onChange}
+                containerStyle={styles.phoneContainer}
+                textContainerStyle={styles.phoneTextContainer}
+                textInputStyle={styles.phoneInput}
+                codeTextStyle={styles.phoneCode}
+                flagButtonStyle={styles.phoneFlag}
+              />
+            )}
+          />
+          {errors.phone && (
+            <Text style={styles.errorText}>{errors.phone.message}</Text>
+          )}
+
+          <View style={styles.inputContainer}>
+            <Lock size={18} color={colors.gray[400]} style={styles.inputIcon} />
+            <Controller
+              control={control}
+              name="password"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Mot de passe * (min. 8 caractères)"
+                  placeholderTextColor={colors.gray[400]}
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  secureTextEntry
+                  autoComplete="password-new"
+                />
+              )}
+            />
+          </View>
+          {errors.password && (
+            <Text style={styles.errorText}>{errors.password.message}</Text>
+          )}
+
+          <View style={styles.inputContainer}>
+            <Lock size={18} color={colors.gray[400]} style={styles.inputIcon} />
+            <Controller
+              control={control}
+              name="confirmPassword"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Confirmer le mot de passe *"
+                  placeholderTextColor={colors.gray[400]}
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  secureTextEntry
+                />
+              )}
+            />
+          </View>
+          {errors.confirmPassword && (
+            <Text style={styles.errorText}>
+              {errors.confirmPassword.message}
+            </Text>
+          )}
 
           <TouchableOpacity
-            style={styles.button}
-            onPress={handleRegister}
+            style={[styles.button, isLoading && styles.buttonDisabled]}
+            onPress={handleSubmit(onSubmit)}
             disabled={isLoading}
           >
             <Text style={styles.buttonText}>
@@ -177,7 +244,7 @@ export const RegisterScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
   },
   scrollContent: {
     flexGrow: 1,
@@ -193,45 +260,53 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 8,
-    color: "#2196F3",
+    color: colors.primary[600],
   },
   subtitle: {
     fontSize: 18,
     textAlign: "center",
     marginBottom: 32,
-    color: "#666",
+    color: colors.gray[500],
   },
-  input: {
-    height: 50,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    marginBottom: 16,
-    fontSize: 16,
-    backgroundColor: "#f9f9f9",
-  },
-  switchContainer: {
+  inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 24,
-    paddingHorizontal: 4,
+    borderWidth: 1,
+    borderColor: colors.gray[200],
+    borderRadius: 8,
+    marginBottom: 4,
+    backgroundColor: colors.gray[50],
   },
-  switchLabel: {
+  inputIcon: {
+    marginLeft: 14,
+  },
+  input: {
+    flex: 1,
+    height: 50,
+    paddingHorizontal: 12,
     fontSize: 16,
-    color: "#333",
+    color: colors.gray[800],
+  },
+  errorText: {
+    color: "#ef4444",
+    fontSize: 12,
+    marginBottom: 12,
+    marginLeft: 4,
   },
   button: {
     height: 50,
-    backgroundColor: "#2196F3",
+    backgroundColor: colors.primary[600],
     borderRadius: 8,
     justifyContent: "center",
     alignItems: "center",
+    marginTop: 8,
     marginBottom: 16,
   },
+  buttonDisabled: {
+    backgroundColor: colors.primary[300],
+  },
   buttonText: {
-    color: "#fff",
+    color: colors.white,
     fontSize: 16,
     fontWeight: "600",
   },
@@ -240,7 +315,42 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   linkText: {
-    color: "#2196F3",
+    color: colors.primary[600],
     fontSize: 14,
+  },
+  phoneContainer: {
+    width: "100%" as any,
+    borderWidth: 1,
+    borderColor: colors.gray[200],
+    borderRadius: 8,
+    marginBottom: 4,
+    backgroundColor: colors.gray[50],
+    height: 50,
+    alignItems: "center" as any,
+  },
+  phoneTextContainer: {
+    flex: 1,
+    backgroundColor: "transparent",
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+  },
+  phoneInput: {
+    flex: 1,
+    fontSize: 16,
+    color: colors.gray[800],
+    height: 48,
+    paddingHorizontal: 0,
+  },
+  phoneCode: {
+    fontSize: 14,
+    color: colors.gray[600],
+  },
+  phoneFlag: {
+    width: 50,
+    alignItems: "center" as any,
+    justifyContent: "center" as any,
+    marginLeft: 4,
   },
 });

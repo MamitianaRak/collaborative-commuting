@@ -10,7 +10,7 @@ export interface Ride {
   price: number
   description?: string
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
-  driver?: Pick<User, '_id' | 'name' | 'rating'>
+  driver?: Pick<User, '_id' | 'firstName' | 'lastName' | 'rating'>
   bookings?: Booking[]
 }
 
@@ -20,20 +20,4 @@ export interface Booking {
   user: string | User
   seats: number
   status: 'pending' | 'confirmed' | 'cancelled'
-}
-
-export interface SearchParams {
-  departure?: string
-  destination?: string
-  date?: string
-}
-
-export interface RideFormData {
-  departure: string
-  destination: string
-  date: string
-  time: string
-  availableSeats: number
-  price: string
-  description: string
 }

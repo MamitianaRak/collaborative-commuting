@@ -1,8 +1,11 @@
-import { useState, useEffect, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { User, Star } from 'lucide-react'
 import { useAuth } from '../../auth/context/AuthContext'
-import { Card, Input, Button } from '../../../shared/components'
+import { Card, ControlledInput, Button } from '../../../shared/components'
 import { userService } from '../services/user.service'
-import type { ProfileFormData } from '../types/user.types'
+import { profileSchema, type ProfileFormData } from '../zod-schemas/profile.schema'
 import type { AxiosError } from 'axios'
 
 interface Message {
@@ -12,40 +15,39 @@ interface Message {
 
 const Profile = () => {
   const { user } = useAuth()
-  const [formData, setFormData] = useState<ProfileFormData>({
-    name: '',
-    email: '',
-    phone: '',
-    bio: '',
-  })
-  const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<Message>({ type: '', text: '' })
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    register,
+    formState: { errors, isSubmitting },
+  } = useForm<ProfileFormData>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      phone: '',
+      bio: '',
+    },
+  })
 
   useEffect(() => {
     if (user) {
-      setFormData({
-        name: user.name || '',
-        email: user.email || '',
+      reset({
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
         phone: user.phone || '',
         bio: user.bio || '',
       })
     }
-  }, [user])
+  }, [user, reset])
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    })
-  }
-
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setLoading(true)
+  const onSubmit = async (data: ProfileFormData) => {
     setMessage({ type: '', text: '' })
-
     try {
-      await userService.updateProfile(user!._id, formData)
+      await userService.updateProfile(user!._id, data)
       setMessage({ type: 'success', text: 'Profil mis à jour avec succès' })
     } catch (err) {
       const axiosError = err as AxiosError<{ message: string }>
@@ -53,10 +55,10 @@ const Profile = () => {
         type: 'error',
         text: axiosError.response?.data?.message || 'Erreur lors de la mise à jour'
       })
-    } finally {
-      setLoading(false)
     }
   }
+
+  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ')
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -68,13 +70,15 @@ const Profile = () => {
           <Card className="lg:col-span-1">
             <div className="text-center">
               <div className="w-32 h-32 mx-auto rounded-full bg-primary-100 flex items-center justify-center mb-4">
-                <span className="text-6xl">👤</span>
+                <User size={48} className="text-primary-600" />
               </div>
-              <h2 className="text-xl font-semibold mb-1">{user?.name}</h2>
+              <h2 className="text-xl font-semibold mb-1">{fullName}</h2>
               <p className="text-gray-600 mb-4">{user?.email}</p>
               <div className="flex items-center justify-center gap-1 text-lg">
-                <span>⭐</span>
-                <span className="font-medium">{user?.rating || '5.0'}</span>
+                <Star size={18} className="text-yellow-400 fill-yellow-400" />
+                <span className="font-medium">
+                  {user?.rating || 0} ({user?.ratingCount || 0} avis)
+                </span>
               </div>
               <p className="text-sm text-gray-600 mt-2">
                 Membre depuis {new Date(user?.createdAt || Date.now()).getFullYear()}
@@ -99,30 +103,26 @@ const Profile = () => {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit}>
-                <Input
-                  label="Nom complet"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <ControlledInput
+                  control={control}
+                  name="firstName"
+                  label="Prénom"
                   required
                 />
 
-                <Input
-                  label="Email"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
+                <ControlledInput
+                  control={control}
+                  name="lastName"
+                  label="Nom"
                   required
                 />
 
-                <Input
+                <ControlledInput
+                  control={control}
+                  name="phone"
                   label="Téléphone"
                   type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
                   required
                 />
 
@@ -132,21 +132,22 @@ const Profile = () => {
                   </label>
                   <textarea
                     id="bio"
-                    name="bio"
-                    value={formData.bio}
-                    onChange={handleChange}
                     rows={4}
-                    className="input-field resize-none"
+                    className={`input-field resize-none ${errors.bio ? 'border-red-500' : ''}`}
                     placeholder="Parlez-nous un peu de vous..."
+                    {...register('bio')}
                   />
+                  {errors.bio && (
+                    <p className="text-red-500 text-sm mt-1">{errors.bio.message}</p>
+                  )}
                 </div>
 
                 <Button
                   type="submit"
                   variant="primary"
-                  disabled={loading}
+                  disabled={isSubmitting}
                 >
-                  {loading ? 'Enregistrement...' : 'Enregistrer les modifications'}
+                  {isSubmitting ? 'Enregistrement...' : 'Enregistrer les modifications'}
                 </Button>
               </form>
             </Card>

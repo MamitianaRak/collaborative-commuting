@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Car, Menu } from 'lucide-react'
 import { useAuth } from '../../features/auth'
 
 const Navbar = () => {
@@ -10,7 +11,7 @@ const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/" className="text-2xl font-bold text-primary-600">
-            🚗 CovoitHub
+            <Car size={24} className="inline-block mr-1" /> CovoitHub
           </Link>
 
           {/* Navigation Links */}
@@ -24,11 +25,8 @@ const Navbar = () => {
             
             {isAuthenticated ? (
               <>
-                <Link to="/dashboard" className="text-gray-700 hover:text-primary-600">
-                  Mes trajets
-                </Link>
                 <Link to="/profile" className="text-gray-700 hover:text-primary-600">
-                  {user?.name || 'Profil'}
+                  {user?.firstName || 'Profil'}
                 </Link>
                 <button
                   onClick={logout}
@@ -54,17 +52,7 @@ const Navbar = () => {
 
           {/* Mobile Menu Button */}
           <button className="md:hidden">
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
+            <Menu size={24} />
           </button>
         </div>
       </div>
