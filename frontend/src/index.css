@@ -29,3 +29,32 @@
     @apply bg-white rounded-lg shadow-md p-6;
   }
 }
+
+/* Phone input styling */
+.PhoneInput {
+  @apply flex items-center border border-gray-300 rounded-lg px-3 py-2 bg-white;
+}
+
+.PhoneInput:focus-within {
+  @apply ring-2 ring-primary-500 border-transparent;
+}
+
+.PhoneInputCountry {
+  @apply flex items-center gap-1 pr-3 mr-3 border-r border-gray-200;
+}
+
+.PhoneInputCountryIcon {
+  @apply w-6 h-4;
+}
+
+.PhoneInputCountryIcon--border {
+  box-shadow: none;
+}
+
+.PhoneInputCountrySelectArrow {
+  @apply ml-1 opacity-50;
+}
+
+.PhoneInputInput {
+  @apply flex-1 outline-none bg-transparent text-gray-900;
+}

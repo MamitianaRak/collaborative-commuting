@@ -1,10 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { authService } from "../services/auth.service";
-import type {
-  LoginCredentials,
-  RegisterData,
-  AuthState,
-} from "../types/auth.types";
+import type { LoginCredentials, RegisterData } from "../zod-schemas/auth.schemas";
+import type { AuthState } from "../types/auth.types";
 
 export const useAuth = () => {
   const [authState, setAuthState] = useState<AuthState>({

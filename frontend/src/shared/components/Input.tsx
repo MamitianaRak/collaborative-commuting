@@ -1,23 +1,21 @@
-import type { InputHTMLAttributes } from 'react'
+import { forwardRef, type InputHTMLAttributes } from 'react'
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string
   error?: string
 }
 
-const Input = ({
+const Input = forwardRef<HTMLInputElement, InputProps>(({
   label,
   type = 'text',
   name,
-  value,
-  onChange,
   placeholder,
   error,
   required = false,
   disabled = false,
   className = '',
   ...props
-}: InputProps) => {
+}, ref) => {
   return (
     <div className="mb-4">
       {label && (
@@ -27,11 +25,10 @@ const Input = ({
         </label>
       )}
       <input
+        ref={ref}
         type={type}
         id={name}
         name={name}
-        value={value}
-        onChange={onChange}
         placeholder={placeholder}
         disabled={disabled}
         required={required}
@@ -41,6 +38,8 @@ const Input = ({
       {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
     </div>
   )
-}
+})
+
+Input.displayName = 'Input'
 
 export default Input

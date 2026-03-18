@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { Car, Ticket, BarChart3, Star, Calendar, ArrowRight } from 'lucide-react'
 import { useAuth } from '../../auth/context/AuthContext'
 import { Card, Loading } from '../../../shared/components'
 import { rideService } from '../../rides/services/ride.service'
@@ -49,7 +50,7 @@ const Dashboard = () => {
               <p className="text-gray-600 text-sm">Mes trajets</p>
               <p className="text-3xl font-bold text-primary-600">{myRides.length}</p>
             </div>
-            <div className="text-4xl">🚗</div>
+            <Car size={36} className="text-primary-400" />
           </div>
         </Card>
         <Card>
@@ -58,18 +59,18 @@ const Dashboard = () => {
               <p className="text-gray-600 text-sm">Réservations</p>
               <p className="text-3xl font-bold text-primary-600">0</p>
             </div>
-            <div className="text-4xl">🎫</div>
+            <Ticket size={36} className="text-primary-400" />
           </div>
         </Card>
         <Card>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-gray-600 text-sm">Note moyenne</p>
-              <p className="text-3xl font-bold text-primary-600">
-                {user?.rating || '5.0'} ⭐
+              <p className="text-3xl font-bold text-primary-600 flex items-center gap-1">
+                {user?.rating || '5.0'} <Star size={20} className="text-yellow-400 fill-yellow-400" />
               </p>
             </div>
-            <div className="text-4xl">📊</div>
+            <BarChart3 size={36} className="text-primary-400" />
           </div>
         </Card>
       </div>
@@ -106,7 +107,7 @@ const Dashboard = () => {
           {myRides.length === 0 ? (
             <Card>
               <div className="text-center py-12">
-                <div className="text-6xl mb-4">🚗</div>
+                <div className="flex justify-center mb-4"><Car size={48} className="text-gray-300" /></div>
                 <p className="text-xl text-gray-600 mb-4">
                   Vous n&apos;avez pas encore proposé de trajet
                 </p>
@@ -124,12 +125,12 @@ const Dashboard = () => {
                       <div className="flex items-center gap-2 mb-2">
 
                         <span className="font-semibold">{ride.departure}</span>
-                        <span className="text-gray-400">→</span>
+                        <ArrowRight size={16} className="text-gray-400" />
                         <span className="font-semibold">{ride.destination}</span>
                       </div>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
                         <span>
-                          🗓️{' '}
+                          <Calendar size={14} className="inline mr-1" />
                           {ride.date &&
                             format(new Date(ride.date), 'dd MMM yyyy', { locale: fr })}
                         </span>
@@ -156,7 +157,7 @@ const Dashboard = () => {
       {activeTab === 'bookings' && (
         <Card>
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">🎫</div>
+            <div className="flex justify-center mb-4"><Ticket size={48} className="text-gray-300" /></div>
             <p className="text-xl text-gray-600">
               Aucune réservation pour le moment
             </p>

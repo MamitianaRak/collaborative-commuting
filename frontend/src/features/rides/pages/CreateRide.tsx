@@ -1,44 +1,41 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Input, Button, Card } from '../../../shared/components'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { ControlledInput, Button, Card } from '../../../shared/components'
 import { rideService } from '../services/ride.service'
-import type { RideFormData } from '../types/ride.types'
+import { createRideSchema, type CreateRideFormData } from '../zod-schemas/ride.schemas'
 import type { AxiosError } from 'axios'
 
 const CreateRide = () => {
   const navigate = useNavigate()
-  const [formData, setFormData] = useState<RideFormData>({
-    departure: '',
-    destination: '',
-    date: '',
-    time: '',
-    availableSeats: 1,
-    price: '',
-    description: '',
+  const [serverError, setServerError] = useState('')
+  const {
+    control,
+    handleSubmit,
+    register,
+    formState: { errors, isSubmitting },
+  } = useForm<CreateRideFormData>({
+    resolver: zodResolver(createRideSchema),
+    defaultValues: {
+      departure: '',
+      destination: '',
+      date: '',
+      time: '',
+      availableSeats: 1,
+      price: 0,
+      description: '',
+    },
   })
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    })
-  }
-
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
-
+  const onSubmit = async (data: CreateRideFormData) => {
+    setServerError('')
     try {
-      await rideService.createRide(formData)
-      navigate('/dashboard')
+      await rideService.createRide(data)
+      navigate('/')
     } catch (err) {
       const axiosError = err as AxiosError<{ message: string }>
-      setError(axiosError.response?.data?.message || 'Erreur lors de la création du trajet')
-    } finally {
-      setLoading(false)
+      setServerError(axiosError.response?.data?.message || 'Erreur lors de la création du trajet')
     }
   }
 
@@ -48,69 +45,63 @@ const CreateRide = () => {
         <h1 className="text-3xl font-bold mb-8">Proposer un trajet</h1>
 
         <Card>
-          <form onSubmit={handleSubmit}>
-            {error && (
+          <form onSubmit={handleSubmit(onSubmit)}>
+            {serverError && (
               <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4">
-                {error}
+                {serverError}
               </div>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input
-                label="Départ"
+              <ControlledInput
+                control={control}
                 name="departure"
-                value={formData.departure}
-                onChange={handleChange}
+                label="Départ"
                 placeholder="Ville de départ"
                 required
               />
 
-              <Input
-                label="Destination"
+              <ControlledInput
+                control={control}
                 name="destination"
-                value={formData.destination}
-                onChange={handleChange}
+                label="Destination"
                 placeholder="Ville d'arrivée"
                 required
               />
 
-              <Input
-                label="Date"
+              <ControlledInput
+                control={control}
                 name="date"
+                label="Date"
                 type="date"
-                value={formData.date}
-                onChange={handleChange}
                 required
               />
 
-              <Input
-                label="Heure"
+              <ControlledInput
+                control={control}
                 name="time"
+                label="Heure"
                 type="time"
-                value={formData.time}
-                onChange={handleChange}
                 required
               />
 
-              <Input
-                label="Places disponibles"
+              <ControlledInput
+                control={control}
                 name="availableSeats"
+                label="Places disponibles"
                 type="number"
                 min={1}
                 max={8}
-                value={formData.availableSeats}
-                onChange={handleChange}
                 required
               />
 
-              <Input
-                label="Prix par personne (€)"
+              <ControlledInput
+                control={control}
                 name="price"
+                label="Prix par personne (€)"
                 type="number"
                 min={0}
                 step={0.5}
-                value={formData.price}
-                onChange={handleChange}
                 placeholder="15"
                 required
               />
@@ -122,13 +113,14 @@ const CreateRide = () => {
               </label>
               <textarea
                 id="description"
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
                 rows={4}
-                className="input-field resize-none"
+                className={`input-field resize-none ${errors.description ? 'border-red-500' : ''}`}
                 placeholder="Informations supplémentaires sur le trajet..."
+                {...register('description')}
               />
+              {errors.description && (
+                <p className="text-red-500 text-sm mt-1">{errors.description.message}</p>
+              )}
             </div>
 
             <div className="flex gap-4">
@@ -136,9 +128,9 @@ const CreateRide = () => {
                 type="submit"
                 variant="primary"
                 className="flex-1"
-                disabled={loading}
+                disabled={isSubmitting}
               >
-                {loading ? 'Création...' : 'Publier le trajet'}
+                {isSubmitting ? 'Création...' : 'Publier le trajet'}
               </Button>
               <Button
                 type="button"

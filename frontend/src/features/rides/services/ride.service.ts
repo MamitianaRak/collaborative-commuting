@@ -1,5 +1,6 @@
 import api from '../../../shared/config/api.config'
-import type { Ride, RideFormData, SearchParams } from '../types/ride.types'
+import type { Ride } from '../types/ride.types'
+import type { CreateRideFormData, SearchParams } from '../zod-schemas/ride.schemas'
 
 export const rideService = {
   // Rechercher des trajets
@@ -21,13 +22,13 @@ export const rideService = {
   },
 
   // Créer un nouveau trajet
-  createRide: async (rideData: RideFormData): Promise<Ride> => {
+  createRide: async (rideData: CreateRideFormData): Promise<Ride> => {
     const response = await api.post('/rides', rideData)
     return response.data
   },
 
   // Mettre à jour un trajet
-  updateRide: async (id: string, rideData: Partial<RideFormData>): Promise<Ride> => {
+  updateRide: async (id: string, rideData: Partial<CreateRideFormData>): Promise<Ride> => {
     const response = await api.put(`/rides/${id}`, rideData)
     return response.data
   },

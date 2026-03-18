@@ -1,5 +1,5 @@
 import { NestFactory } from "@nestjs/core";
-import { ValidationPipe } from "@nestjs/common";
+import { Logger, ValidationPipe } from "@nestjs/common";
 import { ExpressPeerServer } from "peer";
 import { ConfigService } from "@nestjs/config";
 import { AppModule } from "./app.module";
@@ -7,6 +7,7 @@ import { AppModule } from "./app.module";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
+  const logger = new Logger("Bootstrap");
 
   // Récupérer les variables d'environnement
   const port = configService.get<number>("PORT", 5000);
@@ -46,20 +47,19 @@ async function bootstrap() {
 
   // Événements PeerJS
   peerServer.on("connection", (client) => {
-    console.log(`Client PeerJS connecté: ${client.getId()}`);
+    logger.log(`Client PeerJS connecté: ${client.getId()}`);
   });
 
   peerServer.on("disconnect", (client) => {
-    console.log(`Client PeerJS déconnecté: ${client.getId()}`);
+    logger.log(`Client PeerJS déconnecté: ${client.getId()}`);
   });
 
   // Monter PeerJS sur le path configuré
   app.use(peerPath, peerServer);
 
-  console.log(`Serveur NestJS démarré sur le port ${port}`);
-  console.log(`Environnement: ${nodeEnv}`);
-  console.log(`API: http://localhost:${port}/api`);
-  console.log(`PeerJS: http://localhost:${port}${peerPath}`);
+  logger.log(`Serveur démarré sur le port ${port} [${nodeEnv}]`);
+  logger.log(`API: http://localhost:${port}/api`);
+  logger.log(`PeerJS: http://localhost:${port}${peerPath}`);
 }
 
 bootstrap();

@@ -1,5 +1,6 @@
 import api from '../../../shared/config/api.config'
-import type { User, ProfileFormData } from '../types/user.types'
+import type { User } from '../types/user.types'
+import type { ProfileFormData } from '../zod-schemas/profile.schema'
 import type { Booking } from '../../rides/types/ride.types'
 
 export const userService = {

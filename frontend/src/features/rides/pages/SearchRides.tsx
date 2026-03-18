@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { Search } from 'lucide-react'
 import SearchForm from '../components/SearchForm'
 import RideCard from '../components/RideCard'
 import { Loading } from '../../../shared/components'
 import { rideService } from '../services/ride.service'
-import type { Ride, SearchParams } from '../types/ride.types'
+import type { Ride } from '../types/ride.types'
+import type { SearchParams } from '../zod-schemas/ride.schemas'
 
 const SearchRides = () => {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -32,7 +34,7 @@ const SearchRides = () => {
   }
 
   useEffect(() => {
-    const params = Object.fromEntries(searchParams.entries())
+    const params = Object.fromEntries(searchParams.entries()) as SearchParams
     if (Object.keys(params).length > 0) {
       searchRides(params)
     }
@@ -57,7 +59,7 @@ const SearchRides = () => {
 
       {!loading && rides.length === 0 && (
         <div className="text-center py-12">
-          <div className="text-6xl mb-4">🔍</div>
+          <div className="flex justify-center mb-4"><Search size={48} className="text-gray-300" /></div>
           <p className="text-xl text-gray-600">
             Aucun trajet trouvé. Essayez avec d&apos;autres critères.
           </p>

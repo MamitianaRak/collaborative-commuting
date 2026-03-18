@@ -1,3 +1,5 @@
 export { AuthProvider, useAuth } from './context/AuthContext'
+export { default as ProtectedRoute } from './components/ProtectedRoute'
 export { authService } from './services/auth.service'
-export type { LoginCredentials, RegisterData, AuthResponse, AuthContextType } from './types/auth.types'
+export type { AuthResponse, AuthContextType } from './types/auth.types'
+export type { LoginCredentials, RegisterData } from './zod-schemas/auth.schemas'

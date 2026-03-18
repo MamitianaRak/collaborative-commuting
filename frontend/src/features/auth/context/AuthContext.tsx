@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
 import { authService } from '../services/auth.service'
-import type { LoginCredentials, RegisterData, AuthResponse, AuthContextType } from '../types/auth.types'
+import type { LoginCredentials, RegisterData } from '../zod-schemas/auth.schemas'
+import type { AuthResponse, AuthContextType } from '../types/auth.types'
 import type { User } from '../../users/types/user.types'
 
 const AuthContext = createContext<AuthContextType | null>(null)
@@ -39,8 +40,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return data
   }
 
-  const logout = () => {
-    authService.logout()
+  const logout = async () => {
+    await authService.logout()
     setUser(null)
   }
 

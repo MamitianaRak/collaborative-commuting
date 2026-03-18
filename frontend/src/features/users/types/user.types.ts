@@ -1,17 +1,13 @@
 export interface User {
   _id: string
-  name: string
+  firstName: string
+  lastName: string
   email: string
   phone: string
   bio?: string
-  rating?: number
-  role: 'user' | 'admin'
+  photo?: string
+  isDriver?: boolean
+  rating: number
+  ratingCount: number
   createdAt: string
-}
-
-export interface ProfileFormData {
-  name: string
-  email: string
-  phone: string
-  bio: string
 }

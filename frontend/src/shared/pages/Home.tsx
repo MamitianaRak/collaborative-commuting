@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { Wallet, Globe, Users } from 'lucide-react'
 import SearchForm from '../../features/rides/components/SearchForm'
-import type { SearchParams } from '../../features/rides/types/ride.types'
+import type { SearchParams } from '../../features/rides/zod-schemas/ride.schemas'
 
 const Home = () => {
   const navigate = useNavigate()
@@ -39,21 +40,21 @@ const Home = () => {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="text-center">
-              <div className="text-6xl mb-4">💰</div>
+              <div className="flex justify-center mb-4"><Wallet size={48} className="text-primary-600" /></div>
               <h3 className="text-xl font-semibold mb-2">Économique</h3>
               <p className="text-gray-600">
                 Partagez les frais de voyage et économisez sur vos déplacements
               </p>
             </div>
             <div className="text-center">
-              <div className="text-6xl mb-4">🌍</div>
+              <div className="flex justify-center mb-4"><Globe size={48} className="text-primary-600" /></div>
               <h3 className="text-xl font-semibold mb-2">Écologique</h3>
               <p className="text-gray-600">
                 Réduisez votre empreinte carbone en partageant votre véhicule
               </p>
             </div>
             <div className="text-center">
-              <div className="text-6xl mb-4">🤝</div>
+              <div className="flex justify-center mb-4"><Users size={48} className="text-primary-600" /></div>
               <h3 className="text-xl font-semibold mb-2">Convivial</h3>
               <p className="text-gray-600">
                 Rencontrez de nouvelles personnes et partagez de bons moments

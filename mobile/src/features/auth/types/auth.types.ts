@@ -1,32 +1,22 @@
 export interface User {
-  id: string;
-  email: string;
-  username: string;
-  firstName?: string;
-  lastName?: string;
-  phone?: string;
-  isDriver: boolean;
-  avatar?: string;
-}
-
-export interface LoginCredentials {
-  email: string;
-  password: string;
-}
-
-export interface RegisterData {
-  email: string;
-  password: string;
-  username: string;
+  _id: string;
   firstName: string;
   lastName: string;
-  phone?: string;
-  isDriver: boolean;
+  email: string;
+  phone: string;
+  bio?: string;
+  photo?: string;
+  isDriver?: boolean;
+  rating: number;
+  ratingCount: number;
+  createdAt?: string;
 }
 
 export interface AuthResponse {
   user: User;
   token: string;
+  refreshToken: string;
+  message?: string;
 }
 
 export interface AuthState {

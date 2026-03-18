@@ -7,57 +7,51 @@ import {
   Param,
   HttpCode,
   HttpStatus,
+  Logger,
 } from "@nestjs/common";
 import { PeerService } from "./peer.service";
 import { RegisterPeerDto } from "./dto/register-peer.dto";
+import { Auth, CurrentUser } from "../auth/decorators";
 
 @Controller("peer")
 export class PeerController {
+  private readonly logger = new Logger(PeerController.name);
+
   constructor(private readonly peerService: PeerService) {}
 
-  /**
-   * Enregistrer un nouveau peer connecté
-   * POST /api/peer/register
-   */
+  @Auth()
   @Post("register")
   @HttpCode(HttpStatus.CREATED)
-  async register(@Body() registerPeerDto: RegisterPeerDto) {
+  async register(
+    @Body() registerPeerDto: RegisterPeerDto,
+    @CurrentUser('_id') userId: string,
+  ) {
+    this.logger.log(`POST register peer: userId=${userId}, peerId=${registerPeerDto.peerId}`);
     return this.peerService.registerPeer(registerPeerDto);
   }
 
-  /**
-   * Déconnecter un peer
-   * DELETE /api/peer/disconnect/:peerId
-   */
+  @Auth()
   @Delete("disconnect/:peerId")
   async disconnect(@Param("peerId") peerId: string) {
+    this.logger.log(`DELETE disconnect peer: ${peerId}`);
     return this.peerService.disconnectPeer(peerId);
   }
 
-  /**
-   * Récupérer un peer par son ID
-   * GET /api/peer/:peerId
-   */
   @Get(":peerId")
   async getPeerById(@Param("peerId") peerId: string) {
+    this.logger.log(`GET peer: ${peerId}`);
     return this.peerService.getPeerById(peerId);
   }
 
-  /**
-   * Récupérer tous les peers connectés
-   * GET /api/peer/list/all
-   */
   @Get("list/all")
   async getAllPeers() {
+    this.logger.log("GET all peers");
     return this.peerService.getAllPeers();
   }
 
-  /**
-   * Trouver le peer d'un utilisateur spécifique
-   * GET /api/peer/user/:userId
-   */
   @Get("user/:userId")
   async getPeerByUserId(@Param("userId") userId: string) {
+    this.logger.log(`GET peer by userId: ${userId}`);
     return this.peerService.getPeerByUserId(userId);
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, NotFoundException, Logger } from "@nestjs/common";
 import {
   PeerUser,
   PeerReconnectionEvent,
@@ -7,14 +7,13 @@ import { RegisterPeerDto } from "./dto/register-peer.dto";
 
 @Injectable()
 export class PeerService {
+  private readonly logger = new Logger(PeerService.name);
+
   // Store temporaire pour les utilisateurs connectés (à remplacer par Redis en production)
   private connectedPeers = new Map<string, PeerUser>();
   // Mapping userId --> peerId actuel (pour retrouver un peer après reconnexion)
   private userToPeer = new Map<string, string>();
 
-  /**
-   * Enregistrer un nouveau peer
-   */
   async registerPeer(registerPeerDto: RegisterPeerDto) {
     const { peerId, userId, username, isDriver } = registerPeerDto;
 
@@ -25,6 +24,7 @@ export class PeerService {
     // Si reconnexion, supprimer l'ancien peer
     if (isReconnection && this.connectedPeers.has(oldPeerId)) {
       this.connectedPeers.delete(oldPeerId);
+      this.logger.log(`Reconnexion détectée: userId=${userId}, ancien peerId=${oldPeerId}`);
     }
 
     const existingPeer = isReconnection
@@ -46,6 +46,8 @@ export class PeerService {
     this.connectedPeers.set(peerId, peerUser);
     this.userToPeer.set(userId, peerId);
 
+    this.logger.log(`Peer enregistré: peerId=${peerId}, userId=${userId} (total: ${this.connectedPeers.size})`);
+
     return {
       success: true,
       message: isReconnection
@@ -57,9 +59,6 @@ export class PeerService {
     };
   }
 
-  /**
-   * Déconnecter un peer
-   */
   async disconnectPeer(peerId: string) {
     if (!this.connectedPeers.has(peerId)) {
       throw new NotFoundException("Peer non trouvé");
@@ -73,6 +72,8 @@ export class PeerService {
       this.userToPeer.delete(peer.userId);
     }
 
+    this.logger.log(`Peer déconnecté: peerId=${peerId}, userId=${peer?.userId} (total: ${this.connectedPeers.size})`);
+
     return {
       success: true,
       message: "Peer déconnecté avec succès",
@@ -80,9 +81,6 @@ export class PeerService {
     };
   }
 
-  /**
-   * Récupérer un peer par son ID
-   */
   async getPeerById(peerId: string) {
     const peer = this.connectedPeers.get(peerId);
 
@@ -96,9 +94,6 @@ export class PeerService {
     };
   }
 
-  /**
-   * Récupérer tous les peers connectés
-   */
   async getAllPeers() {
     const peers = Array.from(this.connectedPeers.values());
 
@@ -109,9 +104,6 @@ export class PeerService {
     };
   }
 
-  /**
-   * Trouver le peer d'un utilisateur spécifique
-   */
   async getPeerByUserId(userId: string) {
     const peer = Array.from(this.connectedPeers.values()).find(
       (p) => p.userId === userId,

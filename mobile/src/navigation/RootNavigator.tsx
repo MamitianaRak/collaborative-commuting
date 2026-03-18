@@ -1,17 +1,93 @@
-import React from "react";
-import { NavigationContainer } from "@react-navigation/native";
-import { createStackNavigator } from "@react-navigation/stack";
-import { useAuth, LoginScreen } from "../features/auth";
-import { RegisterScreen } from "../features/auth/screens/RegisterScreen";
-import { Loading } from "../shared/components";
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Home, Search, PlusCircle, User } from 'lucide-react-native';
+import { useAuth, LoginScreen, RegisterScreen } from '../features/auth';
+import { ForgotPasswordScreen } from '../features/auth/screens/ForgotPasswordScreen';
+import { ResetPasswordScreen } from '../features/auth/screens/ResetPasswordScreen';
+import { HomeScreen } from '../features/home/screens/HomeScreen';
+import { ProfileScreen } from '../features/users/screens/ProfileScreen';
+import { Loading } from '../shared/components';
+import { colors } from '../shared/theme';
 
 export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
-  Main: undefined;
+  ForgotPassword: undefined;
+  ResetPassword: { resetToken?: string };
+  MainTabs: undefined;
+};
+
+export type MainTabParamList = {
+  Home: undefined;
+  Search: undefined;
+  CreateRide: undefined;
+  Profile: undefined;
 };
 
 const Stack = createStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator<MainTabParamList>();
+
+const SearchPlaceholder = () => <Loading message="Recherche" />;
+const CreateRidePlaceholder = () => <Loading message="Créer un trajet" />;
+
+const MainTabs: React.FC = () => {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary[600],
+        tabBarInactiveTintColor: colors.gray[400],
+        tabBarStyle: {
+          paddingBottom: insets.bottom > 0 ? insets.bottom : 8,
+          paddingTop: 8,
+          height: 60 + (insets.bottom > 0 ? insets.bottom : 0),
+          borderTopColor: colors.gray[200],
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+        },
+      }}
+    >
+      <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{
+          tabBarLabel: 'Accueil',
+          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
+        }}
+      />
+      <Tab.Screen
+        name="Search"
+        component={SearchPlaceholder}
+        options={{
+          tabBarLabel: 'Rechercher',
+          tabBarIcon: ({ color, size }) => <Search size={size} color={color} />,
+        }}
+      />
+      <Tab.Screen
+        name="CreateRide"
+        component={CreateRidePlaceholder}
+        options={{
+          tabBarLabel: 'Proposer',
+          tabBarIcon: ({ color, size }) => <PlusCircle size={size} color={color} />,
+        }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{
+          tabBarLabel: 'Profil',
+          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
+        }}
+      />
+    </Tab.Navigator>
+  );
+};
 
 export const RootNavigator: React.FC = () => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -27,12 +103,11 @@ export const RootNavigator: React.FC = () => {
           <>
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+            <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
           </>
         ) : (
-          <Stack.Screen
-            name="Main"
-            component={() => <Loading message="Accueil" />}
-          />
+          <Stack.Screen name="MainTabs" component={MainTabs} />
         )}
       </Stack.Navigator>
     </NavigationContainer>
