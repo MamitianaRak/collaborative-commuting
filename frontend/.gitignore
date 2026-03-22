@@ -41,5 +41,3 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
-
-yarn.lock

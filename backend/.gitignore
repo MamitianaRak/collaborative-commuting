@@ -41,6 +41,3 @@ Thumbs.db
 # Debug
 debug-peer.html
 test-peer.html
-
-yarn.lock
-package-lock.json
