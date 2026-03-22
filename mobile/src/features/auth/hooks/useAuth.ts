@@ -35,7 +35,6 @@ export const useAuth = () => {
 
   useEffect(() => {
     checkAuthStatus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const login = async (credentials: LoginCredentials): Promise<void> => {
