@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 import { authService } from '../services/auth.service';
 import type { LoginCredentials, RegisterData } from '../zod-schemas/auth.schemas';
-import type { AuthState, User } from '../types/auth.types';
+import type { AuthState } from '../types/auth.types';
 
 interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
