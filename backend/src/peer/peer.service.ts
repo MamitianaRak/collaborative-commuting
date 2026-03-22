@@ -1,8 +1,5 @@
 import { Injectable, NotFoundException, Logger } from "@nestjs/common";
-import {
-  PeerUser,
-  PeerReconnectionEvent,
-} from "./interfaces/peer-user.interface";
+import { PeerUser } from "./interfaces/peer-user.interface";
 import { RegisterPeerDto } from "./dto/register-peer.dto";
 
 @Injectable()
