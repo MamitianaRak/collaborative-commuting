@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Car, Menu } from 'lucide-react'
+import { Car, Menu, MessageSquare } from 'lucide-react'
 import { useAuth } from '../../features/auth'
 
 const Navbar = () => {
@@ -22,6 +22,12 @@ const Navbar = () => {
             <Link to="/create-ride" className="text-gray-700 hover:text-primary-600">
               Proposer un trajet
             </Link>
+            {isAuthenticated && (
+              <Link to="/messages" className="text-gray-700 hover:text-primary-600 flex items-center gap-1">
+                <MessageSquare size={18} />
+                Messages
+              </Link>
+            )}
             
             {isAuthenticated ? (
               <>
