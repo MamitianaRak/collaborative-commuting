@@ -1,31 +1,27 @@
-import { Injectable, NotFoundException, Logger } from "@nestjs/common";
-import { PeerUser } from "./interfaces/peer-user.interface";
-import { RegisterPeerDto } from "./dto/register-peer.dto";
+import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { PeerUser, PeerResponse } from './interfaces/peer-user.interface';
+import { RegisterPeerDto } from './dto/register-peer.dto';
 
 @Injectable()
 export class PeerService {
   private readonly logger = new Logger(PeerService.name);
 
-  // Store temporaire pour les utilisateurs connectés (à remplacer par Redis en production)
-  private connectedPeers = new Map<string, PeerUser>();
-  // Mapping userId --> peerId actuel (pour retrouver un peer après reconnexion)
-  private userToPeer = new Map<string, string>();
+  private readonly connectedPeers = new Map<string, PeerUser>();
+  private readonly userToPeer = new Map<string, string>();
 
-  async registerPeer(registerPeerDto: RegisterPeerDto) {
+  async registerPeer(registerPeerDto: RegisterPeerDto): Promise<PeerResponse> {
     const { peerId, userId, username, isDriver } = registerPeerDto;
 
-    // Vérifier si l'utilisateur était déjà connecté avec un autre peerId
     const oldPeerId = this.userToPeer.get(userId);
     const isReconnection = !!oldPeerId && oldPeerId !== peerId;
 
-    // Si reconnexion, supprimer l'ancien peer
     if (isReconnection && this.connectedPeers.has(oldPeerId)) {
       this.connectedPeers.delete(oldPeerId);
-      this.logger.log(`Reconnexion détectée: userId=${userId}, ancien peerId=${oldPeerId}`);
+      this.logger.log(`Reconnection detected: userId=${userId}, oldPeerId=${oldPeerId}`);
     }
 
     const existingPeer = isReconnection
-      ? this.connectedPeers.get(oldPeerId)
+      ? this.connectedPeers.get(oldPeerId!)
       : null;
 
     const peerUser: PeerUser = {
@@ -43,46 +39,43 @@ export class PeerService {
     this.connectedPeers.set(peerId, peerUser);
     this.userToPeer.set(userId, peerId);
 
-    this.logger.log(`Peer enregistré: peerId=${peerId}, userId=${userId} (total: ${this.connectedPeers.size})`);
+    this.logger.log(`Peer registered: peerId=${peerId}, userId=${userId} (total: ${this.connectedPeers.size})`);
 
     return {
       success: true,
-      message: isReconnection
-        ? "Peer reconnecté avec succès"
-        : "Peer enregistré avec succès",
+      message: isReconnection ? 'Peer reconnected successfully' : 'Peer registered successfully',
       data: peerUser,
       isReconnection,
       oldPeerId: isReconnection ? oldPeerId : undefined,
     };
   }
 
-  async disconnectPeer(peerId: string) {
+  async disconnectPeer(peerId: string): Promise<PeerResponse> {
     if (!this.connectedPeers.has(peerId)) {
-      throw new NotFoundException("Peer non trouvé");
+      throw new NotFoundException('Peer not found');
     }
 
     const peer = this.connectedPeers.get(peerId);
     this.connectedPeers.delete(peerId);
 
-    // Supprimer le mapping userId --> peerId seulement si c'est le peerId actuel
     if (peer && this.userToPeer.get(peer.userId) === peerId) {
       this.userToPeer.delete(peer.userId);
     }
 
-    this.logger.log(`Peer déconnecté: peerId=${peerId}, userId=${peer?.userId} (total: ${this.connectedPeers.size})`);
+    this.logger.log(`Peer disconnected: peerId=${peerId}, userId=${peer?.userId} (total: ${this.connectedPeers.size})`);
 
     return {
       success: true,
-      message: "Peer déconnecté avec succès",
+      message: 'Peer disconnected successfully',
       userId: peer?.userId,
     };
   }
 
-  async getPeerById(peerId: string) {
+  async getPeerById(peerId: string): Promise<PeerResponse> {
     const peer = this.connectedPeers.get(peerId);
 
     if (!peer) {
-      throw new NotFoundException("Peer non trouvé");
+      throw new NotFoundException('Peer not found');
     }
 
     return {
@@ -91,7 +84,7 @@ export class PeerService {
     };
   }
 
-  async getAllPeers() {
+  async getAllPeers(): Promise<PeerResponse<PeerUser[]>> {
     const peers = Array.from(this.connectedPeers.values());
 
     return {
@@ -101,13 +94,13 @@ export class PeerService {
     };
   }
 
-  async getPeerByUserId(userId: string) {
+  async getPeerByUserId(userId: string): Promise<PeerResponse> {
     const peer = Array.from(this.connectedPeers.values()).find(
       (p) => p.userId === userId,
     );
 
     if (!peer) {
-      throw new NotFoundException("Peer non trouvé pour cet utilisateur");
+      throw new NotFoundException('Peer not found for this user');
     }
 
     return {
