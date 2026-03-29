@@ -1,7 +1,8 @@
 # Dependencies
 node_modules/
 
-# Expo
+# Environment variables (each developer uses their own IP)
+.env
 .expo/
 dist/
 web-build/

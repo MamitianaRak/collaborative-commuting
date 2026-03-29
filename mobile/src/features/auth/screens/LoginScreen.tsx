@@ -8,14 +8,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ScrollView,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { StackNavigationProp } from "@react-navigation/stack";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, Lock } from "lucide-react-native";
 import { useAuth } from "../context/AuthContext";
-import { colors } from "../../../shared/theme";
 import { loginSchema, type LoginCredentials } from "../zod-schemas/auth.schemas";
 import type { RootStackParamList } from "../../../navigation/RootNavigator";
 
@@ -52,83 +51,85 @@ export const LoginScreen: React.FC = () => {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={styles.container}
     >
-      <View style={styles.content}>
-        <Text style={styles.title}>CovoitHub</Text>
-        <Text style={styles.subtitle}>Connexion</Text>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.content}>
+          <Text style={styles.title}>CovoitHub</Text>
+          <Text style={styles.subtitle}>Connexion</Text>
 
-        <View style={styles.inputContainer}>
-          <Mail size={18} color={colors.gray[400]} style={styles.inputIcon} />
-          <Controller
-            control={control}
-            name="email"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <TextInput
-                style={styles.input}
-                placeholder="Email"
-                placeholderTextColor={colors.gray[400]}
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-              />
+          <View style={styles.formContainer}>
+            <Text style={styles.label}>Email</Text>
+            <Controller
+              control={control}
+              name="email"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  style={[styles.input, errors.email && styles.inputError]}
+                  placeholder="your@email.com"
+                  placeholderTextColor="#9ca3af"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  editable={!isLoading}
+                />
+              )}
+            />
+            {errors.email && (
+              <Text style={styles.errorText}>{errors.email.message}</Text>
             )}
-          />
-        </View>
-        {errors.email && (
-          <Text style={styles.errorText}>{errors.email.message}</Text>
-        )}
 
-        <View style={styles.inputContainer}>
-          <Lock size={18} color={colors.gray[400]} style={styles.inputIcon} />
-          <Controller
-            control={control}
-            name="password"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <TextInput
-                style={styles.input}
-                placeholder="Mot de passe"
-                placeholderTextColor={colors.gray[400]}
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                secureTextEntry
-                autoComplete="password"
-              />
+            <Text style={styles.label}>Mot de passe</Text>
+            <Controller
+              control={control}
+              name="password"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  style={[styles.input, errors.password && styles.inputError]}
+                  placeholder="••••••••"
+                  placeholderTextColor="#9ca3af"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  secureTextEntry
+                  autoComplete="password"
+                  editable={!isLoading}
+                />
+              )}
+            />
+            {errors.password && (
+              <Text style={styles.errorText}>{errors.password.message}</Text>
             )}
-          />
+
+            <TouchableOpacity
+              style={[styles.button, isLoading && styles.buttonDisabled]}
+              onPress={handleSubmit(onSubmit)}
+              disabled={isLoading}
+            >
+              <Text style={styles.buttonText}>
+                {isLoading ? "Connexion..." : "Se connecter"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.linksContainer}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate("ForgotPassword" as any)}
+              disabled={isLoading}
+            >
+              <Text style={styles.link}>Mot de passe oublié?</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate("Register")}
+              disabled={isLoading}
+            >
+              <Text style={styles.link}>Créer un compte</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-        {errors.password && (
-          <Text style={styles.errorText}>{errors.password.message}</Text>
-        )}
-
-        <TouchableOpacity
-          style={[styles.button, isLoading && styles.buttonDisabled]}
-          onPress={handleSubmit(onSubmit)}
-          disabled={isLoading}
-        >
-          <Text style={styles.buttonText}>
-            {isLoading ? "Connexion..." : "Se connecter"}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.linkButton}
-          onPress={() => navigation.navigate("ForgotPassword")}
-        >
-          <Text style={styles.linkText}>Mot de passe oublié ?</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.linkButton}
-          onPress={() => navigation.navigate("Register")}
-        >
-          <Text style={styles.linkText}>
-            Pas encore de compte ? Inscrivez-vous
-          </Text>
-        </TouchableOpacity>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 };
@@ -136,44 +137,53 @@ export const LoginScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: "#fff",
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
   content: {
     flex: 1,
     justifyContent: "center",
     paddingHorizontal: 24,
+    paddingVertical: 20,
   },
   title: {
     fontSize: 28,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 8,
-    color: colors.primary[600],
+    color: "#2563eb",
   },
   subtitle: {
     fontSize: 20,
     textAlign: "center",
     marginBottom: 40,
-    color: colors.gray[800],
+    color: "#374151",
   },
-  inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.gray[200],
-    borderRadius: 8,
-    marginBottom: 4,
-    backgroundColor: colors.gray[50],
+  formContainer: {
+    marginBottom: 24,
   },
-  inputIcon: {
-    marginLeft: 14,
+  label: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#374151",
+    marginBottom: 8,
   },
   input: {
-    flex: 1,
-    height: 50,
-    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     fontSize: 16,
-    color: colors.gray[800],
+    color: "#111827",
+    backgroundColor: "#f9fafb",
+    marginBottom: 12,
+  },
+  inputError: {
+    borderColor: "#ef4444",
+    backgroundColor: "#fef2f2",
   },
   errorText: {
     color: "#ef4444",
@@ -182,27 +192,32 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   button: {
-    backgroundColor: colors.primary[600],
+    backgroundColor: "#2563eb",
     height: 50,
     borderRadius: 8,
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 8,
+    marginTop: 24,
   },
   buttonDisabled: {
-    backgroundColor: colors.primary[300],
+    backgroundColor: "#93c5fd",
   },
   buttonText: {
-    color: colors.white,
+    color: "white",
     fontSize: 16,
     fontWeight: "600",
   },
-  linkButton: {
-    marginTop: 16,
+  linksContainer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
     alignItems: "center",
+    paddingTop: 24,
+    borderTopWidth: 1,
+    borderTopColor: "#e5e7eb",
   },
-  linkText: {
-    color: colors.primary[600],
+  link: {
+    color: "#2563eb",
     fontSize: 14,
+    fontWeight: "500",
   },
 });

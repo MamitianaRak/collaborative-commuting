@@ -3,12 +3,13 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, Search, PlusCircle, User } from 'lucide-react-native';
+import { Home, Search, PlusCircle, User, MessageCircle } from 'lucide-react-native';
 import { useAuth, LoginScreen, RegisterScreen } from '../features/auth';
 import { ForgotPasswordScreen } from '../features/auth/screens/ForgotPasswordScreen';
 import { ResetPasswordScreen } from '../features/auth/screens/ResetPasswordScreen';
 import { HomeScreen } from '../features/home/screens/HomeScreen';
 import { ProfileScreen } from '../features/users/screens/ProfileScreen';
+import { ChatListScreen } from '../features/messages';
 import { Loading } from '../shared/components';
 import { colors } from '../shared/theme';
 
@@ -24,6 +25,7 @@ export type MainTabParamList = {
   Home: undefined;
   Search: undefined;
   CreateRide: undefined;
+  Messages: undefined;
   Profile: undefined;
 };
 
@@ -75,6 +77,14 @@ const MainTabs: React.FC = () => {
         options={{
           tabBarLabel: 'Proposer',
           tabBarIcon: ({ color, size }) => <PlusCircle size={size} color={color} />,
+        }}
+      />
+      <Tab.Screen
+        name="Messages"
+        component={ChatListScreen}
+        options={{
+          tabBarLabel: 'Messages',
+          tabBarIcon: ({ color, size }) => <MessageCircle size={size} color={color} />,
         }}
       />
       <Tab.Screen
