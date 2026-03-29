@@ -14,3 +14,13 @@ export interface PeerReconnectionEvent {
   newPeerId: string;
   timestamp: Date;
 }
+
+export interface PeerResponse<T = PeerUser> {
+  success: boolean;
+  message?: string;
+  data?: T;
+  count?: number;
+  isReconnection?: boolean;
+  oldPeerId?: string;
+  userId?: string;
+}

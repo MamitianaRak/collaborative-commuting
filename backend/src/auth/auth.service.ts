@@ -10,6 +10,8 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
+import { UserDocument } from '../users/interfaces/user.interface';
+import { AuthResponse, SanitizedUser } from './interfaces/auth.interface';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
@@ -18,11 +20,11 @@ export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
-    @InjectModel('User') private userModel: Model<any>,
-    private jwtService: JwtService,
+    @InjectModel('User') private readonly userModel: Model<UserDocument>,
+    private readonly jwtService: JwtService,
   ) {}
 
-  private generateAccessToken(user: any): string {
+  private generateAccessToken(user: UserDocument): string {
     const payload = { sub: user._id, email: user.email };
     return this.jwtService.sign(payload, { expiresIn: '15m' });
   }
@@ -36,9 +38,9 @@ export class AuthService {
     await this.userModel.findByIdAndUpdate(userId, { refreshToken: hashedToken });
   }
 
-  private sanitizeUser(user: any) {
+  private sanitizeUser(user: UserDocument): SanitizedUser {
     return {
-      _id: user._id,
+      _id: user._id.toString(),
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
@@ -52,13 +54,13 @@ export class AuthService {
     };
   }
 
-  async register(registerDto: RegisterDto) {
+  async register(registerDto: RegisterDto): Promise<AuthResponse> {
     const { email, password, firstName, lastName, phone, isDriver } = registerDto;
 
     const existingUser = await this.userModel.findOne({ email });
     if (existingUser) {
-      this.logger.warn(`Inscription échouée: email déjà utilisé (${email})`);
-      throw new ConflictException('Un utilisateur avec cet email existe déjà');
+      this.logger.warn(`Registration failed: email already used (${email})`);
+      throw new ConflictException('A user with this email already exists');
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -74,38 +76,38 @@ export class AuthService {
 
     const accessToken = this.generateAccessToken(user);
     const refreshToken = this.generateRefreshToken();
-    await this.saveRefreshToken(user._id, refreshToken);
+    await this.saveRefreshToken(user._id.toString(), refreshToken);
 
-    this.logger.log(`Utilisateur créé: ${user._id} (${email})`);
+    this.logger.log(`User created: ${user._id} (${email})`);
 
     return {
-      message: 'Utilisateur créé avec succès',
+      message: 'User created successfully',
       token: accessToken,
       refreshToken,
       user: this.sanitizeUser(user),
     };
   }
 
-  async login(loginDto: LoginDto) {
+  async login(loginDto: LoginDto): Promise<AuthResponse> {
     const { email, password } = loginDto;
 
     const user = await this.userModel.findOne({ email });
     if (!user) {
-      this.logger.warn(`Connexion échouée: email inconnu (${email})`);
-      throw new UnauthorizedException('Email ou mot de passe incorrect');
+      this.logger.warn(`Login failed: unknown email (${email})`);
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
-      this.logger.warn(`Connexion échouée: mot de passe invalide (${email})`);
-      throw new UnauthorizedException('Email ou mot de passe incorrect');
+      this.logger.warn(`Login failed: invalid password (${email})`);
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     const accessToken = this.generateAccessToken(user);
     const refreshToken = this.generateRefreshToken();
-    await this.saveRefreshToken(user._id, refreshToken);
+    await this.saveRefreshToken(user._id.toString(), refreshToken);
 
-    this.logger.log(`Connexion réussie: ${user._id} (${email})`);
+    this.logger.log(`Login successful: ${user._id} (${email})`);
 
     return {
       token: accessToken,
@@ -114,17 +116,17 @@ export class AuthService {
     };
   }
 
-  async refresh(refreshToken: string) {
+  async refresh(refreshToken: string): Promise<{ token: string; refreshToken: string }> {
     const users = await this.userModel.find({ refreshToken: { $ne: null } });
 
     for (const user of users) {
-      const isValid = await bcrypt.compare(refreshToken, user.refreshToken);
+      const isValid = await bcrypt.compare(refreshToken, user.refreshToken!);
       if (isValid) {
         const newAccessToken = this.generateAccessToken(user);
         const newRefreshToken = this.generateRefreshToken();
-        await this.saveRefreshToken(user._id, newRefreshToken);
+        await this.saveRefreshToken(user._id.toString(), newRefreshToken);
 
-        this.logger.log(`Token rafraîchi: ${user._id}`);
+        this.logger.log(`Token refreshed: ${user._id}`);
 
         return {
           token: newAccessToken,
@@ -133,69 +135,65 @@ export class AuthService {
       }
     }
 
-    this.logger.warn('Refresh token invalide');
-    throw new UnauthorizedException('Refresh token invalide');
+    this.logger.warn('Invalid refresh token');
+    throw new UnauthorizedException('Invalid refresh token');
   }
 
-  async logout(userId: string) {
+  async logout(userId: string): Promise<{ message: string }> {
     await this.userModel.findByIdAndUpdate(userId, { refreshToken: null });
-    this.logger.log(`Déconnexion: ${userId}`);
-    return { message: 'Déconnexion réussie' };
+    this.logger.log(`Logout: ${userId}`);
+    return { message: 'Logged out successfully' };
   }
 
-  async forgotPassword(email: string) {
+  async forgotPassword(email: string): Promise<{ message: string; resetToken?: string }> {
     const user = await this.userModel.findOne({ email });
 
-    // Toujours retourner le même message pour ne pas révéler si l'email existe
     if (!user) {
-      this.logger.warn(`Reset password: email inconnu (${email})`);
-      return { message: 'Si cet email existe, un lien de réinitialisation a été envoyé' };
+      this.logger.warn(`Reset password: unknown email (${email})`);
+      return { message: 'If this email exists, a reset link has been sent' };
     }
 
     const resetToken = crypto.randomBytes(32).toString('hex');
     const hashedToken = await bcrypt.hash(resetToken, 10);
 
     user.resetPasswordToken = hashedToken;
-    user.resetPasswordExpires = new Date(Date.now() + 3600000); // 1 heure
+    user.resetPasswordExpires = new Date(Date.now() + 3600000);
     await user.save();
 
-    this.logger.log(`Token de reset généré pour: ${user._id}`);
+    this.logger.log(`Reset token generated for: ${user._id}`);
 
-    // TODO: Envoyer l'email avec le token
-    // Pour le TPI, on retourne le token dans la réponse
     return {
-      message: 'Si cet email existe, un lien de réinitialisation a été envoyé',
-      // En production, ne JAMAIS retourner le token ici — l'envoyer par email
+      message: 'If this email exists, a reset link has been sent',
       resetToken,
     };
   }
 
-  async resetPassword(token: string, newPassword: string) {
+  async resetPassword(token: string, newPassword: string): Promise<{ message: string }> {
     const users = await this.userModel.find({
       resetPasswordToken: { $ne: null },
       resetPasswordExpires: { $gt: new Date() },
     });
 
     for (const user of users) {
-      const isValid = await bcrypt.compare(token, user.resetPasswordToken);
+      const isValid = await bcrypt.compare(token, user.resetPasswordToken!);
       if (isValid) {
         user.password = await bcrypt.hash(newPassword, 10);
-        user.resetPasswordToken = null;
-        user.resetPasswordExpires = null;
-        user.refreshToken = null; // Invalider les sessions existantes
+        user.resetPasswordToken = undefined;
+        user.resetPasswordExpires = undefined;
+        user.refreshToken = undefined;
         await user.save();
 
-        this.logger.log(`Mot de passe réinitialisé: ${user._id}`);
+        this.logger.log(`Password reset: ${user._id}`);
 
-        return { message: 'Mot de passe réinitialisé avec succès' };
+        return { message: 'Password reset successfully' };
       }
     }
 
-    this.logger.warn('Reset password: token invalide ou expiré');
-    throw new BadRequestException('Token invalide ou expiré');
+    this.logger.warn('Reset password: invalid or expired token');
+    throw new BadRequestException('Invalid or expired token');
   }
 
-  async getMe(user: any) {
+  async getMe(user: UserDocument): Promise<SanitizedUser> {
     return this.sanitizeUser(user);
   }
 }

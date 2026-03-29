@@ -1,4 +1,319 @@
-import { Injectable } from "@nestjs/common";
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+  ConflictException,
+  Logger,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { RideDocument, BookingDocument, PaginatedResult } from './interfaces/ride.interface';
+import { UserDocument } from '../users/interfaces/user.interface';
+import { CreateRideDto } from './dto/create-ride.dto';
+import { UpdateRideDto } from './dto/update-ride.dto';
+import { SearchRideDto } from './dto/search-ride.dto';
+import { BookRideDto } from './dto/book-ride.dto';
 
 @Injectable()
-export class RidesService {}
+export class RidesService {
+  private readonly logger = new Logger(RidesService.name);
+
+  constructor(
+    @InjectModel('Ride') private readonly rideModel: Model<RideDocument>,
+    @InjectModel('Booking') private readonly bookingModel: Model<BookingDocument>,
+    @InjectModel('User') private readonly userModel: Model<UserDocument>,
+  ) {}
+
+  // ─── CRUD ────────────────────────────────────────────
+
+  async createRide(userId: string, dto: CreateRideDto): Promise<RideDocument & { availableSeats: number }> {
+    const rideData: Record<string, unknown> = {
+      driver: userId,
+      departure: dto.departure,
+      destination: dto.destination,
+      date: new Date(dto.date),
+      time: dto.time,
+      totalSeats: dto.availableSeats,
+      price: dto.price,
+      description: dto.description,
+      isImmediate: dto.isImmediate || false,
+    };
+
+    if (dto.departureCoordinates?.length === 2) {
+      rideData.departureLocation = {
+        type: 'Point',
+        coordinates: dto.departureCoordinates,
+      };
+    }
+
+    if (dto.destinationCoordinates?.length === 2) {
+      rideData.destinationLocation = {
+        type: 'Point',
+        coordinates: dto.destinationCoordinates,
+      };
+    }
+
+    if (dto.isImmediate) {
+      rideData.expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
+    }
+
+    const ride = await this.rideModel.create(rideData);
+
+    await this.userModel.findByIdAndUpdate(userId, {
+      $push: { ridesOffered: ride._id },
+      $set: { isDriver: true },
+    });
+
+    this.logger.log(`Ride created: ${ride._id} by ${userId} (${dto.departure} → ${dto.destination})`);
+    return this.enrichWithAvailableSeats(ride);
+  }
+
+  async findAll(page = 1, limit = 20): Promise<PaginatedResult<RideDocument>> {
+    const skip = (page - 1) * limit;
+
+    const [rides, total] = await Promise.all([
+      this.rideModel
+        .find({ status: { $ne: 'cancelled' } })
+        .populate('driver', 'firstName lastName rating')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      this.rideModel.countDocuments({ status: { $ne: 'cancelled' } }),
+    ]);
+
+    const data = await Promise.all(
+      rides.map((ride) => this.enrichWithAvailableSeats(ride)),
+    );
+
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async findById(id: string) {
+    const ride = await this.rideModel
+      .findById(id)
+      .populate('driver', 'firstName lastName rating photo');
+
+    if (!ride) {
+      throw new NotFoundException('Ride not found');
+    }
+
+    const enriched = await this.enrichWithAvailableSeats(ride);
+
+    const bookings = await this.bookingModel
+      .find({ ride: id, status: { $ne: 'cancelled' } })
+      .populate('user', 'firstName lastName rating');
+
+    enriched.bookings = bookings;
+    return enriched;
+  }
+
+  async searchRides(dto: SearchRideDto, page = 1, limit = 20): Promise<PaginatedResult<RideDocument>> {
+    const query: Record<string, unknown> = {
+      status: { $ne: 'cancelled' },
+      $or: [
+        { isImmediate: false },
+        { isImmediate: true, expiresAt: { $gt: new Date() } },
+      ],
+    };
+
+    if (dto.lat != null && dto.lng != null) {
+      const radiusInMeters = (dto.radius || 10) * 1000;
+      query.departureLocation = {
+        $near: {
+          $geometry: { type: 'Point', coordinates: [dto.lng, dto.lat] },
+          $maxDistance: radiusInMeters,
+        },
+      };
+    }
+
+    if (dto.departure) {
+      query.departure = { $regex: dto.departure, $options: 'i' };
+    }
+    if (dto.destination) {
+      query.destination = { $regex: dto.destination, $options: 'i' };
+    }
+
+    if (dto.date) {
+      const start = new Date(dto.date);
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(dto.date);
+      end.setHours(23, 59, 59, 999);
+      query.date = { $gte: start, $lte: end };
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [rides, total] = await Promise.all([
+      this.rideModel
+        .find(query)
+        .populate('driver', 'firstName lastName rating')
+        .sort({ isImmediate: -1, date: 1 })
+        .skip(skip)
+        .limit(limit),
+      this.rideModel.countDocuments(query),
+    ]);
+
+    const enriched = await Promise.all(
+      rides.map((ride) => this.enrichWithAvailableSeats(ride)),
+    );
+
+    const data = enriched.filter((ride) => ride.availableSeats > 0);
+
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async updateRide(id: string, userId: string, dto: UpdateRideDto) {
+    const ride = await this.rideModel.findById(id);
+    if (!ride) {
+      throw new NotFoundException('Ride not found');
+    }
+
+    if (ride.driver.toString() !== userId) {
+      throw new ForbiddenException('You can only update your own rides');
+    }
+
+    if (['completed', 'cancelled'].includes(ride.status)) {
+      throw new BadRequestException('Cannot update a completed or cancelled ride');
+    }
+
+    const updateData: Record<string, unknown> = {};
+
+    if (dto.departure != null) updateData.departure = dto.departure;
+    if (dto.destination != null) updateData.destination = dto.destination;
+    if (dto.date != null) updateData.date = dto.date;
+    if (dto.time != null) updateData.time = dto.time;
+    if (dto.price != null) updateData.price = dto.price;
+    if (dto.description != null) updateData.description = dto.description;
+    if (dto.isImmediate != null) updateData.isImmediate = dto.isImmediate;
+
+    if (dto.availableSeats != null) {
+      updateData.totalSeats = dto.availableSeats;
+    }
+
+    if (dto.departureCoordinates?.length === 2) {
+      updateData.departureLocation = {
+        type: 'Point',
+        coordinates: dto.departureCoordinates,
+      };
+    }
+
+    if (dto.destinationCoordinates?.length === 2) {
+      updateData.destinationLocation = {
+        type: 'Point',
+        coordinates: dto.destinationCoordinates,
+      };
+    }
+
+    const updated = await this.rideModel
+      .findByIdAndUpdate(id, { $set: updateData }, { new: true })
+      .populate('driver', 'firstName lastName rating');
+
+    this.logger.log(`Ride updated: ${id} by ${userId}`);
+    return this.enrichWithAvailableSeats(updated!);
+  }
+
+  async deleteRide(id: string, userId: string): Promise<{ message: string }> {
+    const ride = await this.rideModel.findById(id);
+    if (!ride) {
+      throw new NotFoundException('Ride not found');
+    }
+
+    if (ride.driver.toString() !== userId) {
+      throw new ForbiddenException('You can only delete your own rides');
+    }
+
+    ride.status = 'cancelled';
+    await ride.save();
+
+    await this.bookingModel.updateMany(
+      { ride: id, status: { $ne: 'cancelled' } },
+      { $set: { status: 'cancelled' } },
+    );
+
+    this.logger.log(`Ride cancelled: ${id} by ${userId}`);
+    return { message: 'Ride cancelled successfully' };
+  }
+
+  // ─── BOOKING ─────────────────────────────────────────
+
+  async bookRide(rideId: string, userId: string, dto: BookRideDto): Promise<BookingDocument> {
+    const ride = await this.rideModel.findById(rideId);
+    if (!ride) {
+      throw new NotFoundException('Ride not found');
+    }
+
+    if (ride.driver.toString() === userId) {
+      throw new ForbiddenException('You cannot book your own ride');
+    }
+
+    if (ride.status === 'cancelled') {
+      throw new BadRequestException('This ride has been cancelled');
+    }
+
+    const enriched = await this.enrichWithAvailableSeats(ride);
+    if (enriched.availableSeats < dto.seats) {
+      throw new BadRequestException(
+        `Only ${enriched.availableSeats} seat(s) available`,
+      );
+    }
+
+    const existing = await this.bookingModel.findOne({
+      ride: rideId,
+      user: userId,
+      status: { $ne: 'cancelled' },
+    });
+    if (existing) {
+      throw new ConflictException('You have already booked this ride');
+    }
+
+    const booking = await this.bookingModel.create({
+      ride: rideId,
+      user: userId,
+      seats: dto.seats,
+    });
+
+    await this.userModel.findByIdAndUpdate(userId, {
+      $addToSet: { ridesTaken: rideId },
+    });
+
+    this.logger.log(`Booking created: ${userId} → ride ${rideId} (${dto.seats} seat(s))`);
+    return booking;
+  }
+
+  async cancelBooking(rideId: string, userId: string): Promise<{ message: string }> {
+    const booking = await this.bookingModel.findOne({
+      ride: rideId,
+      user: userId,
+      status: { $ne: 'cancelled' },
+    });
+
+    if (!booking) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    booking.status = 'cancelled';
+    await booking.save();
+
+    this.logger.log(`Booking cancelled: ${userId} → ride ${rideId}`);
+    return { message: 'Booking cancelled successfully' };
+  }
+
+  // ─── HELPER ──────────────────────────────────────────
+
+  private async enrichWithAvailableSeats(ride: RideDocument) {
+    const result = await this.bookingModel.aggregate([
+      { $match: { ride: ride._id, status: { $ne: 'cancelled' } } },
+      { $group: { _id: null, totalBooked: { $sum: '$seats' } } },
+    ]);
+    const totalBooked = result[0]?.totalBooked || 0;
+    const rideObj = ride.toObject();
+    return { ...rideObj, availableSeats: rideObj.totalSeats - totalBooked };
+  }
+}
