@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ConversationItem, ChatBox } from '../components';
+import { ChatBox } from '../components';
 import { usePeer, useP2PConnection, type P2PMessage } from '../hooks';
 import { useAuth } from '../../auth';
 
