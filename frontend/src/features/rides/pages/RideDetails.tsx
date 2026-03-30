@@ -18,7 +18,7 @@ const RideDetails = () => {
       try {
         const data = await rideService.getRideById(id!)
         setRide(data)
-      } catch (_err) {
+      } catch {
         setError('Erreur lors du chargement du trajet')
       } finally {
         setLoading(false)
@@ -31,7 +31,7 @@ const RideDetails = () => {
     try {
       await rideService.bookRide(id!, bookingSeats)
       alert('Réservation effectuée avec succès !')
-    } catch (_err) {
+    } catch {
       alert('Erreur lors de la réservation')
     }
   }

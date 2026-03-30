@@ -1,4 +1,4 @@
-import { api } from '../../../shared/config/api.config';
+// import { api } from '../../../shared/config/api.config';
 import { Message, Conversation } from '../types/message.types';
 
 export const messageService = {
@@ -18,10 +18,10 @@ export const messageService = {
 
   // Get messages for a specific conversation from history
   // Note: Real-time messages use PeerJS P2P. This fetches stored message history.
-  async getMessages(userId: string): Promise<Message[]> {
+  async getMessages(_userId: string): Promise<Message[]> {
     try {
       // TODO: Implement backend endpoint /messages/conversation/:userId
-      // const response = await api.get(`/messages/conversation/${userId}`);
+      // const response = await api.get(`/messages/conversation/${_userId}`);
       // return response.data;
       return [];
     } catch (error) {
@@ -32,10 +32,10 @@ export const messageService = {
 
   // Send a message and store in database
   // Note: P2P transmission via PeerJS happens separately.
-  async sendMessage(recipientId: string, content: string): Promise<Message> {
+  async sendMessage(_recipientId: string, _content: string): Promise<Message> {
     try {
       // TODO: Implement backend endpoint POST /messages
-      // const response = await api.post('/messages', { recipientId, content });
+      // const response = await api.post('/messages', { recipientId: _recipientId, content: _content });
       // return response.data;
       throw new Error('Not implemented - backend pending');
     } catch (error) {
@@ -45,10 +45,10 @@ export const messageService = {
   },
 
   // Mark message as read in database
-  async markAsRead(messageId: string): Promise<{ success: boolean }> {
+  async markAsRead(_messageId: string): Promise<{ success: boolean }> {
     try {
       // TODO: Implement backend endpoint PUT /messages/:messageId/read
-      // const response = await api.put(`/messages/${messageId}/read`);
+      // const response = await api.put(`/messages/${_messageId}/read`);
       // return response.data;
       throw new Error('Not implemented - backend pending');
     } catch (error) {
