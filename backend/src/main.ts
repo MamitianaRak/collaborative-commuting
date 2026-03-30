@@ -11,6 +11,7 @@ async function bootstrap() {
 
   // Récupérer les variables d'environnement
   const port = configService.get<number>('PORT', 5000);
+  const host = configService.get<string>('HOST', '0.0.0.0');
   const corsOrigin = configService.get<string>('CORS_ORIGIN', '*');
   const nodeEnv = configService.get<string>('NODE_ENV', 'development');
   const peerPath = configService.get<string>('PEER_PATH', '/peer');
@@ -36,7 +37,7 @@ async function bootstrap() {
   });
 
   // Initialiser le serveur HTTP
-  await app.listen(port);
+  await app.listen(port, host);
 
   // Configurer PeerJS après le démarrage du serveur
   const server = app.getHttpServer();
