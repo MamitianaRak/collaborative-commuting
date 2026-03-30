@@ -27,6 +27,7 @@ export default [
         Buffer: "readonly",
         process: "readonly",
         alert: "readonly",
+        __DEV__: "readonly",
       },
     },
     plugins: {
