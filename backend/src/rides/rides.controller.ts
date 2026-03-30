@@ -1,14 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-  Logger,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, Logger } from '@nestjs/common';
 import { RidesService } from './rides.service';
 import { CreateRideDto } from './dto/create-ride.dto';
 import { UpdateRideDto } from './dto/update-ride.dto';
@@ -38,15 +28,9 @@ export class RidesController {
   }
 
   @Get()
-  async findAll(
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-  ) {
+  async findAll(@Query('page') page?: string, @Query('limit') limit?: string) {
     this.logger.log('GET /rides');
-    return this.ridesService.findAll(
-      parseInt(page || '1', 10),
-      parseInt(limit || '20', 10),
-    );
+    return this.ridesService.findAll(parseInt(page || '1', 10), parseInt(limit || '20', 10));
   }
 
   @Get(':id')
@@ -57,10 +41,7 @@ export class RidesController {
 
   @Auth()
   @Post()
-  async createRide(
-    @Body() createDto: CreateRideDto,
-    @CurrentUser('_id') userId: string,
-  ) {
+  async createRide(@Body() createDto: CreateRideDto, @CurrentUser('_id') userId: string) {
     this.logger.log(`POST /rides by ${userId}`);
     return this.ridesService.createRide(userId, createDto);
   }
@@ -78,10 +59,7 @@ export class RidesController {
 
   @Auth()
   @Delete(':id')
-  async deleteRide(
-    @Param('id') id: string,
-    @CurrentUser('_id') userId: string,
-  ) {
+  async deleteRide(@Param('id') id: string, @CurrentUser('_id') userId: string) {
     this.logger.log(`DELETE /rides/${id} by ${userId}`);
     return this.ridesService.deleteRide(id, userId);
   }
@@ -99,10 +77,7 @@ export class RidesController {
 
   @Auth()
   @Delete(':id/book')
-  async cancelBooking(
-    @Param('id') id: string,
-    @CurrentUser('_id') userId: string,
-  ) {
+  async cancelBooking(@Param('id') id: string, @CurrentUser('_id') userId: string) {
     this.logger.log(`DELETE /rides/${id}/book by ${userId}`);
     return this.ridesService.cancelBooking(id, userId);
   }
