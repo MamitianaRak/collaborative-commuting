@@ -45,7 +45,11 @@ export class UsersService {
     };
   }
 
-  async updateProfile(userId: string, currentUserId: string, updateDto: UpdateUserDto): Promise<UserDocument> {
+  async updateProfile(
+    userId: string,
+    currentUserId: string,
+    updateDto: UpdateUserDto,
+  ): Promise<UserDocument> {
     if (userId !== currentUserId) {
       this.logger.warn(`Unauthorized profile update attempt: ${currentUserId} → ${userId}`);
       throw new ForbiddenException('You can only update your own profile');
@@ -80,9 +84,10 @@ export class UsersService {
 
     const currentRating = user.rating || 0;
     const currentCount = user.ratingCount || 0;
-    const newRating = currentCount === 0
-      ? rateDto.rating
-      : (currentRating * currentCount + rateDto.rating) / (currentCount + 1);
+    const newRating =
+      currentCount === 0
+        ? rateDto.rating
+        : (currentRating * currentCount + rateDto.rating) / (currentCount + 1);
 
     user.rating = Math.round(newRating * 100) / 100;
     user.ratingCount = currentCount + 1;
@@ -98,9 +103,7 @@ export class UsersService {
   }
 
   async getUserRides(userId: string): Promise<{ ridesOffered: string[]; ridesTaken: string[] }> {
-    const user = await this.userModel
-      .findById(userId)
-      .select('ridesOffered ridesTaken');
+    const user = await this.userModel.findById(userId).select('ridesOffered ridesTaken');
 
     if (!user) {
       throw new NotFoundException('User not found');

@@ -25,7 +25,7 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.quickActions}>
         <TouchableOpacity
           style={styles.actionCard}
-          onPress={() => navigation.navigate('Search' as any)}
+          onPress={() => navigation.navigate('Search')}
         >
           <View style={styles.actionIconContainer}>
             <Search size={28} color={colors.primary[600]} />
@@ -36,7 +36,7 @@ export const HomeScreen: React.FC = () => {
 
         <TouchableOpacity
           style={styles.actionCard}
-          onPress={() => navigation.navigate('CreateRide' as any)}
+          onPress={() => navigation.navigate('CreateRide')}
         >
           <View style={styles.actionIconContainer}>
             <PlusCircle size={28} color={colors.primary[600]} />

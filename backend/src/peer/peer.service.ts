@@ -20,9 +20,7 @@ export class PeerService {
       this.logger.log(`Reconnection detected: userId=${userId}, oldPeerId=${oldPeerId}`);
     }
 
-    const existingPeer = isReconnection
-      ? this.connectedPeers.get(oldPeerId!)
-      : null;
+    const existingPeer = isReconnection ? this.connectedPeers.get(oldPeerId!) : null;
 
     const peerUser: PeerUser = {
       peerId,
@@ -31,15 +29,15 @@ export class PeerService {
       isDriver: isDriver || false,
       connectedAt: existingPeer?.connectedAt || new Date(),
       lastReconnectedAt: isReconnection ? new Date() : undefined,
-      reconnectionCount: existingPeer
-        ? (existingPeer.reconnectionCount || 0) + 1
-        : 0,
+      reconnectionCount: existingPeer ? (existingPeer.reconnectionCount || 0) + 1 : 0,
     };
 
     this.connectedPeers.set(peerId, peerUser);
     this.userToPeer.set(userId, peerId);
 
-    this.logger.log(`Peer registered: peerId=${peerId}, userId=${userId} (total: ${this.connectedPeers.size})`);
+    this.logger.log(
+      `Peer registered: peerId=${peerId}, userId=${userId} (total: ${this.connectedPeers.size})`,
+    );
 
     return {
       success: true,
@@ -62,7 +60,9 @@ export class PeerService {
       this.userToPeer.delete(peer.userId);
     }
 
-    this.logger.log(`Peer disconnected: peerId=${peerId}, userId=${peer?.userId} (total: ${this.connectedPeers.size})`);
+    this.logger.log(
+      `Peer disconnected: peerId=${peerId}, userId=${peer?.userId} (total: ${this.connectedPeers.size})`,
+    );
 
     return {
       success: true,
@@ -95,9 +95,7 @@ export class PeerService {
   }
 
   async getPeerByUserId(userId: string): Promise<PeerResponse> {
-    const peer = Array.from(this.connectedPeers.values()).find(
-      (p) => p.userId === userId,
-    );
+    const peer = Array.from(this.connectedPeers.values()).find((p) => p.userId === userId);
 
     if (!peer) {
       throw new NotFoundException('Peer not found for this user');

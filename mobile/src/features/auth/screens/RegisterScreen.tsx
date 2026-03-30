@@ -60,11 +60,10 @@ export const RegisterScreen: React.FC = () => {
         phone: data.phone,
       });
       Alert.alert("Succès", "Inscription réussie !");
-    } catch (error: any) {
-      Alert.alert(
-        "Erreur",
-        error.response?.data?.message || "Échec de l'inscription"
-      );
+    } catch (error) {
+      const message = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message || "Registration failed";
+      Alert.alert("Error", message);
     }
   };
 
@@ -319,15 +318,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   phoneContainer: {
-    width: "100%" as any,
+    width: '100%',
     borderWidth: 1,
     borderColor: colors.gray[200],
     borderRadius: 8,
     marginBottom: 4,
     backgroundColor: colors.gray[50],
     height: 50,
-    alignItems: "center" as any,
-  },
+    alignItems: 'center',
+  } as const,
   phoneTextContainer: {
     flex: 1,
     backgroundColor: "transparent",
@@ -349,8 +348,8 @@ const styles = StyleSheet.create({
   },
   phoneFlag: {
     width: 50,
-    alignItems: "center" as any,
-    justifyContent: "center" as any,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginLeft: 4,
-  },
+  } as const,
 });
