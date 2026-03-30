@@ -27,7 +27,10 @@ export class RidesService {
 
   // ─── CRUD ────────────────────────────────────────────
 
-  async createRide(userId: string, dto: CreateRideDto): Promise<RideDocument & { availableSeats: number }> {
+  async createRide(
+    userId: string,
+    dto: CreateRideDto,
+  ): Promise<RideDocument & { availableSeats: number }> {
     const rideData: Record<string, unknown> = {
       driver: userId,
       departure: dto.departure,
@@ -65,7 +68,9 @@ export class RidesService {
       $set: { isDriver: true },
     });
 
-    this.logger.log(`Ride created: ${ride._id} by ${userId} (${dto.departure} → ${dto.destination})`);
+    this.logger.log(
+      `Ride created: ${ride._id} by ${userId} (${dto.departure} → ${dto.destination})`,
+    );
     return this.enrichWithAvailableSeats(ride);
   }
 
@@ -82,9 +87,7 @@ export class RidesService {
       this.rideModel.countDocuments({ status: { $ne: 'cancelled' } }),
     ]);
 
-    const data = await Promise.all(
-      rides.map((ride) => this.enrichWithAvailableSeats(ride)),
-    );
+    const data = await Promise.all(rides.map((ride) => this.enrichWithAvailableSeats(ride)));
 
     return {
       data,
@@ -111,13 +114,14 @@ export class RidesService {
     return enriched;
   }
 
-  async searchRides(dto: SearchRideDto, page = 1, limit = 20): Promise<PaginatedResult<RideDocument>> {
+  async searchRides(
+    dto: SearchRideDto,
+    page = 1,
+    limit = 20,
+  ): Promise<PaginatedResult<RideDocument>> {
     const query: Record<string, unknown> = {
       status: { $ne: 'cancelled' },
-      $or: [
-        { isImmediate: false },
-        { isImmediate: true, expiresAt: { $gt: new Date() } },
-      ],
+      $or: [{ isImmediate: false }, { isImmediate: true, expiresAt: { $gt: new Date() } }],
     };
 
     if (dto.lat != null && dto.lng != null) {
@@ -157,9 +161,7 @@ export class RidesService {
       this.rideModel.countDocuments(query),
     ]);
 
-    const enriched = await Promise.all(
-      rides.map((ride) => this.enrichWithAvailableSeats(ride)),
-    );
+    const enriched = await Promise.all(rides.map((ride) => this.enrichWithAvailableSeats(ride)));
 
     const data = enriched.filter((ride) => ride.availableSeats > 0);
 
@@ -175,7 +177,7 @@ export class RidesService {
       throw new NotFoundException('Ride not found');
     }
 
-    if (ride.driver.toString() !== userId) {
+    if (ride.driver.toString() !== userId.toString()) {
       throw new ForbiddenException('You can only update your own rides');
     }
 
@@ -225,7 +227,7 @@ export class RidesService {
       throw new NotFoundException('Ride not found');
     }
 
-    if (ride.driver.toString() !== userId) {
+    if (ride.driver.toString() !== userId.toString()) {
       throw new ForbiddenException('You can only delete your own rides');
     }
 
@@ -249,7 +251,7 @@ export class RidesService {
       throw new NotFoundException('Ride not found');
     }
 
-    if (ride.driver.toString() === userId) {
+    if (ride.driver.toString() === userId.toString()) {
       throw new ForbiddenException('You cannot book your own ride');
     }
 
@@ -259,9 +261,7 @@ export class RidesService {
 
     const enriched = await this.enrichWithAvailableSeats(ride);
     if (enriched.availableSeats < dto.seats) {
-      throw new BadRequestException(
-        `Only ${enriched.availableSeats} seat(s) available`,
-      );
+      throw new BadRequestException(`Only ${enriched.availableSeats} seat(s) available`);
     }
 
     const existing = await this.bookingModel.findOne({

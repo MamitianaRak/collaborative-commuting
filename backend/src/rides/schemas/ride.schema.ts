@@ -6,11 +6,11 @@ export const RideSchema = new Schema(
     departure: { type: String, required: true },
     destination: { type: String, required: true },
     departureLocation: {
-      type: { type: String, enum: ['Point'], default: 'Point' },
+      type: { type: String, enum: ['Point'] },
       coordinates: { type: [Number] },
     },
     destinationLocation: {
-      type: { type: String, enum: ['Point'], default: 'Point' },
+      type: { type: String, enum: ['Point'] },
       coordinates: { type: [Number] },
     },
     date: { type: Date, required: true },
@@ -29,8 +29,8 @@ export const RideSchema = new Schema(
   { timestamps: true },
 );
 
-RideSchema.index({ departureLocation: '2dsphere' });
-RideSchema.index({ destinationLocation: '2dsphere' });
+RideSchema.index({ departureLocation: '2dsphere' }, { sparse: true });
+RideSchema.index({ destinationLocation: '2dsphere' }, { sparse: true });
 
 RideSchema.index({ departure: 'text', destination: 'text' });
 
