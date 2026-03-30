@@ -38,11 +38,10 @@ export const LoginScreen: React.FC = () => {
   const onSubmit = async (data: LoginCredentials) => {
     try {
       await login(data);
-    } catch (error: any) {
-      Alert.alert(
-        "Erreur",
-        error.response?.data?.message || "Échec de la connexion"
-      );
+    } catch (error) {
+      const message = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message || "Connexion failed";
+      Alert.alert("Error", message);
     }
   };
 
@@ -115,7 +114,7 @@ export const LoginScreen: React.FC = () => {
 
           <View style={styles.linksContainer}>
             <TouchableOpacity
-              onPress={() => navigation.navigate("ForgotPassword" as any)}
+              onPress={() => navigation.navigate("ForgotPassword")}
               disabled={isLoading}
             >
               <Text style={styles.link}>Mot de passe oublié?</Text>

@@ -1,14 +1,14 @@
-import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
-import { MongooseModule } from "@nestjs/mongoose";
-import { AppController } from "./app.controller";
-import { AppService } from "./app.service";
-import { TestController } from "./test.controller";
-import { UsersModule } from "./users/users.module";
-import { AuthModule } from "./auth/auth.module";
-import { RidesModule } from "./rides/rides.module";
-import { PeerModule } from "./peer/peer.module";
-import { MatchesModule } from "./matches/matches.module";
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { TestController } from './test.controller';
+import { UsersModule } from './users/users.module';
+import { AuthModule } from './auth/auth.module';
+import { RidesModule } from './rides/rides.module';
+import { PeerModule } from './peer/peer.module';
+import { MatchesModule } from './matches/matches.module';
 
 @Module({
   imports: [
@@ -19,8 +19,7 @@ import { MatchesModule } from "./matches/matches.module";
 
     // Base de données MongoDB
     MongooseModule.forRoot(
-      process.env.MONGODB_URI ||
-        "mongodb://localhost:27017/collaborative-commuting"
+      process.env.MONGODB_URI || 'mongodb://localhost:27017/collaborative-commuting',
     ),
 
     // Modules fonctionnels

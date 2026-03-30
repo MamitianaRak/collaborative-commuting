@@ -1,19 +1,19 @@
-import { NestFactory } from "@nestjs/core";
-import { Logger, ValidationPipe } from "@nestjs/common";
-import { ExpressPeerServer } from "peer";
-import { ConfigService } from "@nestjs/config";
-import { AppModule } from "./app.module";
+import { NestFactory } from '@nestjs/core';
+import { Logger, ValidationPipe } from '@nestjs/common';
+import { ExpressPeerServer } from 'peer';
+import { ConfigService } from '@nestjs/config';
+import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
-  const logger = new Logger("Bootstrap");
+  const logger = new Logger('Bootstrap');
 
   // Récupérer les variables d'environnement
-  const port = configService.get<number>("PORT", 5000);
-  const corsOrigin = configService.get<string>("CORS_ORIGIN", "*");
-  const nodeEnv = configService.get<string>("NODE_ENV", "development");
-  const peerPath = configService.get<string>("PEER_PATH", "/peer");
+  const port = configService.get<number>('PORT', 5000);
+  const corsOrigin = configService.get<string>('CORS_ORIGIN', '*');
+  const nodeEnv = configService.get<string>('NODE_ENV', 'development');
+  const peerPath = configService.get<string>('PEER_PATH', '/peer');
 
   // Configuration CORS
   app.enableCors({
@@ -31,8 +31,8 @@ async function bootstrap() {
   );
 
   // Configuration du préfixe API avec exclusions
-  app.setGlobalPrefix("api", {
-    exclude: ["test-peer", "debug-peer", "health"],
+  app.setGlobalPrefix('api', {
+    exclude: ['test-peer', 'debug-peer', 'health'],
   });
 
   // Initialiser le serveur HTTP
@@ -41,16 +41,16 @@ async function bootstrap() {
   // Configurer PeerJS après le démarrage du serveur
   const server = app.getHttpServer();
   const peerServer = ExpressPeerServer(server, {
-    path: "/",
+    path: '/',
     allow_discovery: true,
   });
 
   // Événements PeerJS
-  peerServer.on("connection", (client) => {
+  peerServer.on('connection', (client) => {
     logger.log(`Client PeerJS connecté: ${client.getId()}`);
   });
 
-  peerServer.on("disconnect", (client) => {
+  peerServer.on('disconnect', (client) => {
     logger.log(`Client PeerJS déconnecté: ${client.getId()}`);
   });
 

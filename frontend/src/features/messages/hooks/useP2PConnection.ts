@@ -66,9 +66,10 @@ export function useP2PConnection({
     peer.on('connection', (conn) => {
       setIsConnected(true);
 
-      conn.on('data', (data: any) => {
-        if (data && data.id && data.content) {
-          setMessages((prev) => [...prev, data as P2PMessage]);
+      conn.on('data', (data: unknown) => {
+        const msg = data as P2PMessage;
+        if (msg && msg.id && msg.content) {
+          setMessages((prev) => [...prev, msg]);
           setError(null);
         }
       });
