@@ -12,7 +12,7 @@ export class UsersController {
 
   @Get(':id')
   async getProfile(@Param('id') id: string) {
-    this.logger.log(`GET profil public: userId=${id}`);
+    this.logger.log(`GET public profile: userId=${id}`);
     return this.usersService.getPublicProfile(id);
   }
 
@@ -23,7 +23,7 @@ export class UsersController {
     @Body() updateDto: UpdateUserDto,
     @CurrentUser('_id') currentUserId: string,
   ) {
-    this.logger.log(`PUT mise à jour profil: userId=${id} par ${currentUserId}`);
+    this.logger.log(`PUT update profile: userId=${id} by ${currentUserId}`);
     return this.usersService.updateProfile(id, currentUserId.toString(), updateDto);
   }
 
@@ -34,13 +34,20 @@ export class UsersController {
     @Body() rateDto: RateUserDto,
     @CurrentUser('_id') currentUserId: string,
   ) {
-    this.logger.log(`POST notation: userId=${id} par ${currentUserId} (note: ${rateDto.rating})`);
+    this.logger.log(`POST rate user: targetId=${id} by ${currentUserId} (rating: ${rateDto.rating})`);
     return this.usersService.rateUser(id, currentUserId.toString(), rateDto);
   }
 
   @Get(':id/rides')
   async getUserRides(@Param('id') id: string) {
-    this.logger.log(`GET trajets: userId=${id}`);
+    this.logger.log(`GET user rides: userId=${id}`);
     return this.usersService.getUserRides(id);
+  }
+
+  @Auth()
+  @Get(':id/bookings')
+  async getUserBookings(@Param('id') id: string) {
+    this.logger.log(`GET user bookings: userId=${id}`);
+    return this.usersService.getUserBookings(id);
   }
 }
