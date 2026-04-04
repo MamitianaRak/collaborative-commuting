@@ -1,15 +1,36 @@
 import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Document } from 'mongoose';
 import { UserDocument } from './interfaces/user.interface';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { RateUserDto } from './dto/rate-user.dto';
+
+export interface BookingDocument extends Document {
+  ride: string;
+  user: string;
+  seats: number;
+  status: string;
+}
+
+export interface RideDocument extends Document {
+  driver: string;
+  departure: string;
+  destination: string;
+  date: Date;
+  availableSeats: number;
+  price: number;
+  status: string;
+}
 
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
 
-  constructor(@InjectModel('User') private readonly userModel: Model<UserDocument>) {}
+  constructor(
+    @InjectModel('User') private readonly userModel: Model<UserDocument>,
+    @InjectModel('Booking') private readonly bookingModel: Model<BookingDocument>,
+    @InjectModel('Ride') private readonly rideModel: Model<RideDocument>,
+  ) {}
 
   async findById(id: string): Promise<UserDocument> {
     const user = await this.userModel.findById(id).select('-password');
@@ -102,16 +123,51 @@ export class UsersService {
     };
   }
 
-  async getUserRides(userId: string): Promise<{ ridesOffered: string[]; ridesTaken: string[] }> {
-    const user = await this.userModel.findById(userId).select('ridesOffered ridesTaken');
+  async getUserRides(userId: string) {
+    const ridesAsDriver = await this.rideModel
+      .find({ driver: userId })
+      .sort({ date: -1 })
+      .populate('driver', 'firstName lastName rating ratingCount photo');
 
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
+    const bookingsAsPassenger = await this.bookingModel
+      .find({ user: userId })
+      .populate({
+        path: 'ride',
+        populate: { path: 'driver', select: 'firstName lastName rating ratingCount photo' },
+      });
+
+    const ridesAsPassenger = bookingsAsPassenger
+      .filter((b) => b.ride)
+      .map((b) => b.ride);
 
     return {
-      ridesOffered: user.ridesOffered.map((id) => id.toString()),
-      ridesTaken: user.ridesTaken.map((id) => id.toString()),
+      ridesAsDriver,
+      ridesAsPassenger,
+    };
+  }
+
+  async getUserBookings(userId: string) {
+    // My bookings as passenger
+    const myBookings = await this.bookingModel
+      .find({ user: userId })
+      .sort({ createdAt: -1 })
+      .populate({
+        path: 'ride',
+        populate: { path: 'driver', select: 'firstName lastName rating ratingCount photo' },
+      });
+
+    // Booking requests received as driver
+    const myRides = await this.rideModel.find({ driver: userId }).select('_id');
+    const myRideIds = myRides.map((r) => r._id);
+    const receivedBookings = await this.bookingModel
+      .find({ ride: { $in: myRideIds } })
+      .sort({ createdAt: -1 })
+      .populate('user', 'firstName lastName rating ratingCount photo')
+      .populate('ride', 'departure destination date price');
+
+    return {
+      asPassenger: myBookings,
+      asDriver: receivedBookings,
     };
   }
 }
