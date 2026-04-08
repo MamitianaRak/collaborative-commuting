@@ -1,0 +1,10 @@
+{
+  "_id": "ride-123",
+  "departure": "Paris",
+  "destination": "Lyon",
+  "date": "2026-12-31",
+  "time": "10:00",
+  "availableSeats": 3,
+  "price": 25,
+  "status": "active"
+}

@@ -62,6 +62,7 @@ const Navbar = () => {
               <>
                 <Link
                   to="/login"
+                  data-testid="nav-login-link"
                   className="text-gray-700 hover:text-primary-600"
                 >
                   Connexion

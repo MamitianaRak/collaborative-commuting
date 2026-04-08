@@ -81,3 +81,14 @@ jobs:
       - name: E2E tests
         if: matrix.project == 'backend'
         run: yarn test:e2e
+
+      - name: E2E tests (frontend)
+        if: matrix.project == 'frontend'
+        uses: cypress-io/github-action@v6
+        with:
+          install: false
+          working-directory: frontend
+          start: yarn dev --host 0.0.0.0 --port 3000
+          wait-on: "http://localhost:3000"
+          wait-on-timeout: 120
+          command: yarn test:e2e
