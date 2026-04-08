@@ -4,12 +4,16 @@ export interface Ride {
   _id: string
   departure: string
   destination: string
+  departureCoordinates?: number[]
+  destinationCoordinates?: number[]
   date: string
   time: string
   availableSeats: number
+  totalSeats?: number
   price: number
   description?: string
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
+  isImmediate?: boolean
+  status: 'active' | 'full' | 'completed' | 'cancelled'
   driver?: Pick<User, '_id' | 'firstName' | 'lastName' | 'rating'>
   bookings?: Booking[]
 }

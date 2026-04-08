@@ -9,6 +9,7 @@ import SearchRides from './features/rides/pages/SearchRides'
 import CreateRide from './features/rides/pages/CreateRide'
 import RideDetails from './features/rides/pages/RideDetails'
 import Profile from './features/users/pages/Profile'
+import Dashboard from './features/users/pages/Dashboard'
 import { MessagesPage } from './features/messages'
 import { AuthProvider, ProtectedRoute } from './features/auth'
 
@@ -28,6 +29,7 @@ function App() {
 
           {/* Routes protégées */}
           <Route path="create-ride" element={<ProtectedRoute><CreateRide /></ProtectedRoute>} />
+          <Route path="dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
         </Route>
