@@ -74,7 +74,10 @@ const CreateRide = () => {
         <div className="w-full lg:w-1/2">
           <div className="lg:h-[calc(100vh-200px)] lg:sticky lg:top-24">
             <Card className="h-full overflow-y-auto">
-              <form onSubmit={handleSubmit(onSubmit)}>
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                data-testid="create-ride-form"
+              >
                 {serverError && (
                   <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4">
                     {serverError}
@@ -86,6 +89,7 @@ const CreateRide = () => {
                   <button
                     type="button"
                     onClick={() => handleImmediateToggle(false)}
+                    data-testid="create-ride-plan-button"
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg border-2 transition-colors ${
                       !isImmediate
                         ? "border-primary-500 bg-primary-50 text-primary-700"
@@ -98,6 +102,7 @@ const CreateRide = () => {
                   <button
                     type="button"
                     onClick={() => handleImmediateToggle(true)}
+                    data-testid="create-ride-now-button"
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg border-2 transition-colors ${
                       isImmediate
                         ? "border-green-500 bg-green-50 text-green-700"
@@ -112,6 +117,8 @@ const CreateRide = () => {
                 {/* Location pickers */}
                 <LocationPicker
                   label="Départ"
+                  inputTestId="create-ride-departure-input"
+                  suggestionsTestId="create-ride-departure-suggestions"
                   value={departureName}
                   onInputChange={(name) => {
                     setValue("departure", name, { shouldValidate: true });
@@ -134,6 +141,8 @@ const CreateRide = () => {
 
                 <LocationPicker
                   label="Destination"
+                  inputTestId="create-ride-destination-input"
+                  suggestionsTestId="create-ride-destination-suggestions"
                   value={destinationName}
                   onInputChange={(name) => {
                     setValue("destination", name, { shouldValidate: true });
@@ -162,6 +171,7 @@ const CreateRide = () => {
                       name="date"
                       label="Date"
                       type="date"
+                      data-testid="create-ride-date-input"
                       required
                     />
                     <ControlledInput
@@ -169,6 +179,7 @@ const CreateRide = () => {
                       name="time"
                       label="Heure"
                       type="time"
+                      data-testid="create-ride-time-input"
                       required
                     />
                   </div>
@@ -180,6 +191,7 @@ const CreateRide = () => {
                     name="availableSeats"
                     label="Places disponibles"
                     type="number"
+                    data-testid="create-ride-seats-input"
                     min={1}
                     max={8}
                     required
@@ -189,6 +201,7 @@ const CreateRide = () => {
                     name="price"
                     label="Prix par personne (€)"
                     type="number"
+                    data-testid="create-ride-price-input"
                     min={0}
                     placeholder="15"
                     required
@@ -204,6 +217,7 @@ const CreateRide = () => {
                   </label>
                   <textarea
                     id="description"
+                    data-testid="create-ride-description-input"
                     rows={3}
                     className={`w-full border rounded-lg px-3 py-2 resize-none ${
                       errors.description ? "border-red-500" : "border-gray-300"
@@ -222,6 +236,7 @@ const CreateRide = () => {
                   <Button
                     type="submit"
                     variant="primary"
+                    data-testid="create-ride-submit-button"
                     className="flex-1"
                     disabled={isSubmitting || isCreating}
                   >
@@ -234,6 +249,7 @@ const CreateRide = () => {
                   <Button
                     type="button"
                     variant="secondary"
+                    data-testid="create-ride-cancel-button"
                     onClick={() => navigate(-1)}
                   >
                     Annuler

@@ -1,0 +1,15 @@
+{
+  "ridesAsDriver": [
+    {
+      "_id": "ride-123",
+      "departure": "Paris",
+      "destination": "Lyon",
+      "date": "2026-12-31T00:00:00.000Z",
+      "time": "10:00",
+      "availableSeats": 3,
+      "price": 25,
+      "status": "active"
+    }
+  ],
+  "ridesAsPassenger": []
+}

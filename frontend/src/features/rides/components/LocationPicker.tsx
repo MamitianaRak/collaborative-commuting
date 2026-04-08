@@ -8,6 +8,8 @@ interface LocationPickerProps {
   onInputChange?: (name: string) => void;
   placeholder?: string;
   error?: string;
+  inputTestId?: string;
+  suggestionsTestId?: string;
 }
 
 interface NominatimResult {
@@ -25,6 +27,8 @@ const LocationPicker = ({
   onInputChange,
   placeholder,
   error,
+  inputTestId,
+  suggestionsTestId,
 }: LocationPickerProps) => {
   const [query, setQuery] = useState(value);
   const [suggestions, setSuggestions] = useState<NominatimResult[]>([]);
@@ -93,6 +97,7 @@ const LocationPicker = ({
             searchAddress(nextValue);
           }}
           placeholder={placeholder}
+          data-testid={inputTestId}
           className={`w-full border rounded-lg pl-10 pr-10 py-2.5 ${
             error ? "border-red-500" : "border-gray-300"
           } focus:ring-2 focus:ring-primary-500 focus:border-transparent`}
@@ -103,7 +108,10 @@ const LocationPicker = ({
         />
 
         {suggestions.length > 0 && (
-          <ul className="absolute z-50 w-full bg-white border border-gray-200 rounded-lg mt-1 shadow-lg max-h-48 overflow-y-auto">
+          <ul
+            data-testid={suggestionsTestId}
+            className="absolute z-50 w-full bg-white border border-gray-200 rounded-lg mt-1 shadow-lg max-h-48 overflow-y-auto"
+          >
             {suggestions.map((s, i) => (
               <li
                 key={i}

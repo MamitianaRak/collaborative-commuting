@@ -1,0 +1,10 @@
+{
+  "token": "fake-token",
+  "refreshToken": "fake-refresh-token",
+  "user": {
+    "_id": "user-1",
+    "firstName": "Mamitiana",
+    "lastName": "Rak",
+    "email": "mamitiana@example.com"
+  }
+}
