@@ -76,7 +76,7 @@ Then(
 
       rows.forEach(([key, value]) => {
         const actual = url.searchParams.get(key);
-        expect(actual, `query param ${key}`).to.not.be.null;
+        expect(actual, `query param ${key}`).to.not.equal(null);
         if (value && value !== "*") {
           expect(actual).to.equal(value);
         }
