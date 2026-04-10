@@ -12,6 +12,13 @@ export class MessagesController {
   constructor(private readonly messagesService: MessagesService) {}
 
   @Auth()
+  @Get('conversations')
+  async getConversations(@CurrentUser('_id') currentUserId: string) {
+    this.logger.log(`GET /messages/conversations by ${currentUserId}`);
+    return this.messagesService.getConversations(currentUserId);
+  }
+
+  @Auth()
   @Get('conversation/:userId')
   async getConversation(@CurrentUser('_id') currentUserId: string, @Param('userId') userId: string) {
     this.logger.log(`GET /messages/conversation/${userId} by ${currentUserId}`);

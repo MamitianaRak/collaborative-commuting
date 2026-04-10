@@ -10,6 +10,7 @@ import { ResetPasswordScreen } from '../features/auth/screens/ResetPasswordScree
 import { HomeScreen } from '../features/home/screens/HomeScreen';
 import { ProfileScreen } from '../features/users/screens/ProfileScreen';
 import { ChatListScreen } from '../features/messages';
+import { ChatScreen } from '../features/messages/screens/ChatScreen';
 import { Loading } from '../shared/components';
 import { colors } from '../shared/theme';
 
@@ -19,6 +20,7 @@ export type RootStackParamList = {
   ForgotPassword: undefined;
   ResetPassword: { resetToken?: string };
   MainTabs: undefined;
+  Chat: { peerId: string; peerName?: string };
 };
 
 export type MainTabParamList = {
@@ -117,7 +119,10 @@ export const RootNavigator: React.FC = () => {
             <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
           </>
         ) : (
-          <Stack.Screen name="MainTabs" component={MainTabs} />
+          <>
+            <Stack.Screen name="MainTabs" component={MainTabs} />
+            <Stack.Screen name="Chat" component={ChatScreen} />
+          </>
         )}
       </Stack.Navigator>
     </NavigationContainer>

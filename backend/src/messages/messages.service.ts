@@ -6,7 +6,7 @@ import {
 	NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, isValidObjectId } from 'mongoose';
 import { MessageDocument } from './interfaces/message.interface';
 import { SendMessageDto } from './dto/send-message.dto';
 import { MarkReadDto } from './dto/mark-read.dto';
@@ -23,9 +23,58 @@ export class MessagesService {
 		@InjectModel('Ride') private readonly rideModel: Model<RideDocument>,
 	) {}
 
+	async getConversations(currentUserId: string): Promise<any[]> {
+		const messages = await this.messageModel
+			.find({
+				ride: { $exists: false },
+				$or: [{ sender: currentUserId }, { receiver: currentUserId }],
+			})
+			.populate('sender', 'firstName lastName photo')
+			.populate('receiver', 'firstName lastName photo')
+			.sort({ createdAt: -1 });
+
+		const conversations = new Map<string, any>();
+
+		for (const message of messages) {
+			const sender = message.sender as any;
+			const receiver = message.receiver as any;
+			if (!sender || !receiver) continue;
+
+			const senderId = sender._id?.toString?.() ?? sender.toString();
+			const receiverId = receiver._id?.toString?.() ?? receiver.toString();
+			const isSender = senderId === currentUserId;
+			const otherUser = isSender ? receiver : sender;
+			const otherUserId = otherUser._id?.toString?.() ?? otherUser.toString();
+
+			if (!conversations.has(otherUserId)) {
+				const fullName = [otherUser.firstName, otherUser.lastName].filter(Boolean).join(' ').trim();
+				conversations.set(otherUserId, {
+					_id: otherUserId,
+					participantId: otherUserId,
+					participantName: fullName || otherUser.email || 'Utilisateur',
+					participantAvatar: otherUser.photo,
+					lastMessage: message,
+					unreadCount: 0,
+					updatedAt: message.createdAt,
+				});
+			}
+
+			if (!isSender && !message.isRead) {
+				const item = conversations.get(otherUserId);
+				item.unreadCount += 1;
+			}
+		}
+
+		return Array.from(conversations.values());
+	}
+
 	async getConversation(currentUserId: string, otherUserId: string): Promise<MessageDocument[]> {
 		if (currentUserId === otherUserId) {
 			throw new BadRequestException('Impossible de recuperer une conversation avec soi-meme');
+		}
+
+		if (!isValidObjectId(otherUserId)) {
+			throw new BadRequestException('Identifiant utilisateur invalide');
 		}
 
 		const otherUser = await this.userModel.findById(otherUserId).select('_id');

@@ -1,5 +1,6 @@
 import { ChatMessage, ChatInput } from './index';
 import type { P2PMessage } from '../hooks';
+import './ChatBox.css';
 
 interface ChatBoxProps {
   remotePeerId: string;
@@ -39,7 +40,7 @@ export function ChatBox({
   }
 
   return (
-    <div className="flex flex-col bg-gray-50 h-full">
+    <div className="flex flex-col bg-gray-50 h-full w-full">
       {/* Header */}
       <div className="p-4 border-b border-gray-200 bg-white">
         <h2 className="text-lg font-semibold">P2P Chat</h2>
@@ -47,7 +48,7 @@ export function ChatBox({
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-2">
+      <div className="flex-1 overflow-y-auto p-4 space-y-2 messages-scrollbar">
         {messages.length === 0 ? (
           <div className="text-center text-gray-500 py-12">
             <p>No messages yet</p>

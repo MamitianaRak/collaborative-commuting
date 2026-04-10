@@ -3,6 +3,7 @@ import { ChatBox } from '../components';
 import { usePeer, useP2PConnection, type P2PMessage } from '../hooks';
 import { useAuth } from '../../auth';
 
+import { messageService } from '../services/message.service';
 export function MessagesPage() {
   const { user } = useAuth();
   const userId = user?._id || 'anonymous';
@@ -32,9 +33,19 @@ export function MessagesPage() {
     });
   }, [incomingMessages]);
 
-  const handleSendMessage = (content: string) => {
+  const handleSendMessage = async (content: string) => {
     if (remotePeerId) {
       sendP2PMessage(content);
+      // Persist message to backend (MongoDB fallback)
+      const isMongoObjectId = /^[a-f0-9]{24}$/i.test(remotePeerId);
+      if (isMongoObjectId) {
+        try {
+          await messageService.sendMessage(remotePeerId, content);
+        } catch (error) {
+          console.error('Failed to persist message to backend:', error);
+          // Continue anyway - P2P message was sent
+        }
+      }
     }
   };
 
@@ -111,7 +122,7 @@ export function MessagesPage() {
       </div>
 
       {/* Chat View - Using ChatBox Component */}
-      <div className="hidden md:flex md:col-span-2">
+      <div className="hidden md:flex md:col-span-2 h-screen w-full">
         <ChatBox
           remotePeerId={remotePeerId}
           messages={p2pMessages}

@@ -1,21 +1,79 @@
-// import { api } from '../../../shared/config/api.config';
+import api from '../../../shared/config/api.config';
+import axios from 'axios';
 import { Message, Conversation } from '../types/message.types';
 
+const getUserName = (user: any): string => {
+  if (!user) return 'User';
+  if (user.name) return user.name;
+  const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+  return fullName || user.email || 'User';
+};
+
+const mapMessage = (message: any): Message => ({
+  _id: String(message._id),
+  sender: {
+    _id: String(message.sender?._id || message.sender || ''),
+    name: getUserName(message.sender),
+    avatar: message.sender?.photo,
+  },
+  recipient: {
+    _id: String(message.receiver?._id || message.recipient?._id || message.receiver || ''),
+    name: getUserName(message.receiver || message.recipient),
+    avatar: (message.receiver || message.recipient)?.photo,
+  },
+  content: String(message.content || ''),
+  read: Boolean(message.isRead ?? message.read),
+  createdAt: String(message.createdAt || new Date().toISOString()),
+  rideId: message.ride ? String(message.ride) : undefined,
+});
+
 export const messageService = {
-  // TODO: Implement when backend messages module is ready
   async getConversations(): Promise<Conversation[]> {
-    return [];
+    try {
+      const response = await api.get('/messages/conversations');
+      return response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        return [];
+      }
+      console.error('Failed to fetch conversations:', error);
+      return [];
+    }
   },
 
   async getMessages(_userId: string): Promise<Message[]> {
-    return [];
+    try {
+      const response = await api.get(`/messages/conversation/${_userId}`);
+      if (!Array.isArray(response.data)) {
+        return [];
+      }
+      return response.data.map(mapMessage);
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        return [];
+      }
+      console.error('Failed to fetch messages:', error);
+      return [];
+    }
   },
 
   async sendMessage(_recipientId: string, _content: string): Promise<Message> {
-    throw new Error('Not implemented - backend pending');
+    try {
+      const response = await api.post('/messages', { receiverId: _recipientId, content: _content });
+      return mapMessage(response.data);
+    } catch (error) {
+      console.error('Failed to send message:', error);
+      throw error;
+    }
   },
 
   async markAsRead(_messageId: string): Promise<{ success: boolean }> {
-    throw new Error('Not implemented - backend pending');
+    try {
+      const response = await api.put(`/messages/${_messageId}/read`);
+      return response.data;
+    } catch (error) {
+      console.error('Failed to mark message as read:', error);
+      throw error;
+    }
   },
 };
