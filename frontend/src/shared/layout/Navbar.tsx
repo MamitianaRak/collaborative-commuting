@@ -1,9 +1,9 @@
-import { Link } from 'react-router-dom'
-import { Car, Menu, MessageSquare } from 'lucide-react'
-import { useAuth } from '../../features/auth'
+import { Link } from "react-router-dom";
+import { Car, Menu, MessageSquare } from "lucide-react";
+import { useAuth } from "../../features/auth";
 
 const Navbar = () => {
-  const { user, logout, isAuthenticated } = useAuth()
+  const { user, logout, isAuthenticated } = useAuth();
 
   return (
     <nav className="bg-white shadow-md">
@@ -19,20 +19,37 @@ const Navbar = () => {
             <Link to="/search" className="text-gray-700 hover:text-primary-600">
               Rechercher
             </Link>
-            <Link to="/create-ride" className="text-gray-700 hover:text-primary-600">
+            <Link
+              to="/create-ride"
+              className="text-gray-700 hover:text-primary-600"
+            >
               Proposer un trajet
             </Link>
             {isAuthenticated && (
-              <Link to="/messages" className="text-gray-700 hover:text-primary-600 flex items-center gap-1">
+              <Link
+                to="/dashboard"
+                className="text-gray-700 hover:text-primary-600"
+              >
+                Dashboard
+              </Link>
+            )}
+            {isAuthenticated && (
+              <Link
+                to="/messages"
+                className="text-gray-700 hover:text-primary-600 flex items-center gap-1"
+              >
                 <MessageSquare size={18} />
                 Messages
               </Link>
             )}
-            
+
             {isAuthenticated ? (
               <>
-                <Link to="/profile" className="text-gray-700 hover:text-primary-600">
-                  {user?.firstName || 'Profil'}
+                <Link
+                  to="/profile"
+                  className="text-gray-700 hover:text-primary-600"
+                >
+                  {user?.firstName || "Profil"}
                 </Link>
                 <button
                   onClick={logout}
@@ -43,13 +60,14 @@ const Navbar = () => {
               </>
             ) : (
               <>
-                <Link to="/login" className="text-gray-700 hover:text-primary-600">
+                <Link
+                  to="/login"
+                  data-testid="nav-login-link"
+                  className="text-gray-700 hover:text-primary-600"
+                >
                   Connexion
                 </Link>
-                <Link
-                  to="/register"
-                  className="btn-primary"
-                >
+                <Link to="/register" className="btn-primary">
                   Inscription
                 </Link>
               </>
@@ -63,7 +81,7 @@ const Navbar = () => {
         </div>
       </div>
     </nav>
-  )
-}
+  );
+};
 
-export default Navbar
+export default Navbar;

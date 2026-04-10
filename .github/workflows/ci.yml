@@ -58,9 +58,12 @@ jobs:
     name: Test
     needs: build
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [backend, frontend]
     defaults:
       run:
-        working-directory: backend
+        working-directory: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v4
 
@@ -68,7 +71,7 @@ jobs:
         with:
           node-version: 20
           cache: yarn
-          cache-dependency-path: backend/yarn.lock
+          cache-dependency-path: ${{ matrix.project }}/yarn.lock
 
       - run: yarn install --frozen-lockfile
 
@@ -76,4 +79,16 @@ jobs:
         run: yarn test
 
       - name: E2E tests
+        if: matrix.project == 'backend'
         run: yarn test:e2e
+
+      - name: E2E tests (frontend)
+        if: matrix.project == 'frontend'
+        uses: cypress-io/github-action@v6
+        with:
+          install: false
+          working-directory: frontend
+          start: yarn dev --host 0.0.0.0 --port 3000
+          wait-on: "http://localhost:3000"
+          wait-on-timeout: 120
+          command: yarn test:e2e

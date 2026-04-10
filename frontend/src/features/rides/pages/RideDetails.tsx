@@ -1,44 +1,31 @@
-import { useState, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
-import { format } from 'date-fns'
-import { fr } from 'date-fns/locale'
-import { Card, Button, Loading } from '../../../shared/components'
-import { rideService } from '../services/ride.service'
-import type { Ride } from '../types/ride.types'
+import { useState } from "react";
+import { useParams } from "react-router-dom";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { Card, Button, Loading } from "../../../shared/components";
+import { useRideDetails } from "../hooks/useRideDetails";
 
 const RideDetails = () => {
-  const { id } = useParams<{ id: string }>()
-  const [ride, setRide] = useState<Ride | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [bookingSeats, setBookingSeats] = useState(1)
-
-  useEffect(() => {
-    const fetchRide = async () => {
-      try {
-        const data = await rideService.getRideById(id!)
-        setRide(data)
-      } catch {
-        setError('Erreur lors du chargement du trajet')
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchRide()
-  }, [id])
+  const { id } = useParams<{ id: string }>();
+  const { ride, loading, error, bookRide } = useRideDetails(id);
+  const [bookingSeats, setBookingSeats] = useState(1);
 
   const handleBooking = async () => {
-    try {
-      await rideService.bookRide(id!, bookingSeats)
-      alert('Réservation effectuée avec succès !')
-    } catch {
-      alert('Erreur lors de la réservation')
+    const success = await bookRide(bookingSeats);
+    if (success) {
+      alert("Réservation effectuée avec succès !");
+    } else {
+      alert("Erreur lors de la réservation");
     }
-  }
+  };
 
-  if (loading) return <Loading fullScreen />
-  if (error) return <div className="container mx-auto px-4 py-8 text-red-600">{error}</div>
-  if (!ride) return <div className="container mx-auto px-4 py-8">Trajet non trouvé</div>
+  if (loading) return <Loading fullScreen />;
+  if (error)
+    return (
+      <div className="container mx-auto px-4 py-8 text-red-600">{error}</div>
+    );
+  if (!ride)
+    return <div className="container mx-auto px-4 py-8">Trajet non trouvé</div>;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -53,7 +40,9 @@ const RideDetails = () => {
                 <div className="flex items-center gap-4 mb-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xl font-semibold">{ride.departure}</span>
+                      <span className="text-xl font-semibold">
+                        {ride.departure}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2 text-gray-600">
                       <span className="text-xl">{ride.destination}</span>
@@ -65,7 +54,10 @@ const RideDetails = () => {
                   <div>
                     <div className="text-sm text-gray-600">Date</div>
                     <div className="font-medium">
-                      {ride.date && format(new Date(ride.date), 'dd MMMM yyyy', { locale: fr })}
+                      {ride.date &&
+                        format(new Date(ride.date), "dd MMMM yyyy", {
+                          locale: fr,
+                        })}
                     </div>
                   </div>
                   <div>
@@ -73,12 +65,20 @@ const RideDetails = () => {
                     <div className="font-medium">{ride.time}</div>
                   </div>
                   <div>
-                    <div className="text-sm text-gray-600">Places disponibles</div>
-                    <div className="font-medium">{ride.availableSeats} places</div>
+                    <div className="text-sm text-gray-600">
+                      Places disponibles
+                    </div>
+                    <div className="font-medium">
+                      {ride.availableSeats} places
+                    </div>
                   </div>
                   <div>
-                    <div className="text-sm text-gray-600">Prix par personne</div>
-                    <div className="font-medium text-primary-600 text-xl">{ride.price}€</div>
+                    <div className="text-sm text-gray-600">
+                      Prix par personne
+                    </div>
+                    <div className="font-medium text-primary-600 text-xl">
+                      {ride.price}€
+                    </div>
                   </div>
                 </div>
               </div>
@@ -97,12 +97,15 @@ const RideDetails = () => {
             <Card className="mb-6">
               <h3 className="font-semibold mb-4">Conducteur</h3>
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-16 h-16 rounded-full bg-primary-100 flex items-center justify-center">
-                </div>
+                <div className="w-16 h-16 rounded-full bg-primary-100 flex items-center justify-center"></div>
                 <div>
-                  <div className="font-medium">{ride.driver ? `${ride.driver.firstName} ${ride.driver.lastName}` : 'Conducteur'}</div>
+                  <div className="font-medium">
+                    {ride.driver
+                      ? `${ride.driver.firstName} ${ride.driver.lastName}`
+                      : "Conducteur"}
+                  </div>
                   <div className="flex items-center gap-1 text-sm text-gray-600">
-                    <span>{ride.driver?.rating || '5.0'}</span>
+                    <span>{ride.driver?.rating || "5.0"}</span>
                   </div>
                 </div>
               </div>
@@ -121,7 +124,7 @@ const RideDetails = () => {
                 >
                   {[...Array(Math.min(ride.availableSeats, 8))].map((_, i) => (
                     <option key={i + 1} value={i + 1}>
-                      {i + 1} place{i > 0 ? 's' : ''}
+                      {i + 1} place{i > 0 ? "s" : ""}
                     </option>
                   ))}
                 </select>
@@ -133,7 +136,9 @@ const RideDetails = () => {
                 </div>
                 <div className="flex justify-between text-lg font-bold">
                   <span>Total</span>
-                  <span className="text-primary-600">{ride.price * bookingSeats}€</span>
+                  <span className="text-primary-600">
+                    {ride.price * bookingSeats}€
+                  </span>
                 </div>
               </div>
               <Button onClick={handleBooking} className="w-full">
@@ -144,7 +149,7 @@ const RideDetails = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default RideDetails
+export default RideDetails;
