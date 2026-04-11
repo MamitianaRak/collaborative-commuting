@@ -41,7 +41,6 @@ export class MessagesService {
 			if (!sender || !receiver) continue;
 
 			const senderId = sender._id?.toString?.() ?? sender.toString();
-			const receiverId = receiver._id?.toString?.() ?? receiver.toString();
 			const isSender = senderId === currentUserId;
 			const otherUser = isSender ? receiver : sender;
 			const otherUserId = otherUser._id?.toString?.() ?? otherUser.toString();
