@@ -55,7 +55,7 @@ export function usePeer({ userId, peerId }: UsePeerOptions) {
         if (Platform.OS !== 'web') {
           registerGlobals();
         }
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        /* eslint-disable @typescript-eslint/no-require-imports */
 
         const peerModule = require('peerjs');
         const PeerConstructor = peerModule.default ?? peerModule;
