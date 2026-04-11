@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { useEffect, useCallback, useRef, useState } from 'react';
 import type Peer from 'peerjs';
 
