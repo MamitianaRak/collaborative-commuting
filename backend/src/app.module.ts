@@ -9,6 +9,7 @@ import { AuthModule } from './auth/auth.module';
 import { RidesModule } from './rides/rides.module';
 import { PeerModule } from './peer/peer.module';
 import { MatchesModule } from './matches/matches.module';
+import { MessagesModule } from './messages/messages.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { MatchesModule } from './matches/matches.module';
     RidesModule,
     PeerModule,
     MatchesModule,
+    MessagesModule,
   ],
   controllers: [AppController, TestController],
   providers: [AppService],
