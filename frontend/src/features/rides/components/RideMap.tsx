@@ -1,21 +1,31 @@
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  Polyline,
+  useMap,
+} from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useEffect } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useRideRoute, type LatLngTuple } from "../hooks/useRideRoute";
 
-const DefaultIcon = L.icon({
-  iconRetinaUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
-  iconUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
-  shadowUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
-L.Marker.prototype.options.icon = DefaultIcon;
+const createPinIcon = (glyph: string, color: string) =>
+  L.divIcon({
+    className: "ride-map-pin",
+    html: `
+      <div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;background:${color};border:2px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.25);color:#ffffff;font-size:12px;font-weight:700;">
+        ${glyph}
+      </div>
+    `,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    popupAnchor: [0, -18],
+  });
+
+const departureIcon = createPinIcon("D", "#16a34a");
+const destinationIcon = createPinIcon("A", "#dc2626");
 
 interface RideMapProps {
   departureCoords?: number[];
@@ -24,25 +34,58 @@ interface RideMapProps {
   destinationName?: string;
 }
 
+const toLatLng = (coords?: number[]): LatLngTuple | null => {
+  if (!coords || coords.length < 2) return null;
+  return [coords[1], coords[0]];
+};
+
 function FitBounds({
+  routePath,
   departureCoords,
   destinationCoords,
-}: Pick<RideMapProps, "departureCoords" | "destinationCoords">) {
+}: {
+  routePath: LatLngTuple[];
+} & Pick<RideMapProps, "departureCoords" | "destinationCoords">) {
   const map = useMap();
+  const lastViewportKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (departureCoords && destinationCoords) {
-      const bounds = L.latLngBounds(
-        [departureCoords[1], departureCoords[0]],
-        [destinationCoords[1], destinationCoords[0]],
-      );
-      map.fitBounds(bounds, { padding: [50, 50] });
-    } else if (departureCoords) {
-      map.setView([departureCoords[1], departureCoords[0]], 13);
-    } else if (destinationCoords) {
-      map.setView([destinationCoords[1], destinationCoords[0]], 13);
+    const departureLatLng = toLatLng(departureCoords);
+    const destinationLatLng = toLatLng(destinationCoords);
+
+    const viewportKey = routePath.length
+      ? routePath.map((point) => point.join(",")).join(";")
+      : [
+          departureLatLng?.join(",") ?? "none",
+          destinationLatLng?.join(",") ?? "none",
+        ].join("|");
+
+    if (lastViewportKeyRef.current === viewportKey) {
+      return;
     }
-  }, [map, departureCoords, destinationCoords]);
+
+    if (routePath.length > 1) {
+      const bounds = L.latLngBounds(routePath);
+      map.fitBounds(bounds, {
+        padding: [48, 48],
+        maxZoom: 12,
+        animate: false,
+      });
+    } else if (departureLatLng && destinationLatLng) {
+      const bounds = L.latLngBounds(departureLatLng, destinationLatLng);
+      map.fitBounds(bounds, {
+        padding: [48, 48],
+        maxZoom: 12,
+        animate: false,
+      });
+    } else if (departureLatLng) {
+      map.setView(departureLatLng, 12, { animate: false });
+    } else if (destinationLatLng) {
+      map.setView(destinationLatLng, 12, { animate: false });
+    }
+
+    lastViewportKeyRef.current = viewportKey;
+  }, [map, departureCoords, destinationCoords, routePath]);
 
   return null;
 }
@@ -53,7 +96,50 @@ const RideMap = ({
   departureName,
   destinationName,
 }: RideMapProps) => {
-  const hasMarkers = departureCoords || destinationCoords;
+  const { routePath, routeMeta, isRouteLoading } = useRideRoute(
+    departureCoords,
+    destinationCoords,
+  );
+
+  const departureLatLng = toLatLng(departureCoords);
+  const destinationLatLng = toLatLng(destinationCoords);
+
+  const hasDeparture = Boolean(departureLatLng);
+  const hasDestination = Boolean(destinationLatLng);
+  const hasMarkers = hasDeparture || hasDestination;
+  const hasRoute = hasDeparture && hasDestination;
+
+  const statusMessage = useMemo(() => {
+    if (!hasDeparture && !hasDestination) {
+      return "Ajoutez un depart et une destination pour visualiser l'itineraire.";
+    }
+
+    if (hasDeparture && !hasDestination) {
+      return "Depart ajoute. Selectionnez maintenant une destination.";
+    }
+
+    if (!hasDeparture && hasDestination) {
+      return "Destination ajoutee. Selectionnez maintenant un depart.";
+    }
+
+    if (isRouteLoading) {
+      return "Calcul du meilleur trajet en cours...";
+    }
+
+    if (routeMeta?.isFallback) {
+      return "Trace simplifié: impossible de recupérer un trajet routier pour le moment.";
+    }
+
+    return "Itinéraire prêt: verifiez le trajet avant publication.";
+  }, [hasDeparture, hasDestination, isRouteLoading, routeMeta]);
+
+  const routeSummary = useMemo(() => {
+    if (!routeMeta || routeMeta.isFallback) return null;
+
+    const distanceLabel = `${routeMeta.distanceKm.toFixed(1)} km`;
+    const durationLabel = `${Math.round(routeMeta.durationMin)} min`;
+    return `${distanceLabel} - ${durationLabel}`;
+  }, [routeMeta]);
 
   return (
     <div className="relative w-full h-full rounded-xl overflow-hidden border border-gray-200 shadow-sm">
@@ -70,29 +156,77 @@ const RideMap = ({
 
         {hasMarkers && (
           <FitBounds
+            routePath={routePath}
             departureCoords={departureCoords}
             destinationCoords={destinationCoords}
           />
         )}
 
-        {departureCoords && (
-          <Marker position={[departureCoords[1], departureCoords[0]]}>
-            <Popup>{departureName || "Departure"}</Popup>
+        {hasRoute && routePath.length > 1 && (
+          <>
+            <Polyline
+              positions={routePath}
+              pathOptions={{
+                color: "#ffffff",
+                weight: 10,
+                opacity: 0.95,
+                lineCap: "round",
+                lineJoin: "round",
+              }}
+            />
+            <Polyline
+              positions={routePath}
+              pathOptions={{
+                color: routeMeta?.isFallback ? "#6b7280" : "#2563eb",
+                weight: 6,
+                opacity: 0.95,
+                lineCap: "round",
+                lineJoin: "round",
+                dashArray: routeMeta?.isFallback ? "8 8" : undefined,
+              }}
+            />
+          </>
+        )}
+
+        {departureLatLng && (
+          <Marker position={departureLatLng} icon={departureIcon}>
+            <Popup>{departureName || "Depart"}</Popup>
           </Marker>
         )}
 
-        {destinationCoords && (
-          <Marker position={[destinationCoords[1], destinationCoords[0]]}>
+        {destinationLatLng && (
+          <Marker position={destinationLatLng} icon={destinationIcon}>
             <Popup>{destinationName || "Destination"}</Popup>
           </Marker>
         )}
       </MapContainer>
 
-      {!hasMarkers && (
-        <div className="absolute inset-0 flex items-center justify-center z-[1000] pointer-events-none">
-          <p className="bg-white/80 px-4 py-2 rounded-lg text-sm text-gray-500">
-            Saisissez un départ et une destination
+      <div className="absolute left-3 right-3 top-3 z-[1000] pointer-events-none">
+        <p className="bg-white/90 backdrop-blur-sm border border-gray-200 px-3 py-2 rounded-lg text-sm text-gray-700 shadow-sm">
+          {statusMessage}
+        </p>
+      </div>
+
+      {routeSummary && (
+        <div className="absolute bottom-3 left-3 z-[1000] pointer-events-none">
+          <p className="bg-white/90 backdrop-blur-sm border border-gray-200 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-700 shadow-sm">
+            {routeSummary}
           </p>
+        </div>
+      )}
+
+      {(hasDeparture || hasDestination) && (
+        <div className="absolute bottom-3 right-3 z-[1000] pointer-events-none">
+          <div className="bg-white/90 backdrop-blur-sm border border-gray-200 px-3 py-2 rounded-lg text-xs text-gray-700 shadow-sm space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-green-600" />
+              <span>Depart</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-600" />
+              <span>Arrivee</span>
+            </div>
+          </div>
         </div>
       )}
     </div>
