@@ -1,28 +1,31 @@
-import { type InputHTMLAttributes } from 'react'
+import { type InputHTMLAttributes } from "react";
 import {
   Controller,
   type Control,
   type FieldValues,
   type Path,
-} from 'react-hook-form'
+} from "react-hook-form";
 
-type ControlledInputProps<T extends FieldValues> = Omit<InputHTMLAttributes<HTMLInputElement>, 'name'> & {
-  control: Control<T>
-  name: Path<T>
-  label?: string
-  description?: string
-  rightSlot?: React.ReactNode
-}
+type ControlledInputProps<T extends FieldValues> = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "name"
+> & {
+  control: Control<T>;
+  name: Path<T>;
+  label?: string;
+  description?: string;
+  rightSlot?: React.ReactNode;
+};
 
 const ControlledInput = <T extends FieldValues>({
   control,
   name,
   label,
   description,
-  type = 'text',
+  type = "text",
   required = false,
   disabled = false,
-  className = '',
+  className = "",
   rightSlot,
   ...props
 }: ControlledInputProps<T>) => {
@@ -33,28 +36,31 @@ const ControlledInput = <T extends FieldValues>({
       render={({ field, fieldState: { error } }) => (
         <div className="mb-4">
           {label && (
-            <label htmlFor={name} className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor={name}
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               {label}
               {required && <span className="text-red-500 ml-1">*</span>}
             </label>
           )}
 
-          <div className={rightSlot ? 'flex items-center gap-2' : ''}>
+          <div className={rightSlot ? "flex items-center gap-2" : ""}>
             <input
               {...field}
               {...props}
-              {...(type === 'number'
+              {...(type === "number"
                 ? {
                     onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-                      field.onChange(e.target.valueAsNumber)
-                      props.onChange?.(e)
+                      field.onChange(e.target.valueAsNumber);
+                      props.onChange?.(e);
                     },
                   }
                 : {})}
               type={type}
               id={name}
               disabled={disabled}
-              className={`input-field w-full ${error ? 'border-red-500' : ''} ${className}`}
+              className={`input-field w-full ${error ? "border-red-500" : ""} ${className}`}
             />
             {rightSlot}
           </div>
@@ -68,7 +74,7 @@ const ControlledInput = <T extends FieldValues>({
         </div>
       )}
     />
-  )
-}
+  );
+};
 
-export default ControlledInput
+export default ControlledInput;
