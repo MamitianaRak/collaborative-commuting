@@ -21,6 +21,8 @@ Feature: Create ride
     And I fill the "create-ride-price-input" input with "25"
     And I fill the "create-ride-description-input" textarea with "Pickup near station"
     And I click on the "create-ride-submit-button" element
+    And the "create-ride-confirm-modal" element is visible
+    And I click on the "create-ride-confirm-submit-button" element
     Then the intercept alias "createRideRequest" is called
     And the intercept alias "dashboardRidesRequest" is called
     And I should be on path "/dashboard"

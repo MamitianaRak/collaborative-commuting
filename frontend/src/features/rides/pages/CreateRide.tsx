@@ -9,12 +9,17 @@ import {
 } from "../zod-schemas/ride.schemas";
 import LocationPicker from "../components/LocationPicker";
 import RideMap from "../components/RideMap";
+import CreateRideConfirmModal from "../components/CreateRideConfirmModal";
 import { useCreateRide } from "../hooks/useCreateRide";
 import { Zap, Clock } from "lucide-react";
 
 const CreateRide = () => {
   const navigate = useNavigate();
   const [isCreating, setIsCreating] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [pendingRide, setPendingRide] = useState<CreateRideFormData | null>(
+    null,
+  );
   const { createRide, serverError, clearServerError } = useCreateRide();
   const {
     control,
@@ -37,7 +42,7 @@ const CreateRide = () => {
     },
   });
 
-  const isImmediate = watch("isImmediate");
+  const isImmediate = watch("isImmediate") ?? false;
   const departureCoords = watch("departureCoordinates");
   const destinationCoords = watch("destinationCoordinates");
   const departureName = watch("departure");
@@ -55,11 +60,23 @@ const CreateRide = () => {
     }
   };
 
-  const onSubmit = async (data: CreateRideFormData) => {
+  const onSubmit = (data: CreateRideFormData) => {
+    clearServerError();
+    setPendingRide(data);
+    setIsConfirmOpen(true);
+  };
+
+  const handleConfirmPublish = async () => {
+    if (!pendingRide) {
+      return;
+    }
+
     clearServerError();
     setIsCreating(true);
-    const success = await createRide(data);
+    const success = await createRide(pendingRide);
     if (success) {
+      setIsConfirmOpen(false);
+      setPendingRide(null);
       navigate("/dashboard");
     }
     setIsCreating(false);
@@ -241,10 +258,10 @@ const CreateRide = () => {
                     disabled={isSubmitting || isCreating}
                   >
                     {isSubmitting || isCreating
-                      ? "Création..."
+                      ? "Préparation..."
                       : isImmediate
-                        ? "Partir maintenant"
-                        : "Publier le trajet"}
+                        ? "Vérifier et partir"
+                        : "Vérifier et publier"}
                   </Button>
                   <Button
                     type="button"
@@ -272,6 +289,19 @@ const CreateRide = () => {
           </div>
         </div>
       </div>
+
+      <CreateRideConfirmModal
+        isOpen={isConfirmOpen}
+        data={pendingRide}
+        isSubmitting={isCreating}
+        onCancel={() => {
+          if (isCreating) {
+            return;
+          }
+          setIsConfirmOpen(false);
+        }}
+        onConfirm={handleConfirmPublish}
+      />
     </div>
   );
 };
