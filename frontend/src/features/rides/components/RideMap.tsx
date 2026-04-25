@@ -111,15 +111,15 @@ const RideMap = ({
 
   const statusMessage = useMemo(() => {
     if (!hasDeparture && !hasDestination) {
-      return "Ajoutez un depart et une destination pour visualiser l'itineraire.";
+      return "Ajoutez un départ et une destination pour visualiser l'itinéraire.";
     }
 
     if (hasDeparture && !hasDestination) {
-      return "Depart ajoute. Selectionnez maintenant une destination.";
+      return "Départ ajouté. Sélectionnez maintenant une destination.";
     }
 
     if (!hasDeparture && hasDestination) {
-      return "Destination ajoutee. Selectionnez maintenant un depart.";
+      return "Destination ajoutée. Sélectionnez maintenant un départ.";
     }
 
     if (isRouteLoading) {
@@ -127,10 +127,10 @@ const RideMap = ({
     }
 
     if (routeMeta?.isFallback) {
-      return "Trace simplifié: impossible de recupérer un trajet routier pour le moment.";
+      return "Tracé simplifié : impossible de récupérer un trajet routier pour le moment.";
     }
 
-    return "Itinéraire prêt: verifiez le trajet avant publication.";
+    return "Itinéraire prêt : vérifiez le trajet avant publication.";
   }, [hasDeparture, hasDestination, isRouteLoading, routeMeta]);
 
   const routeSummary = useMemo(() => {
@@ -190,7 +190,7 @@ const RideMap = ({
 
         {departureLatLng && (
           <Marker position={departureLatLng} icon={departureIcon}>
-            <Popup>{departureName || "Depart"}</Popup>
+            <Popup>{departureName || "Départ"}</Popup>
           </Marker>
         )}
 
@@ -220,11 +220,11 @@ const RideMap = ({
           <div className="bg-white/90 backdrop-blur-sm border border-gray-200 px-3 py-2 rounded-lg text-xs text-gray-700 shadow-sm space-y-1">
             <div className="flex items-center gap-2">
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-green-600" />
-              <span>Depart</span>
+              <span>Départ</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-600" />
-              <span>Arrivee</span>
+              <span>Arrivée</span>
             </div>
           </div>
         </div>
