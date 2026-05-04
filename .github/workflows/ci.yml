@@ -33,7 +33,6 @@ jobs:
       - name: Lint
         run: npm run lint
 
-
   build:
     name: Build
     needs: lint
@@ -61,14 +60,13 @@ jobs:
       - name: Build
         run: npm run build
 
-
   test:
     name: Test
     needs: build
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        project: [backend, frontend]
+        project: [backend, frontend, mobile]
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -87,7 +85,12 @@ jobs:
       - run: npm install
 
       - name: Unit tests
+        if: matrix.project != 'mobile'
         run: npm test
+
+      - name: Unit tests (mobile)
+        if: matrix.project == 'mobile'
+        run: npm run test
 
       - name: E2E tests (backend)
         if: matrix.project == 'backend'
@@ -103,3 +106,7 @@ jobs:
           wait-on: "http://localhost:3000"
           wait-on-timeout: 120
           command: npm run test:e2e
+
+      - name: E2E tests (mobile)
+        if: matrix.project == 'mobile'
+        run: echo "Mobile E2E runs locally with Maestro for now; Android emulator CI setup still to be added."
