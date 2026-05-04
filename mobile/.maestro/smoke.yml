@@ -1,0 +1,11 @@
+appId: com.anonymous.covoithub
+---
+- clearState
+- launchApp:
+    appId: com.anonymous.covoithub
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Connexion"
+    timeout: 20000
+- assertVisible: "Connexion"
