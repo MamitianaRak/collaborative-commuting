@@ -1,18 +1,25 @@
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, Search, PlusCircle, User, MessageCircle } from 'lucide-react-native';
-import { useAuth, LoginScreen, RegisterScreen } from '../features/auth';
-import { ForgotPasswordScreen } from '../features/auth/screens/ForgotPasswordScreen';
-import { ResetPasswordScreen } from '../features/auth/screens/ResetPasswordScreen';
-import { HomeScreen } from '../features/home/screens/HomeScreen';
-import { ProfileScreen } from '../features/users/screens/ProfileScreen';
-import { ChatListScreen } from '../features/messages';
-import { ChatScreen } from '../features/messages/screens/ChatScreen';
-import { Loading } from '../shared/components';
-import { colors } from '../shared/theme';
+import React from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { createStackNavigator } from "@react-navigation/stack";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  Home,
+  Search,
+  PlusCircle,
+  User,
+  MessageCircle,
+} from "lucide-react-native";
+import { useAuth, LoginScreen, RegisterScreen } from "../features/auth";
+import { ForgotPasswordScreen } from "../features/auth/screens/ForgotPasswordScreen";
+import { ResetPasswordScreen } from "../features/auth/screens/ResetPasswordScreen";
+import { HomeScreen } from "../features/home/screens/HomeScreen";
+import { CreateRideScreen } from "../features/rides";
+import { ProfileScreen } from "../features/users/screens/ProfileScreen";
+import { ChatListScreen } from "../features/messages";
+import { ChatScreen } from "../features/messages/screens/ChatScreen";
+import { Loading } from "../shared/components";
+import { colors } from "../shared/theme";
 
 export type RootStackParamList = {
   Login: undefined;
@@ -35,7 +42,6 @@ const Stack = createStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const SearchPlaceholder = () => <Loading message="Recherche" />;
-const CreateRidePlaceholder = () => <Loading message="Créer un trajet" />;
 
 const MainTabs: React.FC = () => {
   const insets = useSafeAreaInsets();
@@ -61,7 +67,7 @@ const MainTabs: React.FC = () => {
         name="Home"
         component={HomeScreen}
         options={{
-          tabBarLabel: 'Accueil',
+          tabBarLabel: "Accueil",
           tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
         }}
       />
@@ -69,31 +75,35 @@ const MainTabs: React.FC = () => {
         name="Search"
         component={SearchPlaceholder}
         options={{
-          tabBarLabel: 'Rechercher',
+          tabBarLabel: "Rechercher",
           tabBarIcon: ({ color, size }) => <Search size={size} color={color} />,
         }}
       />
       <Tab.Screen
         name="CreateRide"
-        component={CreateRidePlaceholder}
+        component={CreateRideScreen}
         options={{
-          tabBarLabel: 'Proposer',
-          tabBarIcon: ({ color, size }) => <PlusCircle size={size} color={color} />,
+          tabBarLabel: "Proposer",
+          tabBarIcon: ({ color, size }) => (
+            <PlusCircle size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
         name="Messages"
         component={ChatListScreen}
         options={{
-          tabBarLabel: 'Messages',
-          tabBarIcon: ({ color, size }) => <MessageCircle size={size} color={color} />,
+          tabBarLabel: "Messages",
+          tabBarIcon: ({ color, size }) => (
+            <MessageCircle size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
         options={{
-          tabBarLabel: 'Profil',
+          tabBarLabel: "Profil",
           tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}
       />
@@ -115,8 +125,14 @@ export const RootNavigator: React.FC = () => {
           <>
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
-            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
-            <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
+            <Stack.Screen
+              name="ForgotPassword"
+              component={ForgotPasswordScreen}
+            />
+            <Stack.Screen
+              name="ResetPassword"
+              component={ResetPasswordScreen}
+            />
           </>
         ) : (
           <>
