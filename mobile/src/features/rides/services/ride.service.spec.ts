@@ -50,8 +50,8 @@ describe("rideService", () => {
     const mockedRides: Ride[] = [
       {
         _id: "ride_1",
-        departure: "Antananarivo",
-        destination: "Toamasina",
+        departure: "Paris",
+        destination: "Lyon",
         date: "2026-04-30",
         time: "08:00",
         availableSeats: 2,
@@ -60,11 +60,12 @@ describe("rideService", () => {
       },
     ];
 
-    apiClientMock.get.mockResolvedValue({ data: mockedRides });
+    // Backend returns a paginated response: { data: Ride[], meta: {...} }
+    apiClientMock.get.mockResolvedValue({ data: { data: mockedRides } });
 
     const params = {
-      departure: "Antananarivo",
-      destination: "Toamasina",
+      departure: "Paris",
+      destination: "Lyon",
       date: "2026-04-30",
     };
 
@@ -76,8 +77,8 @@ describe("rideService", () => {
 
   it("creates a ride", async () => {
     const payload = {
-      departure: "Antananarivo",
-      destination: "Majunga",
+      departure: "Paris",
+      destination: "Marseille",
       date: "2026-05-01",
       time: "07:30",
       availableSeats: 3,

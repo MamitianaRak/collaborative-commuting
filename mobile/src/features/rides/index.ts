@@ -1,5 +1,7 @@
 export { rideService } from "./services/ride.service";
 export { CreateRideScreen } from "./screens/CreateRideScreen";
+export { SearchRidesScreen } from "./screens/SearchRidesScreen";
+export { RideDetailsScreen } from "./screens/RideDetailsScreen";
 
 export type {
   Ride,

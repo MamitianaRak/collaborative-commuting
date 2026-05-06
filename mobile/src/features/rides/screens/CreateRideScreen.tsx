@@ -351,7 +351,7 @@ export const CreateRideScreen: React.FC = () => {
               <LocationPicker
                 label="Départ"
                 value={value}
-                placeholder="Ex: Gare routière, Antananarivo"
+                placeholder="Ex: Gare de Lyon, Paris"
                 onInputChange={(nextValue) => {
                   onChange(nextValue);
                   setValue("departureCoordinates", undefined, {
@@ -381,7 +381,7 @@ export const CreateRideScreen: React.FC = () => {
               <LocationPicker
                 label="Destination"
                 value={value}
-                placeholder="Ex: Toamasina"
+                placeholder="Ex: Marseille"
                 onInputChange={(nextValue) => {
                   onChange(nextValue);
                   setValue("destinationCoordinates", undefined, {

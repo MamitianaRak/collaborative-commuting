@@ -1,7 +1,10 @@
 import axios, { type InternalAxiosRequestConfig, type AxiosError } from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_CONFIG } from "../../../shared/config/api.config";
-import type { CreateRideFormData, SearchRideParams } from "../zod-schemas/ride.schemas";
+import type {
+  CreateRideFormData,
+  SearchRideParams,
+} from "../zod-schemas/ride.schemas";
 import type { Ride, UserRidesResponse } from "../types/ride.types";
 
 const AUTH_TOKEN_KEY = "@auth_token";
@@ -32,7 +35,7 @@ class RideService {
           config.headers.Authorization = `Bearer ${token}`;
         }
         return config;
-      },
+      }
     );
 
     this.apiClient.interceptors.response.use(
@@ -63,7 +66,9 @@ class RideService {
           originalRequest._retry = true;
           this.isRefreshing = true;
 
-          const refreshToken = await AsyncStorage.getItem(AUTH_REFRESH_TOKEN_KEY);
+          const refreshToken = await AsyncStorage.getItem(
+            AUTH_REFRESH_TOKEN_KEY
+          );
           if (!refreshToken) {
             this.isRefreshing = false;
             await this.clearAuthData();
@@ -71,9 +76,12 @@ class RideService {
           }
 
           try {
-            const response = await axios.post(`${API_CONFIG.BASE_URL}/auth/refresh`, {
-              refreshToken,
-            });
+            const response = await axios.post(
+              `${API_CONFIG.BASE_URL}/auth/refresh`,
+              {
+                refreshToken,
+              }
+            );
             const { token, refreshToken: newRefreshToken } = response.data;
 
             await AsyncStorage.setItem(AUTH_TOKEN_KEY, token);
@@ -93,7 +101,7 @@ class RideService {
         }
 
         return Promise.reject(error);
-      },
+      }
     );
   }
 
@@ -117,8 +125,11 @@ class RideService {
   }
 
   async searchRides(params: SearchRideParams): Promise<Ride[]> {
-    const response = await this.apiClient.get<Ride[]>("/rides/search", { params });
-    return response.data;
+    const response = await this.apiClient.get<{ data: Ride[]; meta: unknown }>(
+      "/rides/search",
+      { params }
+    );
+    return response.data.data;
   }
 
   async getAllRides(): Promise<Ride[]> {
@@ -136,7 +147,10 @@ class RideService {
     return response.data;
   }
 
-  async updateRide(id: string, rideData: Partial<CreateRideFormData>): Promise<Ride> {
+  async updateRide(
+    id: string,
+    rideData: Partial<CreateRideFormData>
+  ): Promise<Ride> {
     const response = await this.apiClient.put<Ride>(`/rides/${id}`, rideData);
     return response.data;
   }
@@ -154,7 +168,9 @@ class RideService {
   }
 
   async getUserRides(userId: string): Promise<UserRidesResponse> {
-    const response = await this.apiClient.get<UserRidesResponse>(`/users/${userId}/rides`);
+    const response = await this.apiClient.get<UserRidesResponse>(
+      `/users/${userId}/rides`
+    );
     return response.data;
   }
 }
