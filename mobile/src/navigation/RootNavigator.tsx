@@ -14,7 +14,11 @@ import { useAuth, LoginScreen, RegisterScreen } from "../features/auth";
 import { ForgotPasswordScreen } from "../features/auth/screens/ForgotPasswordScreen";
 import { ResetPasswordScreen } from "../features/auth/screens/ResetPasswordScreen";
 import { HomeScreen } from "../features/home/screens/HomeScreen";
-import { CreateRideScreen } from "../features/rides";
+import {
+  CreateRideScreen,
+  RideDetailsScreen,
+  SearchRidesScreen,
+} from "../features/rides";
 import { ProfileScreen } from "../features/users/screens/ProfileScreen";
 import { ChatListScreen } from "../features/messages";
 import { ChatScreen } from "../features/messages/screens/ChatScreen";
@@ -28,6 +32,7 @@ export type RootStackParamList = {
   ResetPassword: { resetToken?: string };
   MainTabs: undefined;
   Chat: { peerId: string; peerName?: string };
+  RideDetails: { rideId: string };
 };
 
 export type MainTabParamList = {
@@ -40,8 +45,6 @@ export type MainTabParamList = {
 
 const Stack = createStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
-
-const SearchPlaceholder = () => <Loading message="Recherche" />;
 
 const MainTabs: React.FC = () => {
   const insets = useSafeAreaInsets();
@@ -73,7 +76,7 @@ const MainTabs: React.FC = () => {
       />
       <Tab.Screen
         name="Search"
-        component={SearchPlaceholder}
+        component={SearchRidesScreen}
         options={{
           tabBarLabel: "Rechercher",
           tabBarIcon: ({ color, size }) => <Search size={size} color={color} />,
@@ -138,6 +141,15 @@ export const RootNavigator: React.FC = () => {
           <>
             <Stack.Screen name="MainTabs" component={MainTabs} />
             <Stack.Screen name="Chat" component={ChatScreen} />
+            <Stack.Screen
+              name="RideDetails"
+              component={RideDetailsScreen}
+              options={{
+                headerShown: true,
+                title: "Trajet",
+                headerBackTitle: "Retour",
+              }}
+            />
           </>
         )}
       </Stack.Navigator>
