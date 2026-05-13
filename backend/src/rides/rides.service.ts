@@ -77,21 +77,22 @@ export class RidesService {
   async findAll(page = 1, limit = 20): Promise<PaginatedResult<RideDocument>> {
     const skip = (page - 1) * limit;
 
-    const [rides, total] = await Promise.all([
-      this.rideModel
-        .find({ status: { $ne: 'cancelled' } })
-        .populate('driver', 'firstName lastName rating')
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit),
-      this.rideModel.countDocuments({ status: { $ne: 'cancelled' } }),
-    ]);
+    const rides = await this.rideModel
+      .find({ status: { $ne: 'cancelled' } })
+      .populate('driver', 'firstName lastName rating')
+      .sort({ createdAt: -1 });
 
     const data = await Promise.all(rides.map((ride) => this.enrichWithAvailableSeats(ride)));
+    const availableData = data.filter((ride) => !this.isRideExpired(ride));
 
     return {
-      data,
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+      data: availableData.slice(skip, skip + limit),
+      meta: {
+        total: availableData.length,
+        page,
+        limit,
+        totalPages: Math.ceil(availableData.length / limit),
+      },
     };
   }
 
@@ -151,23 +152,18 @@ export class RidesService {
 
     const skip = (page - 1) * limit;
 
-    const [rides, total] = await Promise.all([
-      this.rideModel
-        .find(query)
-        .populate('driver', 'firstName lastName rating')
-        .sort({ isImmediate: -1, date: 1 })
-        .skip(skip)
-        .limit(limit),
-      this.rideModel.countDocuments(query),
-    ]);
+    const rides = await this.rideModel
+      .find(query)
+      .populate('driver', 'firstName lastName rating')
+      .sort({ isImmediate: -1, date: 1 });
 
     const enriched = await Promise.all(rides.map((ride) => this.enrichWithAvailableSeats(ride)));
-
-    const data = enriched.filter((ride) => ride.availableSeats > 0);
+    const data = enriched.filter((ride) => ride.availableSeats > 0 && !this.isRideExpired(ride));
+    const paginatedData = data.slice(skip, skip + limit);
 
     return {
-      data,
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+      data: paginatedData,
+      meta: { total: data.length, page, limit, totalPages: Math.ceil(data.length / limit) },
     };
   }
 
@@ -259,6 +255,10 @@ export class RidesService {
       throw new BadRequestException('This ride has been cancelled');
     }
 
+    if (this.isRideExpired(ride)) {
+      throw new BadRequestException('This ride has expired');
+    }
+
     const enriched = await this.enrichWithAvailableSeats(ride);
     if (enriched.availableSeats < dto.seats) {
       throw new BadRequestException(`Only ${enriched.availableSeats} seat(s) available`);
@@ -307,13 +307,26 @@ export class RidesService {
 
   // ─── HELPER ──────────────────────────────────────────
 
+  private isRideExpired(ride: RideDocument) {
+    const rideDateTime = new Date(ride.date);
+    const [hours, minutes] = ride.time.split(':').map(Number);
+    rideDateTime.setHours(hours, minutes, 0, 0);
+
+    const now = new Date();
+    return rideDateTime.getTime() <= now.getTime();
+  }
+
   private async enrichWithAvailableSeats(ride: RideDocument) {
     const result = await this.bookingModel.aggregate([
       { $match: { ride: ride._id, status: { $ne: 'cancelled' } } },
       { $group: { _id: null, totalBooked: { $sum: '$seats' } } },
     ]);
     const totalBooked = result[0]?.totalBooked || 0;
+
     const rideObj = ride.toObject();
-    return { ...rideObj, availableSeats: rideObj.totalSeats - totalBooked };
+    return {
+      ...rideObj,
+      availableSeats: rideObj.totalSeats - totalBooked,
+    };
   }
 }

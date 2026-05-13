@@ -1,12 +1,20 @@
-[
-  {
-    "_id": "ride-1",
-    "departure": "Antananarivo",
-    "destination": "Antsirabe",
-    "date": "2026-05-10T08:00:00.000Z",
-    "time": "08:00",
-    "availableSeats": 3,
-    "price": 15,
-    "status": "active"
+{
+  "data": [
+    {
+      "_id": "ride-1",
+      "departure": "Paris",
+      "destination": "Lyon",
+      "date": "2099-05-10T08:00:00.000Z",
+      "time": "08:00",
+      "availableSeats": 3,
+      "price": 15,
+      "status": "active"
+    }
+  ],
+  "meta": {
+    "total": 1,
+    "page": 1,
+    "limit": 20,
+    "totalPages": 1
   }
-]
+}

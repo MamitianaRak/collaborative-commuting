@@ -16,7 +16,8 @@ export const useSearchRides = () => {
       const data = await rideService.searchRides(params);
       setRides(data);
     } catch (err) {
-      setError("Erreur lors de la recherche");
+      const errorMsg = err instanceof Error ? err.message : "Erreur inconnue";
+      setError(`Erreur lors de la recherche. ${errorMsg}`);
       console.error(err);
     } finally {
       setLoading(false);
