@@ -1,12 +1,12 @@
-import { Link } from 'react-router-dom'
-import { MapPin, User, Zap, Star } from 'lucide-react'
-import { format } from 'date-fns'
-import { fr } from 'date-fns/locale'
-import { Card } from '../../../shared/components'
-import type { Ride } from '../types/ride.types'
+import { Link } from "react-router-dom";
+import { MapPin, User, Zap, Star } from "lucide-react";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { Card } from "../../../shared/components";
+import type { Ride } from "../types/ride.types";
 
 interface RideCardProps {
-  ride: Ride
+  ride: Ride;
 }
 
 const RideCard = ({ ride }: RideCardProps) => {
@@ -16,7 +16,9 @@ const RideCard = ({ ride }: RideCardProps) => {
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
             <MapPin size={18} className="text-primary-600" />
-            <span className="font-semibold text-gray-800">{ride.departure}</span>
+            <span className="font-semibold text-gray-800">
+              {ride.departure}
+            </span>
             {ride.isImmediate && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">
                 <Zap size={12} />
@@ -30,7 +32,9 @@ const RideCard = ({ ride }: RideCardProps) => {
           </div>
         </div>
         <div className="text-right">
-          <div className="text-2xl font-bold text-primary-600">{ride.price}€</div>
+          <div className="text-2xl font-bold text-primary-600">
+            {ride.price}€
+          </div>
           <div className="text-sm text-gray-500">par personne</div>
         </div>
       </div>
@@ -38,7 +42,8 @@ const RideCard = ({ ride }: RideCardProps) => {
       <div className="border-t pt-4 mb-4">
         <div className="flex items-center justify-between text-sm text-gray-600">
           <span>
-            {ride.date && format(new Date(ride.date), 'dd MMM yyyy', { locale: fr })}
+            {ride.date &&
+              format(new Date(ride.date), "dd MMM yyyy", { locale: fr })}
           </span>
           <span>{ride.time}</span>
           <span>{ride.availableSeats} places</span>
@@ -52,11 +57,13 @@ const RideCard = ({ ride }: RideCardProps) => {
           </div>
           <div>
             <div className="font-medium">
-              {ride.driver ? `${ride.driver.firstName} ${ride.driver.lastName}` : 'Conducteur'}
+              {ride.driver
+                ? `${ride.driver.firstName} ${ride.driver.lastName}`
+                : "Conducteur"}
             </div>
             <div className="flex items-center gap-1 text-sm text-gray-600">
               <Star size={12} className="text-yellow-500 fill-yellow-500" />
-              <span>{ride.driver?.rating || '5.0'}</span>
+              <span>{ride.driver?.rating || "5.0"}</span>
             </div>
           </div>
         </div>
@@ -65,7 +72,7 @@ const RideCard = ({ ride }: RideCardProps) => {
         </Link>
       </div>
     </Card>
-  )
-}
+  );
+};
 
-export default RideCard
+export default RideCard;

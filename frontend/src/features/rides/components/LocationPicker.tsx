@@ -215,7 +215,7 @@ const LocationPicker = ({
           }}
           placeholder={placeholder}
           data-testid={inputTestId}
-          className={`w-full border rounded-lg pl-10 pr-10 py-2.5 ${
+          className={`w-full border rounded-lg pl-10 pr-10 py-2.5 bg-white text-gray-900 placeholder-gray-500 ${
             error ? "border-red-500" : "border-gray-300"
           } focus:ring-2 focus:ring-primary-500 focus:border-transparent`}
         />
@@ -248,7 +248,7 @@ const LocationPicker = ({
                 id={`${listboxId}-option-${i}`}
                 role="option"
                 aria-selected={activeIndex === i}
-                className={`px-3 py-2.5 cursor-pointer text-sm border-b border-gray-50 last:border-0 ${
+                className={`px-3 py-2.5 cursor-pointer text-sm text-gray-900 border-b border-gray-50 last:border-0 ${
                   activeIndex === i ? "bg-primary-50" : "hover:bg-primary-50"
                 }`}
                 onClick={() => handleSelect(s)}
@@ -263,7 +263,7 @@ const LocationPicker = ({
 
             {showEmptyState && (
               <li
-                className="px-3 py-2.5 text-sm text-gray-500"
+                className="px-3 py-2.5 text-sm text-gray-600"
                 aria-live="polite"
               >
                 Aucune suggestion trouvee.

@@ -9,8 +9,14 @@ const RideDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { ride, loading, error, bookRide } = useRideDetails(id);
   const [bookingSeats, setBookingSeats] = useState(1);
+  const canBook = !!ride && ride.availableSeats > 0;
 
   const handleBooking = async () => {
+    if (!canBook) {
+      alert("Ce trajet n'est plus réservable.");
+      return;
+    }
+
     const success = await bookRide(bookingSeats);
     if (success) {
       alert("Réservation effectuée avec succès !");
@@ -113,37 +119,49 @@ const RideDetails = () => {
 
             <Card>
               <h3 className="font-semibold mb-4">Réserver</h3>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nombre de places
-                </label>
-                <select
-                  value={bookingSeats}
-                  onChange={(e) => setBookingSeats(Number(e.target.value))}
-                  className="input-field"
-                >
-                  {[...Array(Math.min(ride.availableSeats, 8))].map((_, i) => (
-                    <option key={i + 1} value={i + 1}>
-                      {i + 1} place{i > 0 ? "s" : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm text-gray-600">Prix unitaire</span>
-                  <span className="font-medium">{ride.price}€</span>
+              {canBook ? (
+                <>
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Nombre de places
+                    </label>
+                    <select
+                      value={bookingSeats}
+                      onChange={(e) => setBookingSeats(Number(e.target.value))}
+                      className="input-field"
+                    >
+                      {[...Array(Math.min(ride.availableSeats, 8))].map(
+                        (_, i) => (
+                          <option key={i + 1} value={i + 1}>
+                            {i + 1} place{i > 0 ? "s" : ""}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </div>
+                  <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+                    <div className="flex justify-between mb-1">
+                      <span className="text-sm text-gray-600">
+                        Prix unitaire
+                      </span>
+                      <span className="font-medium">{ride.price}€</span>
+                    </div>
+                    <div className="flex justify-between text-lg font-bold">
+                      <span>Total</span>
+                      <span className="text-primary-600">
+                        {ride.price * bookingSeats}€
+                      </span>
+                    </div>
+                  </div>
+                  <Button onClick={handleBooking} className="w-full">
+                    Réserver
+                  </Button>
+                </>
+              ) : (
+                <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
+                  La réservation n'est plus disponible pour ce trajet.
                 </div>
-                <div className="flex justify-between text-lg font-bold">
-                  <span>Total</span>
-                  <span className="text-primary-600">
-                    {ride.price * bookingSeats}€
-                  </span>
-                </div>
-              </div>
-              <Button onClick={handleBooking} className="w-full">
-                Réserver
-              </Button>
+              )}
             </Card>
           </div>
         </div>

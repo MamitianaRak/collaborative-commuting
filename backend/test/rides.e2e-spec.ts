@@ -37,27 +37,23 @@ describe('Rides (e2e)', () => {
     await app.init();
 
     // Create driver
-    const driverRes = await request(app.getHttpServer())
-      .post('/api/auth/register')
-      .send({
-        email: 'driver@test.com',
-        password: 'Test1234!',
-        firstName: 'Jean',
-        lastName: 'Dupont',
-        phone: '+261340000001',
-      });
+    const driverRes = await request(app.getHttpServer()).post('/api/auth/register').send({
+      email: 'driver@test.com',
+      password: 'Test1234!',
+      firstName: 'Jean',
+      lastName: 'Dupont',
+      phone: '+261340000001',
+    });
     driverToken = driverRes.body.token;
 
     // Create passenger
-    const passengerRes = await request(app.getHttpServer())
-      .post('/api/auth/register')
-      .send({
-        email: 'passenger@test.com',
-        password: 'Test1234!',
-        firstName: 'Marie',
-        lastName: 'Rakoto',
-        phone: '+261340000002',
-      });
+    const passengerRes = await request(app.getHttpServer()).post('/api/auth/register').send({
+      email: 'passenger@test.com',
+      password: 'Test1234!',
+      firstName: 'Marie',
+      lastName: 'Rakoto',
+      phone: '+261340000002',
+    });
     passengerToken = passengerRes.body.token;
   }, 30000);
 
@@ -72,7 +68,14 @@ describe('Rides (e2e)', () => {
     it('should return 401 without token', async () => {
       await request(app.getHttpServer())
         .post('/api/rides')
-        .send({ departure: 'Tana', destination: 'Antsirabe', date: '2026-04-01', time: '08:00', availableSeats: 3, price: 15000 })
+        .send({
+          departure: 'Tana',
+          destination: 'Antsirabe',
+          date: '2099-04-01',
+          time: '08:00',
+          availableSeats: 3,
+          price: 15000,
+        })
         .expect(401);
     });
 
@@ -83,7 +86,7 @@ describe('Rides (e2e)', () => {
         .send({
           departure: 'Antananarivo',
           destination: 'Antsirabe',
-          date: '2026-04-01',
+          date: '2099-04-01',
           time: '08:00',
           availableSeats: 3,
           price: 15000,
@@ -111,9 +114,7 @@ describe('Rides (e2e)', () => {
 
   describe('GET /api/rides', () => {
     it('should return paginated rides', async () => {
-      const res = await request(app.getHttpServer())
-        .get('/api/rides')
-        .expect(200);
+      const res = await request(app.getHttpServer()).get('/api/rides').expect(200);
 
       expect(res.body.data).toBeDefined();
       expect(res.body.meta).toBeDefined();
@@ -123,18 +124,14 @@ describe('Rides (e2e)', () => {
 
   describe('GET /api/rides/:id', () => {
     it('should return ride details', async () => {
-      const res = await request(app.getHttpServer())
-        .get(`/api/rides/${rideId}`)
-        .expect(200);
+      const res = await request(app.getHttpServer()).get(`/api/rides/${rideId}`).expect(200);
 
       expect(res.body._id).toBe(rideId);
       expect(res.body.departure).toBe('Antananarivo');
     });
 
     it('should return 404 for unknown ride', async () => {
-      await request(app.getHttpServer())
-        .get('/api/rides/000000000000000000000000')
-        .expect(404);
+      await request(app.getHttpServer()).get('/api/rides/000000000000000000000000').expect(404);
     });
   });
 

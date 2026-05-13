@@ -8,14 +8,17 @@ import type {
 export const rideService = {
   // Rechercher des trajets
   searchRides: async (params: SearchParams): Promise<Ride[]> => {
-    const response = await api.get("/rides/search", { params });
-    return response.data;
+    const response = await api.get<{ data: Ride[]; meta: unknown }>(
+      "/rides/search",
+      { params },
+    );
+    return response.data.data;
   },
 
   // Récupérer tous les trajets
   getAllRides: async (): Promise<Ride[]> => {
-    const response = await api.get("/rides");
-    return response.data;
+    const response = await api.get<{ data: Ride[]; meta: unknown }>("/rides");
+    return response.data.data;
   },
 
   // Récupérer un trajet par ID

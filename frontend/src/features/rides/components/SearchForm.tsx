@@ -1,10 +1,12 @@
 import { useForm } from "react-hook-form";
+import { Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ControlledInput, Button } from "../../../shared/components";
 import {
   searchRideSchema,
   type SearchParams,
 } from "../zod-schemas/ride.schemas";
+import LocationPicker from "./LocationPicker";
 
 interface SearchFormProps {
   onSearch: (data: SearchParams) => void;
@@ -27,21 +29,35 @@ const SearchForm = ({ onSearch }: SearchFormProps) => {
       data-testid="search-form"
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <ControlledInput
+        <Controller
           control={control}
           name="departure"
-          label="Départ"
-          placeholder="Ville de départ"
-          data-testid="search-departure-input"
-          required
+          render={({ field: { value, onChange } }) => (
+            <LocationPicker
+              label="Départ"
+              value={value}
+              inputTestId="search-departure-input"
+              suggestionsTestId="search-departure-suggestions"
+              placeholder="Ville de départ"
+              onInputChange={onChange}
+              onLocationChange={(name) => onChange(name)}
+            />
+          )}
         />
-        <ControlledInput
+        <Controller
           control={control}
           name="destination"
-          label="Destination"
-          placeholder="Ville d'arrivée"
-          data-testid="search-destination-input"
-          required
+          render={({ field: { value, onChange } }) => (
+            <LocationPicker
+              label="Destination"
+              value={value}
+              inputTestId="search-destination-input"
+              suggestionsTestId="search-destination-suggestions"
+              placeholder="Ville d'arrivée"
+              onInputChange={onChange}
+              onLocationChange={(name) => onChange(name)}
+            />
+          )}
         />
         <ControlledInput
           control={control}

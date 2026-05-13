@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import SearchForm from "../components/SearchForm";
@@ -10,15 +10,18 @@ import { useSearchRides } from "../hooks/useSearchRides";
 const SearchRides = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { rides, loading, error, searchRides } = useSearchRides();
+  const [hasSearched, setHasSearched] = useState(false);
 
   const handleSearch = (formData: SearchParams) => {
     setSearchParams(formData as Record<string, string>);
+    setHasSearched(true);
     searchRides(formData);
   };
 
   useEffect(() => {
     const params = Object.fromEntries(searchParams.entries()) as SearchParams;
     if (Object.keys(params).length > 0) {
+      setHasSearched(true);
       searchRides(params);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -40,7 +43,7 @@ const SearchRides = () => {
         </div>
       )}
 
-      {!loading && rides.length === 0 && (
+      {hasSearched && !loading && rides.length === 0 && (
         <div className="text-center py-12">
           <div className="flex justify-center mb-4">
             <Search size={48} className="text-gray-300" />

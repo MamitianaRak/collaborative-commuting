@@ -18,7 +18,7 @@ const mockRide = {
   driver: mockDriverId,
   departure: 'Antananarivo',
   destination: 'Antsirabe',
-  date: new Date('2026-04-01'),
+  date: new Date('2099-04-01'),
   time: '08:00',
   totalSeats: 3,
   price: 15000,
@@ -87,7 +87,7 @@ describe('RidesService', () => {
       const result = await service.createRide(mockDriverId.toString(), {
         departure: 'Antananarivo',
         destination: 'Antsirabe',
-        date: '2026-04-01',
+        date: '2099-04-01',
         time: '08:00',
         availableSeats: 3,
         price: 15000,
@@ -109,7 +109,7 @@ describe('RidesService', () => {
       await service.createRide(mockDriverId.toString(), {
         departure: 'Antananarivo',
         destination: 'Campus',
-        date: '2026-04-01',
+        date: '2099-04-01',
         time: '08:00',
         availableSeats: 2,
         price: 5000,
@@ -173,11 +173,9 @@ describe('RidesService', () => {
       mockBookingModel.create.mockResolvedValue(mockBooking);
       mockUserModel.findByIdAndUpdate.mockResolvedValue(true);
 
-      const result = await service.bookRide(
-        mockRideId.toString(),
-        mockUserId.toString(),
-        { seats: 1 },
-      );
+      const result = await service.bookRide(mockRideId.toString(), mockUserId.toString(), {
+        seats: 1,
+      });
 
       expect(mockBookingModel.create).toHaveBeenCalledWith({
         ride: mockRideId.toString(),
