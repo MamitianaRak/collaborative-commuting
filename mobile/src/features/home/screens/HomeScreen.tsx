@@ -1,13 +1,19 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { Search, PlusCircle, Star, MessageSquare } from 'lucide-react-native';
-import { useAuth } from '../../auth/context/AuthContext';
-import { colors } from '../../../shared/theme';
-import type { MainTabParamList } from '../../../navigation/RootNavigator';
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+} from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
+import { Search, PlusCircle, Star, MessageSquare } from "lucide-react-native";
+import { useAuth } from "../../auth/context/AuthContext";
+import { colors } from "../../../shared/theme";
+import type { MainTabParamList } from "../../../navigation/RootNavigator";
 
-type HomeNavigationProp = BottomTabNavigationProp<MainTabParamList, 'Home'>;
+type HomeNavigationProp = BottomTabNavigationProp<MainTabParamList, "Home">;
 
 export const HomeScreen: React.FC = () => {
   const { user } = useAuth();
@@ -16,8 +22,8 @@ export const HomeScreen: React.FC = () => {
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.greeting}>
-          Bonjour{user?.firstName ? `, ${user.firstName}` : ''} !
+        <Text style={styles.greeting} testID="home-greeting">
+          Bonjour{user?.firstName ? `, ${user.firstName}` : ""} !
         </Text>
         <Text style={styles.subtitle}>Où allez-vous aujourd'hui ?</Text>
       </View>
@@ -25,7 +31,7 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.quickActions}>
         <TouchableOpacity
           style={styles.actionCard}
-          onPress={() => navigation.navigate('Search')}
+          onPress={() => navigation.navigate("Search")}
         >
           <View style={styles.actionIconContainer}>
             <Search size={28} color={colors.primary[600]} />
@@ -36,7 +42,7 @@ export const HomeScreen: React.FC = () => {
 
         <TouchableOpacity
           style={styles.actionCard}
-          onPress={() => navigation.navigate('CreateRide')}
+          onPress={() => navigation.navigate("CreateRide")}
         >
           <View style={styles.actionIconContainer}>
             <PlusCircle size={28} color={colors.primary[600]} />
@@ -51,7 +57,9 @@ export const HomeScreen: React.FC = () => {
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Star size={20} color={colors.warning} />
-            <Text style={styles.statValue}>{user?.rating?.toFixed(1) || '0'}</Text>
+            <Text style={styles.statValue}>
+              {user?.rating?.toFixed(1) || "0"}
+            </Text>
             <Text style={styles.statLabel}>Note</Text>
           </View>
           <View style={styles.statItem}>
@@ -78,16 +86,16 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontSize: 26,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: colors.white,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 16,
-    color: 'rgba(255,255,255,0.8)',
+    color: "rgba(255,255,255,0.8)",
   },
   quickActions: {
-    flexDirection: 'row',
+    flexDirection: "row",
     paddingHorizontal: 16,
     marginTop: -20,
     gap: 12,
@@ -97,7 +105,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 12,
     padding: 20,
-    alignItems: 'center',
+    alignItems: "center",
     shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -109,13 +117,13 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 28,
     backgroundColor: colors.primary[50],
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 12,
   },
   actionTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.gray[800],
   },
   actionDescription: {
@@ -136,21 +144,21 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.gray[800],
     marginBottom: 16,
   },
   statsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
+    flexDirection: "row",
+    justifyContent: "space-around",
   },
   statItem: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: 4,
   },
   statValue: {
     fontSize: 24,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: colors.primary[600],
   },
   statLabel: {

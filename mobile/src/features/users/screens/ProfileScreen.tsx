@@ -1,28 +1,48 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
-import { User, Star, Mail, Phone, Calendar, ChevronRight, Car, Bookmark, Edit, LogOut } from 'lucide-react-native';
-import { useAuth } from '../../auth/context/AuthContext';
-import { colors } from '../../../shared/theme';
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Alert,
+} from "react-native";
+import {
+  User,
+  Star,
+  Mail,
+  Phone,
+  Calendar,
+  ChevronRight,
+  Car,
+  Bookmark,
+  Edit,
+  LogOut,
+} from "lucide-react-native";
+import { useNavigation } from "@react-navigation/native";
+import type { NavigationProp } from "@react-navigation/native";
+import { useAuth } from "../../auth/context/AuthContext";
+import type { RootStackParamList } from "../../../navigation/RootNavigator";
+import { colors } from "../../../shared/theme";
 
 export const ProfileScreen: React.FC = () => {
   const { user, logout } = useAuth();
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
   const handleLogout = () => {
-    Alert.alert(
-      'Déconnexion',
-      'Êtes-vous sûr de vouloir vous déconnecter ?',
-      [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: 'Déconnexion',
-          style: 'destructive',
-          onPress: () => logout(),
-        },
-      ],
-    );
+    Alert.alert("Déconnexion", "Êtes-vous sûr de vouloir vous déconnecter ?", [
+      { text: "Annuler", style: "cancel" },
+      {
+        text: "Déconnexion",
+        style: "destructive",
+        onPress: () => logout(),
+      },
+    ]);
   };
 
-  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Utilisateur';
+  const fullName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+    "Utilisateur";
 
   return (
     <ScrollView style={styles.container}>
@@ -34,7 +54,7 @@ export const ProfileScreen: React.FC = () => {
         <View style={styles.ratingContainer}>
           <Star size={14} color={colors.warning} fill={colors.warning} />
           <Text style={styles.ratingText}>
-            {user?.rating?.toFixed(1) || '0'} ({user?.ratingCount || 0} avis)
+            {user?.rating?.toFixed(1) || "0"} ({user?.ratingCount || 0} avis)
           </Text>
         </View>
       </View>
@@ -55,7 +75,7 @@ export const ProfileScreen: React.FC = () => {
             <Phone size={16} color={colors.gray[400]} />
             <Text style={styles.infoLabel}>Téléphone</Text>
           </View>
-          <Text style={styles.infoValue}>{user?.phone || 'Non renseigné'}</Text>
+          <Text style={styles.infoValue}>{user?.phone || "Non renseigné"}</Text>
         </View>
 
         {user?.createdAt && (
@@ -65,9 +85,9 @@ export const ProfileScreen: React.FC = () => {
               <Text style={styles.infoLabel}>Membre depuis</Text>
             </View>
             <Text style={styles.infoValue}>
-              {new Date(user.createdAt).toLocaleDateString('fr-FR', {
-                month: 'long',
-                year: 'numeric',
+              {new Date(user.createdAt).toLocaleDateString("fr-FR", {
+                month: "long",
+                year: "numeric",
               })}
             </Text>
           </View>
@@ -83,7 +103,11 @@ export const ProfileScreen: React.FC = () => {
           <ChevronRight size={18} color={colors.gray[300]} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.menuItem}>
+        <TouchableOpacity
+          testID="profile-my-rides"
+          style={styles.menuItem}
+          onPress={() => navigation.navigate("MyRides")}
+        >
           <View style={styles.menuLeft}>
             <Car size={18} color={colors.primary[600]} />
             <Text style={styles.menuText}>Mes trajets</Text>
@@ -91,7 +115,11 @@ export const ProfileScreen: React.FC = () => {
           <ChevronRight size={18} color={colors.gray[300]} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.menuItem}>
+        <TouchableOpacity
+          testID="profile-my-reservations"
+          style={styles.menuItem}
+          onPress={() => navigation.navigate("MyReservations")}
+        >
           <View style={styles.menuLeft}>
             <Bookmark size={18} color={colors.primary[600]} />
             <Text style={styles.menuText}>Mes réservations</Text>
@@ -115,7 +143,7 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: colors.primary[600],
-    alignItems: 'center',
+    alignItems: "center",
     paddingTop: 60,
     paddingBottom: 30,
   },
@@ -123,22 +151,22 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(255,255,255,0.2)",
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 12,
   },
   name: {
     fontSize: 22,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: colors.white,
   },
   ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
     marginTop: 8,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: "rgba(255,255,255,0.2)",
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
@@ -151,7 +179,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     margin: 16,
     borderRadius: 12,
-    overflow: 'hidden',
+    overflow: "hidden",
     shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -160,24 +188,24 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.gray[800],
     padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: colors.gray[100],
   },
   infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.gray[100],
   },
   infoLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
   infoLabel: {
@@ -187,22 +215,22 @@ const styles = StyleSheet.create({
   infoValue: {
     fontSize: 14,
     color: colors.gray[800],
-    fontWeight: '500',
+    fontWeight: "500",
     flex: 1,
-    textAlign: 'right',
+    textAlign: "right",
   },
   menuItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: 1,
     borderBottomColor: colors.gray[100],
   },
   menuLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   menuText: {
@@ -210,9 +238,9 @@ const styles = StyleSheet.create({
     color: colors.gray[800],
   },
   logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 8,
     margin: 16,
     backgroundColor: colors.white,
@@ -224,6 +252,6 @@ const styles = StyleSheet.create({
   logoutText: {
     color: colors.danger,
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });

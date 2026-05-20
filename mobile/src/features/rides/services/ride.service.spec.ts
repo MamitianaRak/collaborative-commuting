@@ -39,7 +39,7 @@ vi.mock("../../../shared/config/api.config", () => ({
 }));
 
 import { rideService } from "./ride.service";
-import type { Ride } from "../types/ride.types";
+import type { Ride, UserRidesResponse, UserBookingsResponse } from "../types/ride.types";
 
 describe("rideService", () => {
   beforeEach(() => {
@@ -107,5 +107,91 @@ describe("rideService", () => {
     expect(apiClientMock.post).toHaveBeenCalledWith("/rides/ride_3/book", {
       seats: 2,
     });
+  });
+
+  it("loads user rides as driver and passenger", async () => {
+    const mockedResponse: UserRidesResponse = {
+      ridesAsDriver: [
+        {
+          _id: "ride_10",
+          departure: "Nantes",
+          destination: "Rennes",
+          date: "2026-06-01",
+          time: "09:00",
+          availableSeats: 2,
+          price: 15000,
+          status: "active",
+        },
+      ],
+      ridesAsPassenger: [
+        {
+          _id: "ride_11",
+          departure: "Bordeaux",
+          destination: "Toulouse",
+          date: "2026-06-02",
+          time: "14:00",
+          availableSeats: 1,
+          price: 18000,
+          status: "active",
+        },
+      ],
+    };
+
+    apiClientMock.get.mockResolvedValue({ data: mockedResponse });
+
+    const result = await rideService.getUserRides("user_1");
+
+    expect(apiClientMock.get).toHaveBeenCalledWith("/users/user_1/rides");
+    expect(result).toEqual(mockedResponse);
+  });
+
+  it("loads user bookings as passenger and as driver", async () => {
+    const mockedResponse: UserBookingsResponse = {
+      asPassenger: [
+        {
+          _id: "booking_1",
+          ride: {
+            _id: "ride_1",
+            departure: "Paris",
+            destination: "Lyon",
+            date: "2026-06-01",
+            time: "09:00",
+            price: 20,
+            driver: {
+              _id: "driver_1",
+              firstName: "Alice",
+              lastName: "Martin",
+              rating: 4.8,
+              ratingCount: 12,
+            },
+          },
+          seats: 2,
+          status: "confirmed",
+        },
+      ],
+      asDriver: [],
+    };
+
+    apiClientMock.get.mockResolvedValue({ data: mockedResponse });
+
+    const result = await rideService.getUserBookings("user_1");
+
+    expect(apiClientMock.get).toHaveBeenCalledWith("/users/user_1/bookings");
+    expect(result).toEqual(mockedResponse);
+    expect(result.asPassenger).toHaveLength(1);
+    expect(result.asPassenger[0].ride.departure).toBe("Paris");
+    expect(result.asPassenger[0].seats).toBe(2);
+  });
+
+  it("returns empty bookings arrays when user has no bookings", async () => {
+    const mockedResponse: UserBookingsResponse = { asPassenger: [], asDriver: [] };
+
+    apiClientMock.get.mockResolvedValue({ data: mockedResponse });
+
+    const result = await rideService.getUserBookings("user_2");
+
+    expect(apiClientMock.get).toHaveBeenCalledWith("/users/user_2/bookings");
+    expect(result.asPassenger).toHaveLength(0);
+    expect(result.asDriver).toHaveLength(0);
   });
 });

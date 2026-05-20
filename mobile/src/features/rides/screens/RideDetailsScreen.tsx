@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
+  Image,
+  Pressable,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -12,7 +15,9 @@ import { CalendarDays, Clock3, MapPin, Users } from "lucide-react-native";
 import { rideService } from "../services/ride.service";
 import type { Ride } from "../types/ride.types";
 import type { RootStackParamList } from "../../../navigation/RootNavigator";
+import { LocationMapModal } from "../components/LocationMapModal";
 import { colors } from "../../../shared/theme";
+import { useAuth } from "../../auth/context/AuthContext";
 
 type RideDetailsRoute = RouteProp<RootStackParamList, "RideDetails">;
 
@@ -30,10 +35,15 @@ const formatDate = (value?: string): string => {
 export const RideDetailsScreen: React.FC = () => {
   const route = useRoute<RideDetailsRoute>();
   const { rideId } = route.params;
+  const { user } = useAuth();
 
   const [ride, setRide] = useState<Ride | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [isMapVisible, setIsMapVisible] = useState(false);
+  const [bookingSeats, setBookingSeats] = useState(1);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const [isBooking, setIsBooking] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -69,6 +79,60 @@ export const RideDetailsScreen: React.FC = () => {
     if (!ride?.driver) return "Conducteur";
     return `${ride.driver.firstName} ${ride.driver.lastName}`;
   }, [ride]);
+
+  const departureCoords = useMemo(() => {
+    return ride?.departureLocation?.coordinates ?? ride?.departureCoordinates;
+  }, [ride]);
+
+  const destinationCoords = useMemo(() => {
+    return (
+      ride?.destinationLocation?.coordinates ?? ride?.destinationCoordinates
+    );
+  }, [ride]);
+
+  const mapDeparture = useMemo(() => {
+    if (!departureCoords || departureCoords.length < 2) return null;
+    return { latitude: departureCoords[1], longitude: departureCoords[0] };
+  }, [departureCoords]);
+
+  const mapDestination = useMemo(() => {
+    if (!destinationCoords || destinationCoords.length < 2) return null;
+    return { latitude: destinationCoords[1], longitude: destinationCoords[0] };
+  }, [destinationCoords]);
+
+  const isDriver = Boolean(
+    user && ride?.driver?._id && user._id === ride.driver._id
+  );
+  const canBook = (ride?.availableSeats ?? 0) > 0 && !isDriver;
+  const maxSeats = ride ? Math.min(ride.availableSeats, 8) : 0;
+
+  const handleBooking = async () => {
+    if (!ride || !canBook) {
+      if (isDriver) {
+        Alert.alert(
+          "Reservation",
+          "Vous ne pouvez pas reserver votre propre trajet."
+        );
+      }
+      return;
+    }
+
+    setIsBooking(true);
+    setBookingError(null);
+
+    try {
+      await rideService.bookRide(ride._id, bookingSeats);
+      const refreshed = await rideService.getRideById(ride._id);
+      setRide(refreshed);
+      Alert.alert("Reservation", "Reservation effectuee avec succes.");
+    } catch (error) {
+      const errorMsg =
+        error instanceof Error ? error.message : "Erreur inconnue";
+      setBookingError(`Impossible de reserver. ${errorMsg}`);
+    } finally {
+      setIsBooking(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -126,6 +190,15 @@ export const RideDetailsScreen: React.FC = () => {
             </View>
           </View>
 
+          {(mapDeparture || mapDestination) && (
+            <Pressable
+              onPress={() => setIsMapVisible(true)}
+              style={styles.mapButton}
+            >
+              <Text style={styles.mapButtonText}>Voir la carte</Text>
+            </Pressable>
+          )}
+
           {ride.description ? (
             <View style={styles.descriptionBlock}>
               <Text style={styles.descriptionTitle}>Description</Text>
@@ -136,12 +209,102 @@ export const RideDetailsScreen: React.FC = () => {
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Conducteur</Text>
-          <Text style={styles.driverName}>{driverName}</Text>
-          <Text style={styles.driverRating}>
-            Note: {ride.driver?.rating ?? "5.0"}
-          </Text>
+          <View style={styles.driverRow}>
+            <View style={styles.driverAvatar}>
+              {ride.driver?.photo ? (
+                <Image
+                  source={{ uri: ride.driver.photo }}
+                  style={styles.driverAvatarImage}
+                />
+              ) : null}
+            </View>
+            <View style={styles.driverInfo}>
+              <Text style={styles.driverName}>{driverName}</Text>
+              <Text style={styles.driverRating}>
+                Note: {ride.driver?.rating ?? "5.0"}
+                {ride.driver?.ratingCount
+                  ? ` (${ride.driver.ratingCount} avis)`
+                  : ""}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Reservation</Text>
+
+          {canBook ? (
+            <View style={styles.bookingBlock}>
+              <Text style={styles.metaLabel}>Nombre de places</Text>
+              <View style={styles.seatRow}>
+                <Pressable
+                  disabled={bookingSeats <= 1}
+                  onPress={() =>
+                    setBookingSeats((prev) => Math.max(1, prev - 1))
+                  }
+                  style={[
+                    styles.seatButton,
+                    bookingSeats <= 1 && styles.seatButtonDisabled,
+                  ]}
+                >
+                  <Text style={styles.seatButtonText}>-</Text>
+                </Pressable>
+                <Text style={styles.seatCount}>{bookingSeats}</Text>
+                <Pressable
+                  disabled={bookingSeats >= maxSeats}
+                  onPress={() =>
+                    setBookingSeats((prev) => Math.min(maxSeats, prev + 1))
+                  }
+                  style={[
+                    styles.seatButton,
+                    bookingSeats >= maxSeats && styles.seatButtonDisabled,
+                  ]}
+                >
+                  <Text style={styles.seatButtonText}>+</Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.priceRow}>
+                <Text style={styles.metaLabel}>Total</Text>
+                <Text style={styles.totalPrice}>
+                  {ride.price * bookingSeats} EUR
+                </Text>
+              </View>
+
+              {bookingError ? (
+                <Text style={styles.errorText}>{bookingError}</Text>
+              ) : null}
+
+              <Pressable
+                disabled={isBooking}
+                onPress={handleBooking}
+                style={[
+                  styles.bookButton,
+                  isBooking && styles.bookButtonDisabled,
+                ]}
+              >
+                <Text style={styles.bookButtonText}>
+                  {isBooking ? "Reservation..." : "Reserver"}
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Text style={styles.emptyText}>
+              {isDriver
+                ? "Vous ne pouvez pas reserver votre propre trajet."
+                : "Aucune place disponible pour ce trajet."}
+            </Text>
+          )}
         </View>
       </ScrollView>
+
+      <LocationMapModal
+        visible={isMapVisible}
+        title="Itineraire"
+        departureCoordinates={mapDeparture}
+        destinationCoordinates={mapDestination}
+        onClose={() => setIsMapVisible(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -227,10 +390,41 @@ const styles = StyleSheet.create({
     color: colors.gray[700],
     lineHeight: 20,
   },
+  mapButton: {
+    marginTop: 6,
+    backgroundColor: colors.gray[100],
+    borderRadius: 12,
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+  mapButtonText: {
+    color: colors.gray[800],
+    fontWeight: "700",
+  },
   sectionTitle: {
     fontSize: 14,
     fontWeight: "700",
     color: colors.gray[900],
+  },
+  driverRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  driverAvatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.gray[200],
+    overflow: "hidden",
+  },
+  driverAvatarImage: {
+    width: "100%",
+    height: "100%",
+  },
+  driverInfo: {
+    flex: 1,
+    gap: 4,
   },
   driverName: {
     fontSize: 16,
@@ -240,6 +434,65 @@ const styles = StyleSheet.create({
   driverRating: {
     fontSize: 14,
     color: colors.gray[600],
+  },
+  bookingBlock: {
+    gap: 10,
+  },
+  seatRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 6,
+  },
+  seatButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.primary[600],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  seatButtonDisabled: {
+    backgroundColor: colors.gray[300],
+  },
+  seatButtonText: {
+    color: colors.white,
+    fontSize: 18,
+    fontWeight: "700",
+  },
+  seatCount: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: colors.gray[900],
+  },
+  priceRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 4,
+  },
+  totalPrice: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: colors.primary[700],
+  },
+  bookButton: {
+    marginTop: 8,
+    backgroundColor: colors.primary[600],
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  bookButtonDisabled: {
+    backgroundColor: colors.gray[300],
+  },
+  bookButtonText: {
+    color: colors.white,
+    fontWeight: "700",
+  },
+  emptyText: {
+    color: colors.gray[600],
+    fontSize: 14,
   },
   centeredScreen: {
     flex: 1,

@@ -40,6 +40,10 @@ yarn-error.*
 # Testing
 coverage/
 
+# Maestro e2e test artifacts
+.maestro/screenshots/
+.maestro/results/
+
 # TypeScript
 *.tsbuildinfo
 

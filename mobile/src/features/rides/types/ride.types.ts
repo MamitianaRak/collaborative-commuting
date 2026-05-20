@@ -19,6 +19,14 @@ export interface Ride {
   destination: string;
   departureCoordinates?: [number, number];
   destinationCoordinates?: [number, number];
+  departureLocation?: {
+    type: string;
+    coordinates: [number, number];
+  };
+  destinationLocation?: {
+    type: string;
+    coordinates: [number, number];
+  };
   date: string;
   time: string;
   availableSeats: number;
@@ -27,7 +35,10 @@ export interface Ride {
   description?: string;
   isImmediate?: boolean;
   status: RideStatus;
-  driver?: Pick<User, "_id" | "firstName" | "lastName" | "rating">;
+  driver?: Pick<
+    User,
+    "_id" | "firstName" | "lastName" | "rating" | "photo" | "ratingCount"
+  >;
   bookings?: Booking[];
   createdAt?: string;
   updatedAt?: string;
@@ -36,4 +47,44 @@ export interface Ride {
 export interface UserRidesResponse {
   ridesAsDriver: Ride[];
   ridesAsPassenger: Ride[];
+}
+
+export interface BookingDriver {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  rating: number;
+  ratingCount: number;
+  photo?: string;
+}
+
+export interface PopulatedRide {
+  _id: string;
+  departure: string;
+  destination: string;
+  date: string;
+  time: string;
+  price: number;
+  driver: BookingDriver;
+}
+
+export interface PopulatedBooking {
+  _id: string;
+  ride: PopulatedRide;
+  seats: number;
+  status: BookingStatus;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface UserBookingsResponse {
+  asPassenger: PopulatedBooking[];
+  asDriver: {
+    _id: string;
+    ride: Pick<PopulatedRide, "_id" | "departure" | "destination" | "date" | "price">;
+    user: BookingDriver;
+    seats: number;
+    status: BookingStatus;
+    createdAt?: string;
+  }[];
 }

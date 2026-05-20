@@ -1,5 +1,8 @@
 export { rideService } from "./services/ride.service";
 export { CreateRideScreen } from "./screens/CreateRideScreen";
+export { MyRidesScreen } from "./screens/MyRidesScreen";
+export { MyReservationsScreen } from "./screens/MyReservationsScreen";
+export { ReservationDetailsScreen } from "./screens/ReservationDetailsScreen";
 export { SearchRidesScreen } from "./screens/SearchRidesScreen";
 export { RideDetailsScreen } from "./screens/RideDetailsScreen";
 
@@ -9,6 +12,8 @@ export type {
   RideStatus,
   BookingStatus,
   UserRidesResponse,
+  UserBookingsResponse,
+  PopulatedBooking,
 } from "./types/ride.types";
 
 export type {

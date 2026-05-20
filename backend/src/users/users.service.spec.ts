@@ -207,5 +207,69 @@ describe('UsersService', () => {
       expect(result).toHaveProperty('asPassenger');
       expect(result).toHaveProperty('asDriver');
     });
+
+    it('should return passenger booking with populated ride', async () => {
+      const populatedBooking = {
+        ...mockBooking,
+        ride: {
+          _id: 'ride1',
+          departure: 'Tana',
+          destination: 'Antsirabe',
+          date: new Date(),
+          price: 10,
+          driver: { _id: 'driver1', firstName: 'Alice', lastName: 'Martin', rating: 4.8, ratingCount: 5 },
+        },
+      };
+      const passengerChain = createMockModel([populatedBooking]);
+      bookingModel.find.mockReturnValueOnce(passengerChain);
+
+      const driverRidesChain = createMockModel([]);
+      rideModel.find.mockReturnValue(driverRidesChain);
+
+      const driverBookingsChain = createMockModel([]);
+      bookingModel.find.mockReturnValueOnce(driverBookingsChain);
+
+      const result = await service.getUserBookings('user2');
+      expect(result.asPassenger).toHaveLength(1);
+      expect(result.asPassenger[0].ride).toHaveProperty('departure', 'Tana');
+    });
+
+    it('should return empty arrays when user has no bookings', async () => {
+      const passengerChain = createMockModel([]);
+      bookingModel.find.mockReturnValueOnce(passengerChain);
+
+      const driverRidesChain = createMockModel([]);
+      rideModel.find.mockReturnValue(driverRidesChain);
+
+      const driverBookingsChain = createMockModel([]);
+      bookingModel.find.mockReturnValueOnce(driverBookingsChain);
+
+      const result = await service.getUserBookings('user_no_bookings');
+      expect(result.asPassenger).toHaveLength(0);
+      expect(result.asDriver).toHaveLength(0);
+    });
+
+    it('should return asDriver bookings when user is a driver', async () => {
+      const driverBooking = {
+        _id: 'booking2',
+        ride: { _id: 'ride1', departure: 'Tana', destination: 'Antsirabe', date: new Date(), price: 10 },
+        user: { _id: 'passenger1', firstName: 'Bob', lastName: 'Doe', rating: 4.0, ratingCount: 3 },
+        seats: 1,
+        status: 'confirmed',
+      };
+
+      const passengerChain = createMockModel([]);
+      bookingModel.find.mockReturnValueOnce(passengerChain);
+
+      const driverRidesChain = createMockModel([{ _id: 'ride1' }]);
+      rideModel.find.mockReturnValue(driverRidesChain);
+
+      const driverBookingsChain = createMockModel([driverBooking]);
+      bookingModel.find.mockReturnValueOnce(driverBookingsChain);
+
+      const result = await service.getUserBookings('driver1');
+      expect(result.asDriver).toHaveLength(1);
+      expect(result.asDriver[0].user).toHaveProperty('firstName', 'Bob');
+    });
   });
 });
