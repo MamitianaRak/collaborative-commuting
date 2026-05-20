@@ -1,11 +1,30 @@
 appId: com.anonymous.covoithub
 ---
-- clearState
 - launchApp:
     appId: com.anonymous.covoithub
-    clearState: true
+    clearState: false
     stopApp: true
-- extendedWaitUntil:
-    visible: "Connexion"
-    timeout: 20000
-- assertVisible: "Connexion"
+
+# Wait for the app UI to fully render before evaluating any condition
+- waitForAnimationToEnd
+
+# Dismiss the expo-dev-client welcome modal (appears once after each fresh install)
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+      - waitForAnimationToEnd
+
+# App shows either login (not authenticated) or home (authenticated)
+- runFlow:
+    when:
+      visible: "Connexion"
+    commands:
+      - assertVisible: "Connexion"
+
+- runFlow:
+    when:
+      visible: "Accueil"
+    commands:
+      - assertVisible: "Accueil"

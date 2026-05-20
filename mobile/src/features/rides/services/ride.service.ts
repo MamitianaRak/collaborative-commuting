@@ -5,7 +5,7 @@ import type {
   CreateRideFormData,
   SearchRideParams,
 } from "../zod-schemas/ride.schemas";
-import type { Ride, UserRidesResponse } from "../types/ride.types";
+import type { Ride, UserRidesResponse, UserBookingsResponse } from "../types/ride.types";
 
 const AUTH_TOKEN_KEY = "@auth_token";
 const AUTH_REFRESH_TOKEN_KEY = "@auth_refresh_token";
@@ -170,6 +170,13 @@ class RideService {
   async getUserRides(userId: string): Promise<UserRidesResponse> {
     const response = await this.apiClient.get<UserRidesResponse>(
       `/users/${userId}/rides`
+    );
+    return response.data;
+  }
+
+  async getUserBookings(userId: string): Promise<UserBookingsResponse> {
+    const response = await this.apiClient.get<UserBookingsResponse>(
+      `/users/${userId}/bookings`
     );
     return response.data;
   }

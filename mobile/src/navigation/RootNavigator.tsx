@@ -16,6 +16,9 @@ import { ResetPasswordScreen } from "../features/auth/screens/ResetPasswordScree
 import { HomeScreen } from "../features/home/screens/HomeScreen";
 import {
   CreateRideScreen,
+  MyRidesScreen,
+  MyReservationsScreen,
+  ReservationDetailsScreen,
   RideDetailsScreen,
   SearchRidesScreen,
 } from "../features/rides";
@@ -33,6 +36,9 @@ export type RootStackParamList = {
   MainTabs: undefined;
   Chat: { peerId: string; peerName?: string };
   RideDetails: { rideId: string };
+  MyRides: undefined;
+  MyReservations: undefined;
+  ReservationDetails: { bookingId: string };
 };
 
 export type MainTabParamList = {
@@ -107,6 +113,7 @@ const MainTabs: React.FC = () => {
         component={ProfileScreen}
         options={{
           tabBarLabel: "Profil",
+          tabBarTestID: "tab-profile",
           tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}
       />
@@ -147,6 +154,33 @@ export const RootNavigator: React.FC = () => {
               options={{
                 headerShown: true,
                 title: "Trajet",
+                headerBackTitle: "Retour",
+              }}
+            />
+            <Stack.Screen
+              name="MyRides"
+              component={MyRidesScreen}
+              options={{
+                headerShown: true,
+                title: "Mes trajets",
+                headerBackTitle: "Retour",
+              }}
+            />
+            <Stack.Screen
+              name="MyReservations"
+              component={MyReservationsScreen}
+              options={{
+                headerShown: true,
+                title: "Mes réservations",
+                headerBackTitle: "Retour",
+              }}
+            />
+            <Stack.Screen
+              name="ReservationDetails"
+              component={ReservationDetailsScreen}
+              options={{
+                headerShown: true,
+                title: "Détail réservation",
                 headerBackTitle: "Retour",
               }}
             />

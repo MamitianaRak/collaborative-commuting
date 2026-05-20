@@ -1,0 +1,78 @@
+appId: com.anonymous.covoithub
+---
+- launchApp:
+    appId: com.anonymous.covoithub
+    clearState: false
+    stopApp: true
+
+# Wait for the app UI to fully render before evaluating any condition
+- waitForAnimationToEnd
+
+# Dismiss the expo-dev-client welcome modal (appears once after each fresh install)
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+      - waitForAnimationToEnd
+
+# Wait for the async auth check to complete — "Chargement..." disappears once done
+- extendedWaitUntil:
+    notVisible: "Chargement..."
+    timeout: 15000
+
+# Wait for the navigation transition to finish (login screen or home screen is now stable)
+- waitForAnimationToEnd
+
+# "Connexion" is now reliably visible only if the user is not authenticated
+- runFlow:
+    when:
+      visible: "Connexion"
+    commands:
+      - tapOn:
+          id: "login-email-input"
+      - eraseText
+      - inputText: "${MAESTRO_EMAIL}"
+      - assertVisible: "${MAESTRO_EMAIL}"
+      - tapOn:
+          id: "login-password-input"
+      - eraseText
+      - inputText: "${MAESTRO_PASSWORD}"
+      - hideKeyboard
+      - extendedWaitUntil:
+          visible:
+            id: "login-submit-button"
+          timeout: 10000
+      - tapOn:
+          id: "login-submit-button"
+      - takeScreenshot: ".maestro/screenshots/after-login"
+      - extendedWaitUntil:
+          visible: "Accueil"
+          timeout: 30000
+
+# Whether we just logged in or were already authenticated, home screen is ready
+- extendedWaitUntil:
+    visible: "Accueil"
+    timeout: 10000
+
+- takeScreenshot: ".maestro/screenshots/pre-profile"
+
+- extendedWaitUntil:
+    visible: "Profil"
+    timeout: 10000
+
+- tapOn: "Profil"
+
+- extendedWaitUntil:
+    visible:
+      id: "profile-my-rides"
+    timeout: 15000
+
+- tapOn:
+    id: "profile-my-rides"
+
+- extendedWaitUntil:
+    visible: "Mes trajets proposes"
+    timeout: 20000
+
+- assertVisible: "Mes trajets proposes"

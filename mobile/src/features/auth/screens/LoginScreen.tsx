@@ -15,7 +15,10 @@ import type { StackNavigationProp } from "@react-navigation/stack";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "../context/AuthContext";
-import { loginSchema, type LoginCredentials } from "../zod-schemas/auth.schemas";
+import {
+  loginSchema,
+  type LoginCredentials,
+} from "../zod-schemas/auth.schemas";
 import type { RootStackParamList } from "../../../navigation/RootNavigator";
 
 type LoginScreenNavigationProp = StackNavigationProp<
@@ -39,8 +42,9 @@ export const LoginScreen: React.FC = () => {
     try {
       await login(data);
     } catch (error) {
-      const message = (error as { response?: { data?: { message?: string } } })
-        ?.response?.data?.message || "Connexion failed";
+      const message =
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message || "Connexion failed";
       Alert.alert("Error", message);
     }
   };
@@ -62,6 +66,7 @@ export const LoginScreen: React.FC = () => {
               name="email"
               render={({ field: { onChange, onBlur, value } }) => (
                 <TextInput
+                  testID="login-email-input"
                   style={[styles.input, errors.email && styles.inputError]}
                   placeholder="your@email.com"
                   placeholderTextColor="#9ca3af"
@@ -85,6 +90,7 @@ export const LoginScreen: React.FC = () => {
               name="password"
               render={({ field: { onChange, onBlur, value } }) => (
                 <TextInput
+                  testID="login-password-input"
                   style={[styles.input, errors.password && styles.inputError]}
                   placeholder="••••••••"
                   placeholderTextColor="#9ca3af"
@@ -102,6 +108,7 @@ export const LoginScreen: React.FC = () => {
             )}
 
             <TouchableOpacity
+              testID="login-submit-button"
               style={[styles.button, isLoading && styles.buttonDisabled]}
               onPress={handleSubmit(onSubmit)}
               disabled={isLoading}

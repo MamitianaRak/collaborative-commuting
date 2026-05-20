@@ -7,34 +7,42 @@ import {
   Star,
   Calendar,
   ArrowRight,
+  MapPin,
+  Users,
 } from "lucide-react";
 import { useAuth } from "../../auth/context/AuthContext";
 import { Card, Loading } from "../../../shared/components";
 import { rideService } from "../../rides/services/ride.service";
+import { userService } from "../services/user.service";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import type { Ride } from "../../rides/types/ride.types";
+import type { Ride, PopulatedBooking } from "../../rides/types/ride.types";
 
 type TabType = "rides" | "bookings";
+
+const statusConfig: Record<string, { label: string; className: string }> = {
+  confirmed: { label: "Confirmée", className: "bg-green-100 text-green-700" },
+  pending: { label: "En attente", className: "bg-yellow-100 text-yellow-700" },
+  cancelled: { label: "Annulée", className: "bg-red-100 text-red-600" },
+};
 
 const Dashboard = () => {
   const { user } = useAuth();
   const [myRides, setMyRides] = useState<Ride[]>([]);
+  const [myBookings, setMyBookings] = useState<PopulatedBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabType>("rides");
 
   useEffect(() => {
     const fetchData = async () => {
+      if (!user) return;
       try {
-        if (user) {
-          const ridesData = await rideService.getUserRides(user._id);
-          setMyRides(
-            Array.isArray(ridesData.ridesAsDriver)
-              ? ridesData.ridesAsDriver
-              : [],
-          );
-          // TODO: Fetch bookings when API is ready
-        }
+        const [ridesData, bookingsData] = await Promise.all([
+          rideService.getUserRides(user._id),
+          userService.getUserBookings(user._id),
+        ]);
+        setMyRides(Array.isArray(ridesData.ridesAsDriver) ? ridesData.ridesAsDriver : []);
+        setMyBookings(bookingsData.asPassenger ?? []);
       } catch (err) {
         console.error("Erreur lors du chargement des données", err);
       } finally {
@@ -70,7 +78,9 @@ const Dashboard = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-gray-600 text-sm">Réservations</p>
-              <p className="text-3xl font-bold text-primary-600">0</p>
+              <p className="text-3xl font-bold text-primary-600">
+                {myBookings.length}
+              </p>
             </div>
             <Ticket size={36} className="text-primary-400" />
           </div>
@@ -111,11 +121,16 @@ const Dashboard = () => {
             }`}
           >
             Mes réservations
+            {myBookings.length > 0 && (
+              <span className="ml-2 bg-primary-100 text-primary-700 text-xs font-semibold px-2 py-0.5 rounded-full">
+                {myBookings.length}
+              </span>
+            )}
           </button>
         </div>
       </div>
 
-      {/* Content */}
+      {/* Rides tab */}
       {activeTab === "rides" && (
         <div>
           {myRides.length === 0 ? (
@@ -141,19 +156,14 @@ const Dashboard = () => {
                       <div className="flex items-center gap-2 mb-2">
                         <span className="font-semibold">{ride.departure}</span>
                         <ArrowRight size={16} className="text-gray-400" />
-                        <span className="font-semibold">
-                          {ride.destination}
-                        </span>
+                        <span className="font-semibold">{ride.destination}</span>
                       </div>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
                         <span>
                           <Calendar size={14} className="inline mr-1" />
                           {ride.date &&
-                            format(new Date(ride.date), "dd MMM yyyy", {
-                              locale: fr,
-                            })}
+                            format(new Date(ride.date), "dd MMM yyyy", { locale: fr })}
                         </span>
-
                         <span className="text-primary-600 font-medium">
                           {ride.price}€
                         </span>
@@ -170,17 +180,103 @@ const Dashboard = () => {
         </div>
       )}
 
+      {/* Bookings tab */}
       {activeTab === "bookings" && (
-        <Card>
-          <div className="text-center py-12">
-            <div className="flex justify-center mb-4">
-              <Ticket size={48} className="text-gray-300" />
+        <div>
+          {myBookings.length === 0 ? (
+            <Card>
+              <div className="text-center py-12">
+                <div className="flex justify-center mb-4">
+                  <Ticket size={48} className="text-gray-300" />
+                </div>
+                <p className="text-xl text-gray-600 mb-2">
+                  Aucune réservation pour le moment
+                </p>
+                <p className="text-gray-500 text-sm">
+                  Recherchez un trajet et réservez votre place.
+                </p>
+                <Link to="/search" className="btn-primary mt-4 inline-block">
+                  Rechercher un trajet
+                </Link>
+              </div>
+            </Card>
+          ) : (
+            <div className="grid gap-4">
+              {myBookings.map((booking) => {
+                const status = statusConfig[booking.status] ?? statusConfig.confirmed;
+                const date = booking.ride?.date
+                  ? format(new Date(booking.ride.date), "dd MMM yyyy", { locale: fr })
+                  : "—";
+                const driver = booking.ride?.driver;
+
+                return (
+                  <Card key={booking._id}>
+                    <div className="flex justify-between items-start gap-4">
+                      <div className="flex-1 min-w-0">
+                        {/* Route */}
+                        <div className="flex items-center gap-2 mb-2">
+                          <MapPin size={14} className="text-primary-500 shrink-0" />
+                          <span className="font-semibold truncate">
+                            {booking.ride.departure}
+                          </span>
+                          <ArrowRight size={14} className="text-gray-400 shrink-0" />
+                          <span className="font-semibold truncate">
+                            {booking.ride.destination}
+                          </span>
+                        </div>
+
+                        {/* Meta */}
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-2">
+                          <span className="flex items-center gap-1">
+                            <Calendar size={13} />
+                            {date}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Users size={13} />
+                            {booking.seats} place{booking.seats > 1 ? "s" : ""}
+                          </span>
+                          <span className="font-semibold text-primary-600">
+                            {booking.ride.price * booking.seats} €
+                          </span>
+                        </div>
+
+                        {/* Driver */}
+                        {driver && (
+                          <p className="text-sm text-gray-500">
+                            Conducteur :{" "}
+                            <span className="font-medium text-gray-700">
+                              {driver.firstName} {driver.lastName}
+                            </span>
+                            {driver.rating != null && (
+                              <span className="ml-1 text-yellow-600">
+                                ★ {driver.rating.toFixed(1)}
+                              </span>
+                            )}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Right column */}
+                      <div className="flex flex-col items-end gap-2 shrink-0">
+                        <span
+                          className={`text-xs font-semibold px-2 py-1 rounded-full ${status.className}`}
+                        >
+                          {status.label}
+                        </span>
+                        <Link
+                          to={`/rides/${booking.ride._id}`}
+                          className="btn-outline text-sm"
+                        >
+                          Voir le trajet
+                        </Link>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
             </div>
-            <p className="text-xl text-gray-600">
-              Aucune réservation pour le moment
-            </p>
-          </div>
-        </Card>
+          )}
+        </div>
       )}
     </div>
   );

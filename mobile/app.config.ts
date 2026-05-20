@@ -15,6 +15,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     resizeMode: "contain",
     backgroundColor: "#ffffff",
   },
+  plugins: [["expo-dev-client", { launchMode: "most-recent" }]],
   ios: {
     supportsTablet: true,
   },

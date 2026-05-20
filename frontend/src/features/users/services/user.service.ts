@@ -1,7 +1,7 @@
 import api from '../../../shared/config/api.config'
 import type { User } from '../types/user.types'
 import type { ProfileFormData } from '../zod-schemas/profile.schema'
-import type { Booking } from '../../rides/types/ride.types'
+import type { UserBookingsResponse } from '../../rides/types/ride.types'
 
 export const userService = {
   // Récupérer le profil utilisateur
@@ -17,7 +17,7 @@ export const userService = {
   },
 
   // Récupérer les réservations d'un utilisateur
-  getUserBookings: async (userId: string): Promise<Booking[]> => {
+  getUserBookings: async (userId: string): Promise<UserBookingsResponse> => {
     const response = await api.get(`/users/${userId}/bookings`)
     return response.data
   },
