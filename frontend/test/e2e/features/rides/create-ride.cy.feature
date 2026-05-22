@@ -8,6 +8,7 @@ Feature: Create ride
     And I intercept GET "**/nominatim/search**" with fixture "rides/location-suggestions.json" as "locationSearch"
     And I intercept POST "**/api/rides" with fixture "rides/create-success.json" as "createRideRequest"
     And I intercept GET "**/api/users/*/rides" with fixture "user/user-rides-with-created-ride.json" as "dashboardRidesRequest"
+    And I intercept GET "**/api/users/*/bookings" with fixture "user/user-bookings.json" as "dashboardBookingsRequest"
     And I visit "/create-ride"
     When I fill the "create-ride-departure-input" input with "Paris"
     And I wait for "locationSearch"

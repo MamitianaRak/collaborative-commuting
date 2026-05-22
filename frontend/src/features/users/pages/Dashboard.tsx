@@ -113,6 +113,7 @@ const Dashboard = () => {
             Mes trajets proposés
           </button>
           <button
+            data-testid="dashboard-bookings-tab"
             onClick={() => setActiveTab("bookings")}
             className={`pb-4 px-2 font-medium transition-colors ${
               activeTab === "bookings"
