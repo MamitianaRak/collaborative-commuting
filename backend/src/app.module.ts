@@ -10,6 +10,7 @@ import { RidesModule } from './rides/rides.module';
 import { PeerModule } from './peer/peer.module';
 import { MatchesModule } from './matches/matches.module';
 import { MessagesModule } from './messages/messages.module';
+import { PaymentsModule } from './payments/payments.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { MessagesModule } from './messages/messages.module';
     PeerModule,
     MatchesModule,
     MessagesModule,
+    PaymentsModule,
   ],
   controllers: [AppController, TestController],
   providers: [AppService],
