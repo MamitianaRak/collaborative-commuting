@@ -8,6 +8,8 @@ import ResetPassword from './features/auth/pages/ResetPassword'
 import SearchRides from './features/rides/pages/SearchRides'
 import CreateRide from './features/rides/pages/CreateRide'
 import RideDetails from './features/rides/pages/RideDetails'
+import PaymentSuccess from './features/rides/pages/payment/PaymentSuccess'
+import PaymentCancel from './features/rides/pages/payment/PaymentCancel'
 import Profile from './features/users/pages/Profile'
 import Dashboard from './features/users/pages/Dashboard'
 import { MessagesPage } from './features/messages'
@@ -26,6 +28,10 @@ function App() {
           <Route path="reset-password" element={<ResetPassword />} />
           <Route path="search" element={<SearchRides />} />
           <Route path="rides/:id" element={<RideDetails />} />
+
+          {/* Routes paiement */}
+          <Route path="payment/success" element={<ProtectedRoute><PaymentSuccess /></ProtectedRoute>} />
+          <Route path="payment/cancel" element={<ProtectedRoute><PaymentCancel /></ProtectedRoute>} />
 
           {/* Routes protégées */}
           <Route path="create-ride" element={<ProtectedRoute><CreateRide /></ProtectedRoute>} />

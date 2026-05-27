@@ -9,11 +9,13 @@ import {
   ArrowRight,
   MapPin,
   Users,
+  CreditCard,
 } from "lucide-react";
 import { useAuth } from "../../auth/context/AuthContext";
 import { Card, Loading } from "../../../shared/components";
 import { rideService } from "../../rides/services/ride.service";
 import { userService } from "../services/user.service";
+import { paymentService } from "../../rides/services/payment.service";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import type { Ride, PopulatedBooking } from "../../rides/types/ride.types";
@@ -26,11 +28,18 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   cancelled: { label: "Annulée", className: "bg-red-100 text-red-600" },
 };
 
+const paymentConfig: Record<string, { label: string; className: string }> = {
+  paid: { label: "Payé", className: "bg-green-100 text-green-700" },
+  unpaid: { label: "Non payé", className: "bg-orange-100 text-orange-700" },
+  failed: { label: "Paiement échoué", className: "bg-red-100 text-red-600" },
+};
+
 const Dashboard = () => {
   const { user } = useAuth();
   const [myRides, setMyRides] = useState<Ride[]>([]);
   const [myBookings, setMyBookings] = useState<PopulatedBooking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [payingBookingId, setPayingBookingId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>("rides");
 
   useEffect(() => {
@@ -51,6 +60,17 @@ const Dashboard = () => {
     };
     fetchData();
   }, [user]);
+
+  const handlePay = async (bookingId: string) => {
+    setPayingBookingId(bookingId);
+    try {
+      const { url } = await paymentService.createCheckoutSession(bookingId);
+      window.location.href = url;
+    } catch (err) {
+      console.error("Erreur lors du paiement", err);
+      setPayingBookingId(null);
+    }
+  };
 
   if (loading) return <Loading fullScreen />;
 
@@ -205,10 +225,12 @@ const Dashboard = () => {
             <div className="grid gap-4">
               {myBookings.map((booking) => {
                 const status = statusConfig[booking.status] ?? statusConfig.confirmed;
+                const payment = paymentConfig[booking.paymentStatus ?? "unpaid"];
                 const date = booking.ride?.date
                   ? format(new Date(booking.ride.date), "dd MMM yyyy", { locale: fr })
                   : "—";
                 const driver = booking.ride?.driver;
+                const isPaying = payingBookingId === booking._id;
 
                 return (
                   <Card key={booking._id}>
@@ -259,17 +281,26 @@ const Dashboard = () => {
 
                       {/* Right column */}
                       <div className="flex flex-col items-end gap-2 shrink-0">
-                        <span
-                          className={`text-xs font-semibold px-2 py-1 rounded-full ${status.className}`}
-                        >
+                        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${status.className}`}>
                           {status.label}
                         </span>
-                        <Link
-                          to={`/rides/${booking.ride._id}`}
-                          className="btn-outline text-sm"
-                        >
+                        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${payment.className}`}>
+                          {payment.label}
+                        </span>
+                        <Link to={`/rides/${booking.ride._id}`} className="btn-outline text-sm">
                           Voir le trajet
                         </Link>
+                        {booking.paymentStatus !== "paid" && booking.status !== "cancelled" && (
+                          <button
+                            data-testid="pay-button"
+                            onClick={() => handlePay(booking._id)}
+                            disabled={isPaying}
+                            className="btn-primary text-sm flex items-center gap-1"
+                          >
+                            <CreditCard size={14} />
+                            {isPaying ? "Redirection..." : "Payer"}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </Card>
