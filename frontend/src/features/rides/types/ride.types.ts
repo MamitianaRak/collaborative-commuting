@@ -63,11 +63,15 @@ export interface PopulatedBookingRide {
   driver: PopulatedBookingDriver;
 }
 
+export type PaymentStatus = "unpaid" | "paid" | "failed";
+
 export interface PopulatedBooking {
   _id: string;
   ride: PopulatedBookingRide;
   seats: number;
   status: BookingStatus;
+  paymentStatus?: PaymentStatus;
+  stripeSessionId?: string;
   createdAt?: string;
   updatedAt?: string;
 }
