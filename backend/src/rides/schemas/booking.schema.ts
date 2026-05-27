@@ -10,6 +10,15 @@ export const BookingSchema = new Schema(
       enum: ['pending', 'confirmed', 'cancelled'],
       default: 'confirmed',
     },
+    paymentStatus: {
+      type: String,
+      enum: ['unpaid', 'paid', 'failed'],
+      default: 'unpaid',
+    },
+    stripeSessionId: {
+      type: String,
+      default: null,
+    },
   },
   { timestamps: true },
 );
