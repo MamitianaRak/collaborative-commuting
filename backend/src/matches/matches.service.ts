@@ -146,7 +146,8 @@ export class MatchesService {
       const frequencyScore = Math.min(100, similarRides * 10); // 10 points par trajet similaire, max 100
 
       // Rating du driver
-      const driverRating = (ride.driver as any)?.rating || 0;
+      const driver = ride.driver as unknown as { rating?: number };
+      const driverRating = typeof driver?.rating === 'number' ? driver.rating : 0;
       const driverRatingScore = driverRating * 10; // 0-50 points (rating 0-5)
 
       // Score total pondéré: 50% proximité + 30% fréquence + 20% rating
