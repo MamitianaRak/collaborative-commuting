@@ -1,10 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
-import {
-  BadRequestException,
-  ConflictException,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
 import * as bcrypt from 'bcryptjs';
@@ -20,7 +16,6 @@ jest.mock('crypto', () => ({
   ...jest.requireActual('crypto'),
   randomBytes: jest.fn(),
 }));
-
 
 type MockUser = {
   _id: string;
@@ -153,9 +148,9 @@ describe('AuthService', () => {
       userModel.findOne.mockResolvedValue(mockUser);
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
-      await expect(
-        service.login({ email: 'test@mail.com', password: 'bad' }),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(service.login({ email: 'test@mail.com', password: 'bad' })).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
 
     it('should return tokens on success', async () => {

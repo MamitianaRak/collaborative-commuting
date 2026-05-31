@@ -128,24 +128,29 @@ describe('UsersService', () => {
     });
 
     it('should throw ForbiddenException when updating other profile', async () => {
-      await expect(
-        service.updateProfile('user1', 'user2', { bio: 'Hacked' }),
-      ).rejects.toThrow(ForbiddenException);
+      await expect(service.updateProfile('user1', 'user2', { bio: 'Hacked' })).rejects.toThrow(
+        ForbiddenException,
+      );
     });
 
     it('should throw NotFoundException if user not found', async () => {
       const chain = { select: jest.fn().mockResolvedValue(null) };
       userModel.findByIdAndUpdate.mockReturnValue(chain);
 
-      await expect(
-        service.updateProfile('user1', 'user1', { bio: 'Test' }),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.updateProfile('user1', 'user1', { bio: 'Test' })).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
   describe('rateUser', () => {
     it('should calculate new rating correctly', async () => {
-      const user = { ...mockUser, rating: 4.0, ratingCount: 4, save: jest.fn().mockResolvedValue(true) };
+      const user = {
+        ...mockUser,
+        rating: 4.0,
+        ratingCount: 4,
+        save: jest.fn().mockResolvedValue(true),
+      };
       userModel.findById.mockResolvedValue(user);
 
       const result = await service.rateUser('user1', 'user2', { rating: 5 });
@@ -155,7 +160,12 @@ describe('UsersService', () => {
     });
 
     it('should set first rating directly', async () => {
-      const user = { ...mockUser, rating: 0, ratingCount: 0, save: jest.fn().mockResolvedValue(true) };
+      const user = {
+        ...mockUser,
+        rating: 0,
+        ratingCount: 0,
+        save: jest.fn().mockResolvedValue(true),
+      };
       userModel.findById.mockResolvedValue(user);
 
       const result = await service.rateUser('user1', 'user2', { rating: 3 });
@@ -164,17 +174,17 @@ describe('UsersService', () => {
     });
 
     it('should throw ForbiddenException on self-rating', async () => {
-      await expect(
-        service.rateUser('user1', 'user1', { rating: 5 }),
-      ).rejects.toThrow(ForbiddenException);
+      await expect(service.rateUser('user1', 'user1', { rating: 5 })).rejects.toThrow(
+        ForbiddenException,
+      );
     });
 
     it('should throw NotFoundException if target user not found', async () => {
       userModel.findById.mockResolvedValue(null);
 
-      await expect(
-        service.rateUser('unknown', 'user2', { rating: 5 }),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.rateUser('unknown', 'user2', { rating: 5 })).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -217,7 +227,13 @@ describe('UsersService', () => {
           destination: 'Antsirabe',
           date: new Date(),
           price: 10,
-          driver: { _id: 'driver1', firstName: 'Alice', lastName: 'Martin', rating: 4.8, ratingCount: 5 },
+          driver: {
+            _id: 'driver1',
+            firstName: 'Alice',
+            lastName: 'Martin',
+            rating: 4.8,
+            ratingCount: 5,
+          },
         },
       };
       const passengerChain = createMockModel([populatedBooking]);
@@ -252,7 +268,13 @@ describe('UsersService', () => {
     it('should return asDriver bookings when user is a driver', async () => {
       const driverBooking = {
         _id: 'booking2',
-        ride: { _id: 'ride1', departure: 'Tana', destination: 'Antsirabe', date: new Date(), price: 10 },
+        ride: {
+          _id: 'ride1',
+          departure: 'Tana',
+          destination: 'Antsirabe',
+          date: new Date(),
+          price: 10,
+        },
         user: { _id: 'passenger1', firstName: 'Bob', lastName: 'Doe', rating: 4.0, ratingCount: 3 },
         seats: 1,
         status: 'confirmed',

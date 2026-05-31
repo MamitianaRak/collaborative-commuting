@@ -5,9 +5,7 @@ import { PaymentsService } from './payments.service';
 import { BookingSchema } from '../rides/schemas/booking.schema';
 
 @Module({
-  imports: [
-    MongooseModule.forFeature([{ name: 'Booking', schema: BookingSchema }]),
-  ],
+  imports: [MongooseModule.forFeature([{ name: 'Booking', schema: BookingSchema }])],
   controllers: [PaymentsController],
   providers: [PaymentsService],
 })

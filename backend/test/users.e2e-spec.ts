@@ -39,28 +39,24 @@ describe('Users (e2e)', () => {
     await app.init();
 
     // Register driver
-    const driverRes = await request(app.getHttpServer())
-      .post('/api/auth/register')
-      .send({
-        firstName: 'Driver',
-        lastName: 'Test',
-        email: 'driver@test.com',
-        password: 'Password123',
-        phone: '+261340000001',
-      });
+    const driverRes = await request(app.getHttpServer()).post('/api/auth/register').send({
+      firstName: 'Driver',
+      lastName: 'Test',
+      email: 'driver@test.com',
+      password: 'Password123',
+      phone: '+261340000001',
+    });
     driverToken = driverRes.body.token;
     driverId = driverRes.body.user._id;
 
     // Register passenger
-    const passengerRes = await request(app.getHttpServer())
-      .post('/api/auth/register')
-      .send({
-        firstName: 'Passenger',
-        lastName: 'Test',
-        email: 'passenger@test.com',
-        password: 'Password123',
-        phone: '+261340000002',
-      });
+    const passengerRes = await request(app.getHttpServer()).post('/api/auth/register').send({
+      firstName: 'Passenger',
+      lastName: 'Test',
+      email: 'passenger@test.com',
+      password: 'Password123',
+      phone: '+261340000002',
+    });
     passengerToken = passengerRes.body.token;
     passengerId = passengerRes.body.user._id;
 
@@ -92,9 +88,7 @@ describe('Users (e2e)', () => {
 
   describe('GET /api/users/:id', () => {
     it('should return public profile', async () => {
-      const res = await request(app.getHttpServer())
-        .get(`/api/users/${driverId}`)
-        .expect(200);
+      const res = await request(app.getHttpServer()).get(`/api/users/${driverId}`).expect(200);
 
       expect(res.body).toHaveProperty('firstName', 'Driver');
       expect(res.body).toHaveProperty('lastName', 'Test');
@@ -104,9 +98,7 @@ describe('Users (e2e)', () => {
     });
 
     it('should return 404 for non-existent user', async () => {
-      await request(app.getHttpServer())
-        .get('/api/users/000000000000000000000000')
-        .expect(404);
+      await request(app.getHttpServer()).get('/api/users/000000000000000000000000').expect(404);
     });
   });
 
@@ -184,9 +176,7 @@ describe('Users (e2e)', () => {
     });
 
     it('should reject without auth', async () => {
-      await request(app.getHttpServer())
-        .get(`/api/users/${passengerId}/bookings`)
-        .expect(401);
+      await request(app.getHttpServer()).get(`/api/users/${passengerId}/bookings`).expect(401);
     });
   });
 

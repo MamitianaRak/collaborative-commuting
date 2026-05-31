@@ -73,10 +73,9 @@ describe('PaymentsService', () => {
 
       expect(result.url).toBe('https://checkout.stripe.com/pay/cs_test_session123');
       expect(result.sessionId).toBe('cs_test_session123');
-      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(
-        mockBookingId.toString(),
-        { stripeSessionId: 'cs_test_session123' },
-      );
+      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(mockBookingId.toString(), {
+        stripeSessionId: 'cs_test_session123',
+      });
     });
 
     it('lève NotFoundException si la réservation est introuvable', async () => {
@@ -124,10 +123,9 @@ describe('PaymentsService', () => {
 
       expect(result.clientSecret).toBe('pi_test_123_secret');
       expect(result.amount).toBe(50);
-      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(
-        mockBookingId.toString(),
-        { stripeSessionId: 'pi_test_123' },
-      );
+      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(mockBookingId.toString(), {
+        stripeSessionId: 'pi_test_123',
+      });
     });
 
     it('lève NotFoundException si la réservation est introuvable', async () => {
@@ -137,9 +135,9 @@ describe('PaymentsService', () => {
         exec: jest.fn().mockResolvedValue(null),
       });
 
-      await expect(
-        service.createPaymentIntent(mockBookingId.toString()),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.createPaymentIntent(mockBookingId.toString())).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('lève BadRequestException si déjà payée', async () => {
@@ -149,9 +147,9 @@ describe('PaymentsService', () => {
         exec: jest.fn().mockResolvedValue({ ...mockBooking, paymentStatus: 'paid' }),
       });
 
-      await expect(
-        service.createPaymentIntent(mockBookingId.toString()),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.createPaymentIntent(mockBookingId.toString())).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 
@@ -180,9 +178,9 @@ describe('PaymentsService', () => {
         exec: jest.fn().mockResolvedValue(null),
       });
 
-      await expect(
-        service.getPaymentStatus(mockBookingId.toString()),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.getPaymentStatus(mockBookingId.toString())).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -207,10 +205,10 @@ describe('PaymentsService', () => {
       const result = await service.handleWebhook(payload, signature);
 
       expect(result.received).toBe(true);
-      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(
-        mockBookingId.toString(),
-        { paymentStatus: 'paid', status: 'confirmed' },
-      );
+      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(mockBookingId.toString(), {
+        paymentStatus: 'paid',
+        status: 'confirmed',
+      });
     });
 
     it('met à jour paymentStatus à failed pour payment_intent.payment_failed', async () => {
@@ -233,10 +231,9 @@ describe('PaymentsService', () => {
       const result = await service.handleWebhook(payload, signature);
 
       expect(result.received).toBe(true);
-      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(
-        mockBookingId.toString(),
-        { paymentStatus: 'failed' },
-      );
+      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(mockBookingId.toString(), {
+        paymentStatus: 'failed',
+      });
     });
   });
 });

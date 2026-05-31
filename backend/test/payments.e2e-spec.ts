@@ -169,9 +169,7 @@ describe('Payments (e2e)', () => {
     });
 
     it('should reject without authentication', async () => {
-      await request(app.getHttpServer())
-        .get(`/api/payments/status/${bookingId}`)
-        .expect(401);
+      await request(app.getHttpServer()).get(`/api/payments/status/${bookingId}`).expect(401);
     });
 
     it('should reject with invalid bookingId', async () => {

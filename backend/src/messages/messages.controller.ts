@@ -20,7 +20,10 @@ export class MessagesController {
 
   @Auth()
   @Get('conversation/:userId')
-  async getConversation(@CurrentUser('_id') currentUserId: string, @Param('userId') userId: string) {
+  async getConversation(
+    @CurrentUser('_id') currentUserId: string,
+    @Param('userId') userId: string,
+  ) {
     this.logger.log(`GET /messages/conversation/${userId} by ${currentUserId}`);
     return this.messagesService.getConversation(currentUserId, userId);
   }
@@ -45,7 +48,10 @@ export class MessagesController {
 
   @Auth()
   @Get('ride/:rideId')
-  async getRideMessages(@CurrentUser('_id') currentUserId: string, @Param('rideId') rideId: string) {
+  async getRideMessages(
+    @CurrentUser('_id') currentUserId: string,
+    @Param('rideId') rideId: string,
+  ) {
     this.logger.log(`GET /messages/ride/${rideId} by ${currentUserId}`);
     return this.messagesService.getRideMessages(currentUserId, rideId);
   }

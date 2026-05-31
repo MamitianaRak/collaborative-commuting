@@ -129,16 +129,12 @@ export class UsersService {
       .sort({ date: -1 })
       .populate('driver', 'firstName lastName rating ratingCount photo');
 
-    const bookingsAsPassenger = await this.bookingModel
-      .find({ user: userId })
-      .populate({
-        path: 'ride',
-        populate: { path: 'driver', select: 'firstName lastName rating ratingCount photo' },
-      });
+    const bookingsAsPassenger = await this.bookingModel.find({ user: userId }).populate({
+      path: 'ride',
+      populate: { path: 'driver', select: 'firstName lastName rating ratingCount photo' },
+    });
 
-    const ridesAsPassenger = bookingsAsPassenger
-      .filter((b) => b.ride)
-      .map((b) => b.ride);
+    const ridesAsPassenger = bookingsAsPassenger.filter((b) => b.ride).map((b) => b.ride);
 
     return {
       ridesAsDriver,
