@@ -1,0 +1,27 @@
+{
+  "asPassenger": [
+    {
+      "_id": "booking-1",
+      "ride": {
+        "_id": "ride-200",
+        "departure": "Nantes",
+        "destination": "Rennes",
+        "date": "2026-12-31T00:00:00.000Z",
+        "time": "09:00",
+        "price": 15,
+        "driver": {
+          "_id": "driver-1",
+          "firstName": "Alice",
+          "lastName": "Martin",
+          "rating": 4.8,
+          "ratingCount": 12
+        }
+      },
+      "seats": 2,
+      "status": "confirmed",
+      "paymentStatus": "paid",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "asDriver": []
+}

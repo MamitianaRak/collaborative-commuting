@@ -58,6 +58,38 @@ export class PaymentsService {
     return { url: session.url, sessionId: session.id };
   }
 
+  async createPaymentIntent(bookingId: string) {
+    const booking = await this.bookingModel
+      .findById(bookingId)
+      .populate('ride')
+      .populate('user')
+      .exec();
+
+    if (!booking) throw new NotFoundException('Réservation introuvable');
+    if (booking.paymentStatus === 'paid') {
+      throw new BadRequestException('Cette réservation est déjà payée');
+    }
+
+    const ride = booking.ride as any;
+    const totalAmount = ride.price * booking.seats;
+
+    const intent = await this.stripe.paymentIntents.create({
+      amount: Math.round(totalAmount * 100),
+      currency: 'eur',
+      metadata: { bookingId: bookingId.toString() },
+      automatic_payment_methods: { enabled: true },
+    });
+
+    await this.bookingModel.findByIdAndUpdate(bookingId, {
+      stripeSessionId: intent.id,
+    });
+
+    return {
+      clientSecret: intent.client_secret,
+      amount: totalAmount,
+    };
+  }
+
   async handleWebhook(payload: Buffer, signature: string) {
     let event: ReturnType<InstanceType<typeof Stripe>['webhooks']['constructEvent']>;
 
@@ -85,6 +117,27 @@ export class PaymentsService {
     if (event.type === 'checkout.session.expired') {
       const session = event.data.object as any;
       const bookingId = session.metadata?.bookingId;
+      if (bookingId) {
+        await this.bookingModel.findByIdAndUpdate(bookingId, {
+          paymentStatus: 'failed',
+        });
+      }
+    }
+
+    if (event.type === 'payment_intent.succeeded') {
+      const intent = event.data.object as any;
+      const bookingId = intent.metadata?.bookingId;
+      if (bookingId) {
+        await this.bookingModel.findByIdAndUpdate(bookingId, {
+          paymentStatus: 'paid',
+          status: 'confirmed',
+        });
+      }
+    }
+
+    if (event.type === 'payment_intent.payment_failed') {
+      const intent = event.data.object as any;
+      const bookingId = intent.metadata?.bookingId;
       if (bookingId) {
         await this.bookingModel.findByIdAndUpdate(bookingId, {
           paymentStatus: 'failed',

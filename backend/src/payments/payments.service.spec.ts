@@ -104,6 +104,57 @@ describe('PaymentsService', () => {
     });
   });
 
+  describe('createPaymentIntent', () => {
+    it('crée un PaymentIntent et retourne le clientSecret', async () => {
+      const mockStripe = service['stripe'] as any;
+      mockStripe.paymentIntents = {
+        create: jest.fn().mockResolvedValue({
+          id: 'pi_test_123',
+          client_secret: 'pi_test_123_secret',
+        }),
+      };
+
+      mockBookingModel.findById.mockReturnValueOnce({
+        populate: jest.fn().mockReturnThis(),
+        select: jest.fn().mockReturnThis(),
+        exec: jest.fn().mockResolvedValue(mockBooking),
+      });
+
+      const result = await service.createPaymentIntent(mockBookingId.toString());
+
+      expect(result.clientSecret).toBe('pi_test_123_secret');
+      expect(result.amount).toBe(50);
+      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(
+        mockBookingId.toString(),
+        { stripeSessionId: 'pi_test_123' },
+      );
+    });
+
+    it('lève NotFoundException si la réservation est introuvable', async () => {
+      mockBookingModel.findById.mockReturnValueOnce({
+        populate: jest.fn().mockReturnThis(),
+        select: jest.fn().mockReturnThis(),
+        exec: jest.fn().mockResolvedValue(null),
+      });
+
+      await expect(
+        service.createPaymentIntent(mockBookingId.toString()),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('lève BadRequestException si déjà payée', async () => {
+      mockBookingModel.findById.mockReturnValueOnce({
+        populate: jest.fn().mockReturnThis(),
+        select: jest.fn().mockReturnThis(),
+        exec: jest.fn().mockResolvedValue({ ...mockBooking, paymentStatus: 'paid' }),
+      });
+
+      await expect(
+        service.createPaymentIntent(mockBookingId.toString()),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
   describe('getPaymentStatus', () => {
     it('retourne le statut de paiement', async () => {
       mockBookingModel.findById.mockReturnValueOnce({
@@ -132,6 +183,60 @@ describe('PaymentsService', () => {
       await expect(
         service.getPaymentStatus(mockBookingId.toString()),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('handleWebhook - PaymentIntent events', () => {
+    it('met à jour paymentStatus à paid pour payment_intent.succeeded', async () => {
+      const payload = Buffer.from('test');
+      const signature = 'test_sig';
+      const event = {
+        type: 'payment_intent.succeeded',
+        data: {
+          object: {
+            metadata: { bookingId: mockBookingId.toString() },
+          },
+        },
+      };
+
+      const mockStripe = service['stripe'] as any;
+      mockStripe.webhooks = {
+        constructEvent: jest.fn().mockReturnValue(event),
+      };
+
+      const result = await service.handleWebhook(payload, signature);
+
+      expect(result.received).toBe(true);
+      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(
+        mockBookingId.toString(),
+        { paymentStatus: 'paid', status: 'confirmed' },
+      );
+    });
+
+    it('met à jour paymentStatus à failed pour payment_intent.payment_failed', async () => {
+      const payload = Buffer.from('test');
+      const signature = 'test_sig';
+      const event = {
+        type: 'payment_intent.payment_failed',
+        data: {
+          object: {
+            metadata: { bookingId: mockBookingId.toString() },
+          },
+        },
+      };
+
+      const mockStripe = service['stripe'] as any;
+      mockStripe.webhooks = {
+        constructEvent: jest.fn().mockReturnValue(event),
+      };
+
+      const result = await service.handleWebhook(payload, signature);
+
+      expect(result.received).toBe(true);
+      expect(mockBookingModel.findByIdAndUpdate).toHaveBeenCalledWith(
+        mockBookingId.toString(),
+        { paymentStatus: 'failed' },
+      );
     });
   });
 });

@@ -15,7 +15,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     resizeMode: "contain",
     backgroundColor: "#ffffff",
   },
-  plugins: [["expo-dev-client", { launchMode: "most-recent" }]],
+  plugins: [
+    ["expo-dev-client", { launchMode: "most-recent" }],
+    [
+      "@stripe/stripe-react-native",
+      {
+        merchantIdentifier: "merchant.com.anonymous.covoithub",
+        enableGooglePay: true,
+      },
+    ],
+  ],
   ios: {
     supportsTablet: true,
   },
