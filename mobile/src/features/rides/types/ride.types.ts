@@ -2,6 +2,7 @@ import type { User } from "../../auth/types/auth.types";
 
 export type RideStatus = "active" | "full" | "completed" | "cancelled";
 export type BookingStatus = "pending" | "confirmed" | "cancelled";
+export type PaymentStatus = "unpaid" | "paid" | "failed";
 
 export interface Booking {
   _id: string;
@@ -73,6 +74,8 @@ export interface PopulatedBooking {
   ride: PopulatedRide;
   seats: number;
   status: BookingStatus;
+  paymentStatus?: PaymentStatus;
+  stripeSessionId?: string;
   createdAt?: string;
   updatedAt?: string;
 }

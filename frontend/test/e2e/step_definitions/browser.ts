@@ -61,3 +61,7 @@ Then(
     cy.getDataTest(testId).should("contain.text", text);
   },
 );
+
+Then("the element containing {string} should not be visible", (text: string) => {
+  cy.contains(text).should("not.exist");
+});

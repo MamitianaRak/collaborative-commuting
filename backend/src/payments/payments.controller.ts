@@ -28,6 +28,12 @@ export class PaymentsController {
     return this.paymentsService.createCheckoutSession(bookingId, frontendUrl);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Post('payment-intent')
+  createPaymentIntent(@Body('bookingId') bookingId: string) {
+    return this.paymentsService.createPaymentIntent(bookingId);
+  }
+
   @Post('webhook')
   handleWebhook(
     @Req() req: RawBodyRequest<Request>,

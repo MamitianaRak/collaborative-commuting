@@ -11,6 +11,7 @@ export type {
   Booking,
   RideStatus,
   BookingStatus,
+  PaymentStatus,
   UserRidesResponse,
   UserBookingsResponse,
   PopulatedBooking,

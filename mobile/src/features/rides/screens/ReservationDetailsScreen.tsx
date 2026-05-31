@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,11 +15,14 @@ import {
   ArrowRight,
   Calendar,
   Clock,
+  CreditCard,
   MapPin,
   Star,
   Users,
 } from "lucide-react-native";
+import { usePaymentSheet } from "@stripe/stripe-react-native";
 import { rideService } from "../services/ride.service";
+import { paymentService } from "../services/payment.service";
 import type { PopulatedBooking } from "../types/ride.types";
 import type { RootStackParamList } from "../../../navigation/RootNavigator";
 import { useAuth } from "../../auth/context/AuthContext";
@@ -51,14 +56,34 @@ const statusConfig: Record<string, { label: string; color: string; bg: string }>
   },
 };
 
+const paymentConfig: Record<string, { label: string; color: string; bg: string }> = {
+  paid: {
+    label: "Payé",
+    color: colors.success ?? "#16a34a",
+    bg: (colors.success ?? "#16a34a") + "15",
+  },
+  unpaid: {
+    label: "Non payé",
+    color: colors.warning ?? "#d97706",
+    bg: (colors.warning ?? "#d97706") + "15",
+  },
+  failed: {
+    label: "Paiement échoué",
+    color: colors.danger ?? "#dc2626",
+    bg: (colors.danger ?? "#dc2626") + "15",
+  },
+};
+
 export const ReservationDetailsScreen: React.FC = () => {
   const { user } = useAuth();
   const route = useRoute<ReservationDetailsRouteProp>();
   const { bookingId } = route.params;
+  const { initPaymentSheet, presentPaymentSheet } = usePaymentSheet();
 
   const [booking, setBooking] = useState<PopulatedBooking | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [paying, setPaying] = useState(false);
 
   const loadBooking = useCallback(async () => {
     if (!user?._id) return;
@@ -77,6 +102,36 @@ export const ReservationDetailsScreen: React.FC = () => {
       setLoading(false);
     }
   }, [user?._id, bookingId]);
+
+  const handlePay = useCallback(async () => {
+    if (!booking) return;
+    setPaying(true);
+    try {
+      const { clientSecret } = await paymentService.createPaymentIntent(booking._id);
+      const { error } = await initPaymentSheet({
+        paymentIntentClientSecret: clientSecret,
+        merchantDisplayName: "CovoitHub",
+      });
+      if (error) {
+        setError(`Erreur d'initialisation: ${error.message}`);
+        setPaying(false);
+        return;
+      }
+      const result = await presentPaymentSheet();
+      if (result.error) {
+        setError(`Paiement échoué: ${result.error.message}`);
+      } else {
+        setError(null);
+        // Reload booking to get updated payment status
+        await loadBooking();
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Erreur inconnue";
+      setError(`Erreur de paiement: ${message}`);
+    } finally {
+      setPaying(false);
+    }
+  }, [booking, initPaymentSheet, presentPaymentSheet, loadBooking]);
 
   useEffect(() => {
     loadBooking();
@@ -111,11 +166,31 @@ export const ReservationDetailsScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={[styles.statusBanner, { backgroundColor: status.bg }]}>
-          <Text style={[styles.statusLabel, { color: status.color }]}>
-            {status.label}
-          </Text>
+        <View style={styles.statusBanners}>
+          <View style={[styles.statusBanner, { backgroundColor: status.bg }]}>
+            <Text style={[styles.statusLabel, { color: status.color }]}>
+              {status.label}
+            </Text>
+          </View>
+          <View style={[styles.statusBanner, { backgroundColor: paymentConfig[booking.paymentStatus ?? "unpaid"].bg }]}>
+            <Text style={[styles.statusLabel, { color: paymentConfig[booking.paymentStatus ?? "unpaid"].color }]}>
+              {paymentConfig[booking.paymentStatus ?? "unpaid"].label}
+            </Text>
+          </View>
         </View>
+
+        {booking.paymentStatus !== "paid" && booking.status !== "cancelled" && (
+          <TouchableOpacity
+            onPress={handlePay}
+            disabled={paying}
+            style={[styles.payButton, paying && styles.payButtonDisabled]}
+          >
+            <CreditCard size={18} color="white" />
+            <Text style={styles.payButtonText}>
+              {paying ? "Traitement..." : "Payer maintenant"}
+            </Text>
+          </TouchableOpacity>
+        )}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Trajet</Text>
@@ -201,11 +276,13 @@ const styles = StyleSheet.create({
   scrollContent: { padding: 16, paddingBottom: 32 },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   errorText: { color: colors.gray[500], fontSize: 14 },
+  statusBanners: { flexDirection: "row", gap: 8, marginBottom: 16 },
   statusBanner: {
+    flex: 1,
     borderRadius: 10,
     paddingVertical: 10,
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 0,
   },
   statusLabel: { fontSize: 15, fontWeight: "700" },
   section: {
@@ -264,4 +341,23 @@ const styles = StyleSheet.create({
   totalRow: { borderBottomWidth: 0, marginTop: 4 },
   totalLabel: { fontSize: 15, fontWeight: "700", color: colors.gray[900] },
   totalValue: { fontSize: 18, fontWeight: "800", color: colors.primary[600] },
+  payButton: {
+    backgroundColor: colors.primary[600],
+    borderRadius: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    marginTop: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  payButtonDisabled: {
+    opacity: 0.6,
+  },
+  payButtonText: {
+    color: "white",
+    fontSize: 15,
+    fontWeight: "700",
+  },
 });

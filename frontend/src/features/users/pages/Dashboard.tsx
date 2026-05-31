@@ -280,27 +280,34 @@ const Dashboard = () => {
                       </div>
 
                       {/* Right column */}
-                      <div className="flex flex-col items-end gap-2 shrink-0">
-                        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${status.className}`}>
-                          {status.label}
-                        </span>
-                        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${payment.className}`}>
-                          {payment.label}
-                        </span>
-                        <Link to={`/rides/${booking.ride._id}`} className="btn-outline text-sm">
-                          Voir le trajet
-                        </Link>
-                        {booking.paymentStatus !== "paid" && booking.status !== "cancelled" && (
-                          <button
-                            data-testid="pay-button"
-                            onClick={() => handlePay(booking._id)}
-                            disabled={isPaying}
-                            className="btn-primary text-sm flex items-center gap-1"
-                          >
-                            <CreditCard size={14} />
-                            {isPaying ? "Redirection..." : "Payer"}
-                          </button>
-                        )}
+                      <div className="flex flex-col items-end gap-3 shrink-0">
+                        <div className="flex gap-2">
+                          <span className={`text-xs font-semibold px-2 py-1 rounded-full ${status.className}`}>
+                            {status.label}
+                          </span>
+                          <span className={`text-xs font-semibold px-2 py-1 rounded-full ${payment.className}`}>
+                            {payment.label}
+                          </span>
+                        </div>
+                        <div className="flex gap-2 w-full justify-end flex-wrap">
+                          <Link to={`/reservations/${booking._id}`} className="btn-outline text-sm">
+                            Détails
+                          </Link>
+                          <Link to={`/rides/${booking.ride._id}`} className="btn-outline text-sm">
+                            Voir le trajet
+                          </Link>
+                          {booking.paymentStatus !== "paid" && booking.status !== "cancelled" && (
+                            <button
+                              data-testid="pay-button"
+                              onClick={() => handlePay(booking._id)}
+                              disabled={isPaying}
+                              className="btn-primary text-sm flex items-center gap-1"
+                            >
+                              <CreditCard size={14} />
+                              {isPaying ? "Redirection..." : "Payer"}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </Card>
