@@ -63,10 +63,7 @@ export class MatchesService {
    * Score de proximité: plus proche = plus haut score
    * Distance <= 1km = 100, distance >= threshold = 0
    */
-  private calculateProximityScore(
-    distance: number,
-    thresholdKm: number = 50,
-  ): number {
+  private calculateProximityScore(distance: number, thresholdKm: number = 50): number {
     if (distance <= 1) return 100;
     if (distance >= thresholdKm) return 0;
     return Math.max(0, 100 - (distance / thresholdKm) * 100);
@@ -124,10 +121,10 @@ export class MatchesService {
       }
 
       // Scoring de proximité: moyenne des deux distances
-      const proximityScore = (
-        this.calculateProximityScore(departureDist, proximityThreshold) +
-        this.calculateProximityScore(destinationDist, proximityThreshold)
-      ) / 2;
+      const proximityScore =
+        (this.calculateProximityScore(departureDist, proximityThreshold) +
+          this.calculateProximityScore(destinationDist, proximityThreshold)) /
+        2;
 
       // Fréquence: compter trajets similaires (mêmes localités approximativement)
       const similarRides = await this.rideModel.countDocuments({
@@ -151,8 +148,7 @@ export class MatchesService {
       const driverRatingScore = driverRating * 10; // 0-50 points (rating 0-5)
 
       // Score total pondéré: 50% proximité + 30% fréquence + 20% rating
-      const totalScore =
-        proximityScore * 0.5 + frequencyScore * 0.3 + driverRatingScore * 0.2;
+      const totalScore = proximityScore * 0.5 + frequencyScore * 0.3 + driverRatingScore * 0.2;
 
       matches.push({
         ride,

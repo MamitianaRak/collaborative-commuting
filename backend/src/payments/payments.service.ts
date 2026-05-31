@@ -7,9 +7,7 @@ import Stripe from 'stripe';
 export class PaymentsService {
   private stripe: InstanceType<typeof Stripe>;
 
-  constructor(
-    @InjectModel('Booking') private readonly bookingModel: Model<any>,
-  ) {
+  constructor(@InjectModel('Booking') private readonly bookingModel: Model<any>) {
     this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
       apiVersion: '2026-04-22.dahlia',
     });

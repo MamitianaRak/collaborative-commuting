@@ -19,12 +19,8 @@ export class PaymentsController {
 
   @UseGuards(JwtAuthGuard)
   @Post('checkout-session')
-  createCheckoutSession(
-    @Body('bookingId') bookingId: string,
-    @Req() req: Request,
-  ) {
-    const frontendUrl =
-      process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`;
+  createCheckoutSession(@Body('bookingId') bookingId: string, @Req() req: Request) {
+    const frontendUrl = process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`;
     return this.paymentsService.createCheckoutSession(bookingId, frontendUrl);
   }
 

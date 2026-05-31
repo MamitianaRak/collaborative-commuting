@@ -14,7 +14,7 @@ export class MatchesController {
     const matches = await this.matchesService.findMatches(query, userId);
     return {
       success: true,
-      data: matches.map(m => ({
+      data: matches.map((m) => ({
         ride: m.ride,
         score: Math.round(m.score),
         proximityScore: Math.round(m.proximityScore),

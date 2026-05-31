@@ -34,7 +34,9 @@ export class UsersController {
     @Body() rateDto: RateUserDto,
     @CurrentUser('_id') currentUserId: string,
   ) {
-    this.logger.log(`POST rate user: targetId=${id} by ${currentUserId} (rating: ${rateDto.rating})`);
+    this.logger.log(
+      `POST rate user: targetId=${id} by ${currentUserId} (rating: ${rateDto.rating})`,
+    );
     return this.usersService.rateUser(id, currentUserId.toString(), rateDto);
   }
 

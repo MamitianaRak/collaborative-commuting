@@ -46,6 +46,8 @@ export default [
       ".expo/",
       "build/",
       "dist/",
+      "android/",
+      "ios/",
       "*.config.js",
       "babel.config.js",
     ],
