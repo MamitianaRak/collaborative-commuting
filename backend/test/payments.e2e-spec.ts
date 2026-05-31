@@ -9,6 +9,33 @@ import { UsersModule } from '../src/users/users.module';
 import { RidesModule } from '../src/rides/rides.module';
 import { PaymentsModule } from '../src/payments/payments.module';
 
+jest.mock('stripe', () => {
+  return jest.fn().mockImplementation(() => ({
+    checkout: {
+      sessions: {
+        create: jest.fn().mockResolvedValue({
+          id: 'cs_test_session123',
+          url: 'https://checkout.stripe.com/pay/cs_test_session123',
+        }),
+      },
+    },
+    paymentIntents: {
+      create: jest.fn().mockResolvedValue({
+        id: 'pi_test_123',
+        client_secret: 'pi_test_123_secret',
+      }),
+    },
+    webhooks: {
+      constructEvent: jest.fn().mockImplementation((payload, signature) => {
+        if (signature === 'test-signature') {
+          throw new Error('Invalid signature');
+        }
+        return { type: 'payment_intent.succeeded', data: { object: {} } };
+      }),
+    },
+  }));
+});
+
 describe('Payments (e2e)', () => {
   let app: INestApplication;
   let mongod: MongoMemoryServer;
