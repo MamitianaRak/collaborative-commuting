@@ -1,11 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import type { NativeStackScreenProps } from "@react-native-community/screens";
+import type { StackNavigationProp } from "@react-navigation/stack";
+import type { RouteProp } from "@react-navigation/native";
 import { authService } from "../services/auth.service";
 import { colors } from "../../../shared/theme";
+import type { RootStackParamList } from "../../../navigation/RootNavigator";
 
-type Props = NativeStackScreenProps<any, "VerifyEmail">;
+type Props = {
+  navigation: StackNavigationProp<RootStackParamList, "VerifyEmail">;
+  route: RouteProp<RootStackParamList, "VerifyEmail">;
+};
 
 export function VerifyEmailScreen({ route, navigation }: Props) {
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
@@ -26,9 +31,8 @@ export function VerifyEmailScreen({ route, navigation }: Props) {
           setStatus("success");
           setMessage(response.message);
 
-          // Redirect to dashboard after 3 seconds
           setTimeout(() => {
-            navigation.navigate("Dashboard");
+            navigation.navigate("Login");
           }, 3000);
         } catch (error) {
           setStatus("error");
@@ -46,14 +50,13 @@ export function VerifyEmailScreen({ route, navigation }: Props) {
     <View style={styles.container}>
       {status === "loading" && (
         <>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.primary[600]} />
           <Text style={styles.loadingText}>Vérification de votre email...</Text>
         </>
       )}
 
       {status === "success" && (
         <>
-          <Text style={styles.successIcon}>✅</Text>
           <Text style={styles.successTitle}>Email vérifié!</Text>
           <Text style={styles.message}>{message}</Text>
           <Text style={styles.redirectText}>Redirection en cours...</Text>
@@ -62,7 +65,6 @@ export function VerifyEmailScreen({ route, navigation }: Props) {
 
       {status === "error" && (
         <>
-          <Text style={styles.errorIcon}>❌</Text>
           <Text style={styles.errorTitle}>Erreur de vérification</Text>
           <Text style={styles.message}>{message}</Text>
           <TouchableOpacity
@@ -83,53 +85,45 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
   },
   loadingText: {
     marginTop: 15,
     fontSize: 16,
-    color: colors.text,
-  },
-  successIcon: {
-    fontSize: 60,
-    marginBottom: 15,
+    color: colors.gray[600],
   },
   successTitle: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#28a745",
+    color: colors.success,
     marginBottom: 10,
-  },
-  errorIcon: {
-    fontSize: 60,
-    marginBottom: 15,
   },
   errorTitle: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#dc3545",
+    color: colors.danger,
     marginBottom: 10,
   },
   message: {
     fontSize: 14,
     textAlign: "center",
-    color: colors.text,
+    color: colors.gray[700],
     marginVertical: 10,
   },
   redirectText: {
     fontSize: 12,
-    color: "#666",
+    color: colors.gray[500],
     marginTop: 10,
   },
   button: {
     marginTop: 20,
     paddingHorizontal: 30,
     paddingVertical: 12,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primary[600],
     borderRadius: 8,
   },
   buttonText: {
-    color: "white",
+    color: colors.white,
     fontSize: 16,
     fontWeight: "600",
   },

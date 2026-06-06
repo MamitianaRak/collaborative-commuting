@@ -72,6 +72,10 @@ describe('Auth (e2e)', () => {
 
   describe('POST /api/auth/login', () => {
     it('should login with valid credentials', async () => {
+      // Force email verification in DB for E2E test
+      const userModel = app.get('UserModel');
+      await userModel.findOneAndUpdate({ email: registerPayload.email }, { emailVerified: true });
+
       const res = await request(app.getHttpServer())
         .post('/api/auth/login')
         .send({ email: registerPayload.email, password: registerPayload.password })
@@ -183,26 +187,6 @@ describe('Auth (e2e)', () => {
   });
 
   describe('GET /api/auth/verify-email', () => {
-    let verificationToken: string;
-
-    beforeAll(async () => {
-      // Extract verification token from user creation
-      const registerRes = await request(app.getHttpServer()).post('/api/auth/register').send({
-        firstName: 'Email',
-        lastName: 'Verify',
-        email: 'verify@mail.com',
-        password: 'Password123',
-        phone: '+261340000003',
-      });
-
-      // In a real scenario, we'd extract the token from the email sent
-      // For testing, we'll use the raw user to get the hashed token
-      const user = await app.get('UserModel').findOne({ email: 'verify@mail.com' });
-      // Since we can't easily extract the original token from the hash,
-      // we'll test with an invalid token first
-      verificationToken = 'test-token';
-    });
-
     it('should reject invalid verification token', async () => {
       await request(app.getHttpServer())
         .get('/api/auth/verify-email')
