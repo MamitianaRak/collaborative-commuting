@@ -168,9 +168,9 @@ describe('AuthService', () => {
       userModel.findOne.mockResolvedValue({ ...mockUser, emailVerified: false });
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
-      await expect(service.login({ email: 'test@mail.com', password: 'Password123' })).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(
+        service.login({ email: 'test@mail.com', password: 'Password123' }),
+      ).rejects.toThrow(UnauthorizedException);
     });
 
     it('should return tokens on success', async () => {
@@ -293,17 +293,13 @@ describe('AuthService', () => {
       userModel.find.mockResolvedValue([mockUser]);
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
-      await expect(service.verifyEmail('invalid_token')).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(service.verifyEmail('invalid_token')).rejects.toThrow(BadRequestException);
     });
 
     it('should throw BadRequestException when token is expired', async () => {
       userModel.find.mockResolvedValue([]);
 
-      await expect(service.verifyEmail('expired_token')).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(service.verifyEmail('expired_token')).rejects.toThrow(BadRequestException);
     });
   });
 
