@@ -1,5 +1,6 @@
 import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
+import type { LinkingOptions } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,6 +14,7 @@ import {
 import { useAuth, LoginScreen, RegisterScreen } from "../features/auth";
 import { ForgotPasswordScreen } from "../features/auth/screens/ForgotPasswordScreen";
 import { ResetPasswordScreen } from "../features/auth/screens/ResetPasswordScreen";
+import { VerifyEmailScreen } from "../features/auth/screens/VerifyEmailScreen";
 import { HomeScreen } from "../features/home/screens/HomeScreen";
 import {
   CreateRideScreen,
@@ -33,6 +35,7 @@ export type RootStackParamList = {
   Register: undefined;
   ForgotPassword: undefined;
   ResetPassword: { resetToken?: string };
+  VerifyEmail: { token: string };
   MainTabs: undefined;
   Chat: { peerId: string; peerName?: string };
   RideDetails: { rideId: string };
@@ -121,6 +124,19 @@ const MainTabs: React.FC = () => {
   );
 };
 
+const linking: LinkingOptions<RootStackParamList> = {
+  prefixes: ["covoithub://", "exp://"],
+  config: {
+    screens: {
+      VerifyEmail: "verify-email",
+      Login: "login",
+      Register: "register",
+      ForgotPassword: "forgot-password",
+      ResetPassword: "reset-password",
+    },
+  },
+};
+
 export const RootNavigator: React.FC = () => {
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -129,7 +145,7 @@ export const RootNavigator: React.FC = () => {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer linking={linking}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {!isAuthenticated ? (
           <>
@@ -142,6 +158,10 @@ export const RootNavigator: React.FC = () => {
             <Stack.Screen
               name="ResetPassword"
               component={ResetPasswordScreen}
+            />
+            <Stack.Screen
+              name="VerifyEmail"
+              component={VerifyEmailScreen}
             />
           </>
         ) : (

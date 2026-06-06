@@ -45,6 +45,11 @@ export const authService = {
     return response.data
   },
 
+  verifyEmail: async (token: string) => {
+    const response = await api.get(`/auth/verify-email?token=${token}`)
+    return response.data
+  },
+
   getCurrentUser: (): User | null => {
     const user = localStorage.getItem('user')
     return user ? JSON.parse(user) : null

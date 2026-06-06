@@ -16,6 +16,10 @@ export interface UserDocument extends Document {
   refreshToken?: string;
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
+  emailVerified: boolean;
+  emailVerificationToken?: string;
+  emailVerificationExpires?: Date;
+  phoneVerified: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -42,10 +42,15 @@ export const LoginScreen: React.FC = () => {
     try {
       await login(data);
     } catch (error) {
-      const message =
+      const rawMessage =
         (error as { response?: { data?: { message?: string } } })?.response
           ?.data?.message || "Connexion failed";
-      Alert.alert("Error", message);
+
+      const message = rawMessage.includes("verify your email")
+        ? "Veuillez vérifier votre email avant de vous connecter"
+        : "Email ou mot de passe incorrect";
+
+      Alert.alert("Connexion impossible", message);
     }
   };
 

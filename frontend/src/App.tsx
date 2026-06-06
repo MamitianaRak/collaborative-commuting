@@ -5,6 +5,7 @@ import Login from './features/auth/pages/Login'
 import Register from './features/auth/pages/Register'
 import ForgotPassword from './features/auth/pages/ForgotPassword'
 import ResetPassword from './features/auth/pages/ResetPassword'
+import { VerifyEmailPage } from './features/auth/pages/VerifyEmailPage'
 import SearchRides from './features/rides/pages/SearchRides'
 import CreateRide from './features/rides/pages/CreateRide'
 import RideDetails from './features/rides/pages/RideDetails'
@@ -27,6 +28,7 @@ function App() {
           <Route path="register" element={<Register />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
           <Route path="reset-password" element={<ResetPassword />} />
+          <Route path="auth/verify-email" element={<VerifyEmailPage />} />
           <Route path="search" element={<SearchRides />} />
           <Route path="rides/:id" element={<RideDetails />} />
 

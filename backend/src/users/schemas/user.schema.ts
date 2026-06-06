@@ -17,6 +17,10 @@ export const UserSchema = new Schema(
     refreshToken: { type: String },
     resetPasswordToken: { type: String },
     resetPasswordExpires: { type: Date },
+    emailVerified: { type: Boolean, default: false },
+    emailVerificationToken: { type: String },
+    emailVerificationExpires: { type: Date },
+    phoneVerified: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

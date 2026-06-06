@@ -14,6 +14,7 @@ import { UserDocument } from '../users/interfaces/user.interface';
 import { AuthResponse, SanitizedUser } from './interfaces/auth.interface';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { EmailService } from '../email/email.service';
 
 @Injectable()
 export class AuthService {
@@ -22,6 +23,7 @@ export class AuthService {
   constructor(
     @InjectModel('User') private readonly userModel: Model<UserDocument>,
     private readonly jwtService: JwtService,
+    private readonly emailService: EmailService,
   ) {}
 
   private generateAccessToken(user: UserDocument): string {
@@ -50,6 +52,7 @@ export class AuthService {
       isDriver: user.isDriver || false,
       rating: user.rating || 0,
       ratingCount: user.ratingCount || 0,
+      emailVerified: user.emailVerified || false,
       createdAt: user.createdAt,
     };
   }
@@ -74,6 +77,21 @@ export class AuthService {
       isDriver,
     });
 
+    // Generate email verification token
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    const hashedVerificationToken = await bcrypt.hash(verificationToken, 10);
+    user.emailVerificationToken = hashedVerificationToken;
+    user.emailVerificationExpires = new Date(Date.now() + 86400000); // 24 hours
+    await user.save();
+
+    // Send verification email
+    try {
+      await this.emailService.sendVerificationEmail(email, verificationToken);
+      this.logger.log(`Verification email sent to: ${email}`);
+    } catch (error) {
+      this.logger.error(`Failed to send verification email: ${error}`);
+    }
+
     const accessToken = this.generateAccessToken(user);
     const refreshToken = this.generateRefreshToken();
     await this.saveRefreshToken(user._id.toString(), refreshToken);
@@ -81,7 +99,7 @@ export class AuthService {
     this.logger.log(`User created: ${user._id} (${email})`);
 
     return {
-      message: 'User created successfully',
+      message: 'User created successfully. Please verify your email.',
       token: accessToken,
       refreshToken,
       user: this.sanitizeUser(user),
@@ -101,6 +119,11 @@ export class AuthService {
     if (!isPasswordValid) {
       this.logger.warn(`Login failed: invalid password (${email})`);
       throw new UnauthorizedException('Invalid email or password');
+    }
+
+    if (!user.emailVerified) {
+      this.logger.warn(`Login failed: email not verified (${email})`);
+      throw new UnauthorizedException('Please verify your email before logging in');
     }
 
     const accessToken = this.generateAccessToken(user);
@@ -191,6 +214,29 @@ export class AuthService {
 
     this.logger.warn('Reset password: invalid or expired token');
     throw new BadRequestException('Invalid or expired token');
+  }
+
+  async verifyEmail(token: string): Promise<{ message: string }> {
+    const users = await this.userModel.find({
+      emailVerificationToken: { $ne: null },
+      emailVerificationExpires: { $gt: new Date() },
+    });
+
+    for (const user of users) {
+      const isValid = await bcrypt.compare(token, user.emailVerificationToken!);
+      if (isValid) {
+        user.emailVerified = true;
+        user.emailVerificationToken = undefined;
+        user.emailVerificationExpires = undefined;
+        await user.save();
+
+        this.logger.log(`Email verified: ${user._id}`);
+        return { message: 'Email verified successfully' };
+      }
+    }
+
+    this.logger.warn('Verify email: invalid or expired token');
+    throw new BadRequestException('Invalid or expired verification token');
   }
 
   async getMe(user: UserDocument): Promise<SanitizedUser> {

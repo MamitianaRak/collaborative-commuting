@@ -120,7 +120,6 @@ class AuthService {
       "/auth/register",
       data,
     );
-    await this.saveAuthData(response.data);
     return response.data;
   }
 
@@ -140,6 +139,11 @@ class AuthService {
 
   async resetPassword(token: string, password: string): Promise<{ message: string }> {
     const response = await this.apiClient.post("/auth/reset-password", { token, password });
+    return response.data;
+  }
+
+  async verifyEmail(token: string): Promise<{ message: string }> {
+    const response = await this.apiClient.get(`/auth/verify-email?token=${token}`);
     return response.data;
   }
 
