@@ -9,6 +9,7 @@ export interface SanitizedUser {
   isDriver: boolean;
   rating: number;
   ratingCount: number;
+  emailVerified: boolean;
   createdAt: Date;
 }
 

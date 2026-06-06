@@ -102,4 +102,58 @@ describe("authService", () => {
       "@auth_user",
     ]);
   });
+
+  it("verifies email with valid token", async () => {
+    const mockResponse = { message: "Email verified successfully" };
+    apiClientMock.get.mockResolvedValue({ data: mockResponse });
+
+    const result = await authService.verifyEmail("valid_token_123");
+
+    expect(apiClientMock.get).toHaveBeenCalledWith(
+      "/auth/verify-email?token=valid_token_123"
+    );
+    expect(result).toEqual(mockResponse);
+  });
+
+  it("handles invalid verification token", async () => {
+    const error = new Error("Invalid or expired verification token");
+    apiClientMock.get.mockRejectedValue(error);
+
+    await expect(authService.verifyEmail("invalid_token")).rejects.toThrow(
+      "Invalid or expired verification token"
+    );
+    expect(apiClientMock.get).toHaveBeenCalledWith(
+      "/auth/verify-email?token=invalid_token"
+    );
+  });
+
+  it("handles expired verification token", async () => {
+    const error = new Error("Invalid or expired verification token");
+    apiClientMock.get.mockRejectedValue(error);
+
+    await expect(authService.verifyEmail("expired_token_xyz")).rejects.toThrow(
+      "Invalid or expired verification token"
+    );
+  });
+
+  it("handles network error during email verification", async () => {
+    const error = new Error("Network error");
+    apiClientMock.get.mockRejectedValue(error);
+
+    await expect(authService.verifyEmail("token")).rejects.toThrow(
+      "Network error"
+    );
+  });
+
+  it("returns correct message format for verified email", async () => {
+    const mockResponse = {
+      message: "Email verified successfully",
+    };
+    apiClientMock.get.mockResolvedValue({ data: mockResponse });
+
+    const result = await authService.verifyEmail("valid_token");
+
+    expect(result).toHaveProperty("message");
+    expect(typeof result.message).toBe("string");
+  });
 });

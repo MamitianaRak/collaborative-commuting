@@ -59,7 +59,11 @@ export const RegisterScreen: React.FC = () => {
         password: data.password,
         phone: data.phone,
       });
-      Alert.alert("Succès", "Inscription réussie !");
+      Alert.alert(
+        "Inscription réussie",
+        "Un email de vérification a été envoyé. Vérifiez votre boite mail avant de vous connecter.",
+        [{ text: "OK", onPress: () => navigation.navigate("Login") }]
+      );
     } catch (error) {
       const message = (error as { response?: { data?: { message?: string } } })
         ?.response?.data?.message || "Registration failed";

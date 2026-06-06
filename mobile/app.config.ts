@@ -7,6 +7,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: "covoithub",
   version: "1.0.0",
   orientation: "portrait",
+  scheme: "covoithub",
   icon: "./assets/icon.png",
   userInterfaceStyle: "light",
   newArchEnabled: true,

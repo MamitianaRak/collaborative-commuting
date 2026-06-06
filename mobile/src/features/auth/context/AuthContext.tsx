@@ -68,13 +68,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   const register = async (data: RegisterData): Promise<void> => {
-    const response = await authService.register(data);
-    setAuthState({
-      user: response.user,
-      token: response.token,
-      isAuthenticated: true,
-      isLoading: false,
-    });
+    await authService.register(data);
   };
 
   const logout = async (): Promise<void> => {

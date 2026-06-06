@@ -3,6 +3,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
+import { EmailService } from '../email/email.service';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { UserDocument } from '../users/interfaces/user.interface';
@@ -17,6 +18,13 @@ jest.mock('crypto', () => ({
   randomBytes: jest.fn(),
 }));
 
+jest.mock('../email/email.service', () => ({
+  EmailService: jest.fn().mockImplementation(() => ({
+    sendVerificationEmail: jest.fn().mockResolvedValue(undefined),
+    sendPasswordResetEmail: jest.fn().mockResolvedValue(undefined),
+  })),
+}));
+
 type MockUser = {
   _id: string;
   firstName: string;
@@ -28,6 +36,7 @@ type MockUser = {
   rating?: number;
   ratingCount?: number;
   createdAt: Date;
+  emailVerified?: boolean;
   refreshToken?: string | null;
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
@@ -57,6 +66,7 @@ describe('AuthService', () => {
     rating: 4.5,
     ratingCount: 10,
     createdAt: now,
+    emailVerified: true,
     refreshToken: 'hashed_refresh',
     resetPasswordToken: 'hashed_reset',
     resetPasswordExpires: new Date(Date.now() + 1000),
@@ -83,6 +93,7 @@ describe('AuthService', () => {
         AuthService,
         { provide: getModelToken('User'), useValue: userModel },
         { provide: JwtService, useValue: jwtService },
+        { provide: EmailService, useValue: { sendVerificationEmail: jest.fn() } },
       ],
     }).compile();
 
@@ -149,6 +160,15 @@ describe('AuthService', () => {
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       await expect(service.login({ email: 'test@mail.com', password: 'bad' })).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+
+    it('should throw UnauthorizedException if email not verified', async () => {
+      userModel.findOne.mockResolvedValue({ ...mockUser, emailVerified: false });
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+      await expect(service.login({ email: 'test@mail.com', password: 'Password123' })).rejects.toThrow(
         UnauthorizedException,
       );
     });
@@ -246,6 +266,42 @@ describe('AuthService', () => {
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       await expect(service.resetPassword('bad', 'NewPassword123')).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+  });
+
+  describe('verifyEmail', () => {
+    it('should verify email when token is valid', async () => {
+      const userToVerify = {
+        ...mockUser,
+        emailVerificationToken: 'hashed_verification_token',
+        emailVerificationExpires: new Date(Date.now() + 86400000),
+        emailVerified: false,
+        save: jest.fn().mockResolvedValue(true),
+      };
+      userModel.find.mockResolvedValue([userToVerify]);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+      const result = await service.verifyEmail('verification_token');
+
+      expect(userToVerify.save).toHaveBeenCalled();
+      expect(result.message).toBe('Email verified successfully');
+    });
+
+    it('should throw BadRequestException when token is invalid', async () => {
+      userModel.find.mockResolvedValue([mockUser]);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+      await expect(service.verifyEmail('invalid_token')).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
+    it('should throw BadRequestException when token is expired', async () => {
+      userModel.find.mockResolvedValue([]);
+
+      await expect(service.verifyEmail('expired_token')).rejects.toThrow(
         BadRequestException,
       );
     });
