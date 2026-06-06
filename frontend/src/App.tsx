@@ -14,6 +14,7 @@ import PaymentSuccess from './features/rides/pages/payment/PaymentSuccess'
 import PaymentCancel from './features/rides/pages/payment/PaymentCancel'
 import Profile from './features/users/pages/Profile'
 import Dashboard from './features/users/pages/Dashboard'
+import Suggestions from './features/matches/pages/Suggestions'
 import { MessagesPage } from './features/messages'
 import { AuthProvider, ProtectedRoute } from './features/auth'
 
@@ -39,6 +40,7 @@ function App() {
 
           {/* Routes protégées */}
           <Route path="create-ride" element={<ProtectedRoute><CreateRide /></ProtectedRoute>} />
+          <Route path="suggestions" element={<ProtectedRoute><Suggestions /></ProtectedRoute>} />
           <Route path="dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />

@@ -27,6 +27,14 @@ const Navbar = () => {
             </Link>
             {isAuthenticated && (
               <Link
+                to="/suggestions"
+                className="text-gray-700 hover:text-primary-600"
+              >
+                Suggestions
+              </Link>
+            )}
+            {isAuthenticated && (
+              <Link
                 to="/dashboard"
                 className="text-gray-700 hover:text-primary-600"
               >
