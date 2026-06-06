@@ -65,4 +65,12 @@ export const rideService = {
     const response = await api.get(`/users/${userId}/rides`);
     return response.data;
   },
+
+  // Récupérer les passagers confirmés d'un trajet
+  getPassengers: async (
+    rideId: string,
+  ): Promise<Array<{ _id: string; firstName: string; lastName: string; photo?: string }>> => {
+    const response = await api.get(`/rides/${rideId}/passengers`);
+    return response.data;
+  },
 };

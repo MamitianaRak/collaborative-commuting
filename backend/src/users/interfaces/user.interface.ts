@@ -20,6 +20,7 @@ export interface UserDocument extends Document {
   emailVerificationToken?: string;
   emailVerificationExpires?: Date;
   phoneVerified: boolean;
+  blockedUsers?: Types.ObjectId[];
   createdAt: Date;
   updatedAt: Date;
 }
