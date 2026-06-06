@@ -180,6 +180,11 @@ class RideService {
     );
     return response.data;
   }
+
+  async getPassengers(rideId: string): Promise<Array<{ _id: string; firstName: string; lastName: string; photo?: string }>> {
+    const response = await this.apiClient.get(`/rides/${rideId}/passengers`);
+    return response.data;
+  }
 }
 
 export const rideService = new RideService();

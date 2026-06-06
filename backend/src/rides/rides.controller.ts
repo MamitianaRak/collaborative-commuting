@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, Logger } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, Logger, Request } from '@nestjs/common';
 import { RidesService } from './rides.service';
 import { CreateRideDto } from './dto/create-ride.dto';
 import { UpdateRideDto } from './dto/update-ride.dto';
@@ -18,12 +18,15 @@ export class RidesController {
     @Query() searchDto: SearchRideDto,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Request() req?: any,
   ) {
     this.logger.log(`GET /rides/search ${JSON.stringify(searchDto)}`);
+    const userId = req?.user?.sub;
     return this.ridesService.searchRides(
       searchDto,
       parseInt(page || '1', 10),
       parseInt(limit || '20', 10),
+      userId,
     );
   }
 
@@ -80,5 +83,11 @@ export class RidesController {
   async cancelBooking(@Param('id') id: string, @CurrentUser('_id') userId: string) {
     this.logger.log(`DELETE /rides/${id}/book by ${userId}`);
     return this.ridesService.cancelBooking(id, userId);
+  }
+
+  @Get(':id/passengers')
+  async getRidePassengers(@Param('id') id: string) {
+    this.logger.log(`GET /rides/${id}/passengers`);
+    return this.ridesService.getRidePassengers(id);
   }
 }

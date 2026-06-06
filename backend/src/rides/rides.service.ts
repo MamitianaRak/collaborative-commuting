@@ -119,11 +119,36 @@ export class RidesService {
     dto: SearchRideDto,
     page = 1,
     limit = 20,
+    userId?: string,
   ): Promise<PaginatedResult<RideDocument>> {
     const query: Record<string, unknown> = {
       status: { $ne: 'cancelled' },
       $or: [{ isImmediate: false }, { isImmediate: true, expiresAt: { $gt: new Date() } }],
     };
+
+    // Exclude rides from drivers the user has blocked, and rides where user is blocked by driver
+    if (userId) {
+      const currentUser = await this.userModel.findById(userId).select('blockedUsers');
+      if (currentUser?.blockedUsers?.length) {
+        query.driver = { $nin: currentUser.blockedUsers };
+      }
+
+      // Also exclude rides where the driver has blocked the current user
+      const driversWhoBlockedUser = await this.userModel
+        .find({ blockedUsers: userId })
+        .select('_id');
+      if (driversWhoBlockedUser.length) {
+        const blockedByDriverIds = driversWhoBlockedUser.map((u) => u._id);
+        if (query.driver) {
+          (query.driver as Record<string, unknown>)['$nin'] = [
+            ...((query.driver as Record<string, unknown>)['$nin'] as unknown[] || []),
+            ...blockedByDriverIds,
+          ];
+        } else {
+          query.driver = { $nin: blockedByDriverIds };
+        }
+      }
+    }
 
     if (dto.lat != null && dto.lng != null) {
       const radiusInMeters = (dto.radius || 10) * 1000;
@@ -251,6 +276,21 @@ export class RidesService {
       throw new ForbiddenException('You cannot book your own ride');
     }
 
+    // Check if passenger blocked the driver or driver blocked the passenger
+    const passenger = await this.userModel.findById(userId).select('blockedUsers');
+    const driver = await this.userModel.findById(ride.driver).select('blockedUsers');
+
+    const passengerBlockedDriver = passenger?.blockedUsers?.some(
+      (id) => id.toString() === ride.driver.toString(),
+    );
+    const driverBlockedPassenger = driver?.blockedUsers?.some(
+      (id) => id.toString() === userId.toString(),
+    );
+
+    if (passengerBlockedDriver || driverBlockedPassenger) {
+      throw new ForbiddenException('Vous ne pouvez pas réserver ce trajet');
+    }
+
     if (ride.status === 'cancelled') {
       throw new BadRequestException('This ride has been cancelled');
     }
@@ -303,6 +343,22 @@ export class RidesService {
 
     this.logger.log(`Booking cancelled: ${userId} → ride ${rideId}`);
     return { message: 'Booking cancelled successfully' };
+  }
+
+  // ─── PASSENGERS ──────────────────────────────────────
+
+  async getRidePassengers(rideId: string) {
+    const ride = await this.rideModel.findById(rideId);
+    if (!ride) {
+      throw new NotFoundException('Ride not found');
+    }
+
+    const bookings = await this.bookingModel
+      .find({ ride: rideId, status: 'confirmed' })
+      .populate('user', 'firstName lastName photo _id');
+
+    this.logger.log(`Fetched passengers for ride ${rideId}`);
+    return bookings.map((b) => b.user);
   }
 
   // ─── HELPER ──────────────────────────────────────────

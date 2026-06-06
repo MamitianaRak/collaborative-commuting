@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -22,6 +23,7 @@ import {
 import { usePaymentSheet } from "@stripe/stripe-react-native";
 import { rideService } from "../services/ride.service";
 import { paymentService } from "../services/payment.service";
+import { reportService } from "../../users/services/report.service";
 import type { PopulatedBooking } from "../types/ride.types";
 import type { RootStackParamList } from "../../../navigation/RootNavigator";
 import { useAuth } from "../../auth/context/AuthContext";
@@ -83,6 +85,8 @@ export const ReservationDetailsScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
+  const [isBlocking, setIsBlocking] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
 
   const loadBooking = useCallback(async () => {
     if (!user?._id) return;
@@ -101,6 +105,20 @@ export const ReservationDetailsScreen: React.FC = () => {
       setLoading(false);
     }
   }, [user?._id, bookingId]);
+
+  const handleBlock = useCallback(async () => {
+    if (!booking?.ride?.driver?._id) return;
+    setIsBlocking(true);
+    try {
+      await reportService.blockUser(booking.ride.driver._id);
+      setIsBlocked(true);
+      Alert.alert("Succès", "Conducteur bloqué avec succès");
+    } catch {
+      Alert.alert("Erreur", "Impossible de bloquer ce conducteur");
+    } finally {
+      setIsBlocking(false);
+    }
+  }, [booking]);
 
   const handlePay = useCallback(async () => {
     if (!booking) return;
@@ -161,6 +179,8 @@ export const ReservationDetailsScreen: React.FC = () => {
   const time = booking.ride?.time ?? "—";
   const driver = booking.ride?.driver;
   const total = booking.ride.price * booking.seats;
+  const rideIsPast = booking.ride?.date && new Date(booking.ride.date) < new Date();
+  const canBlock = booking.status === "confirmed" && rideIsPast && !!driver;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -240,6 +260,17 @@ export const ReservationDetailsScreen: React.FC = () => {
                 </View>
               </View>
             </View>
+            {canBlock && (
+              <TouchableOpacity
+                onPress={handleBlock}
+                disabled={isBlocking || isBlocked}
+                style={styles.blockButton}
+              >
+                <Text style={styles.blockButtonText}>
+                  {isBlocked ? "Conducteur bloqué" : isBlocking ? "Blocage..." : "Bloquer le conducteur"}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         )}
 
@@ -358,5 +389,20 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 15,
     fontWeight: "700",
+  },
+  blockButton: {
+    marginTop: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#fecaca",
+    backgroundColor: "#fff1f2",
+    alignItems: "center",
+  },
+  blockButtonText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.danger,
   },
 });

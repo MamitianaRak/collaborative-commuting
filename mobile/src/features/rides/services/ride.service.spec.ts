@@ -194,4 +194,24 @@ describe("rideService", () => {
     expect(result.asPassenger).toHaveLength(0);
     expect(result.asDriver).toHaveLength(0);
   });
+
+  it("returns list of passengers for a ride", async () => {
+    const mockPassengers = [
+      { _id: "p1", firstName: "Alice", lastName: "Martin" },
+      { _id: "p2", firstName: "Bob", lastName: "Dupont" },
+    ];
+    apiClientMock.get.mockResolvedValue({ data: mockPassengers });
+
+    const result = await rideService.getPassengers("ride-1");
+
+    expect(apiClientMock.get).toHaveBeenCalledWith("/rides/ride-1/passengers");
+    expect(result).toHaveLength(2);
+    expect(result[0].firstName).toBe("Alice");
+  });
+
+  it("propagates error when fetching passengers fails", async () => {
+    apiClientMock.get.mockRejectedValue(new Error("Forbidden"));
+
+    await expect(rideService.getPassengers("ride-1")).rejects.toThrow("Forbidden");
+  });
 });

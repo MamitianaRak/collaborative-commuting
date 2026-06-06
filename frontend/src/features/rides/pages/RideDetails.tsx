@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -6,12 +6,53 @@ import { Card, Button, Loading } from "../../../shared/components";
 import RideMap from "../components/RideMap";
 import { useRideDetails } from "../hooks/useRideDetails";
 import { useAuth } from "../../auth/context/AuthContext";
+import { reportService } from "../../users/services/report.service";
+import { rideService } from "../services/ride.service";
+// TODO: import ReportModal from "../../users/components/ReportModal";
+
+type Passenger = { _id: string; firstName: string; lastName: string; photo?: string };
 
 const RideDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { ride, loading, error, bookRide } = useRideDetails(id);
   const { user } = useAuth();
   const [bookingSeats, setBookingSeats] = useState(1);
+  const [passengers, setPassengers] = useState<Passenger[]>([]);
+  const [blockedPassengers, setBlockedPassengers] = useState<Set<string>>(new Set());
+  const [isBlocking, setIsBlocking] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
+  // TODO: const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+
+  const isDriver = Boolean(
+    user && ride?.driver?._id && user._id === ride.driver._id,
+  );
+
+  useEffect(() => {
+    if (!id) return;
+    rideService.getPassengers(id).then(setPassengers).catch(() => {});
+  }, [id]);
+
+  const handleBlockPassenger = async (passengerId: string) => {
+    try {
+      await reportService.blockUser(passengerId);
+      setBlockedPassengers((prev) => new Set(prev).add(passengerId));
+    } catch {
+      alert("Erreur lors du blocage");
+    }
+  };
+
+  const handleBlock = async () => {
+    if (!ride?.driver?._id) return;
+    setIsBlocking(true);
+    try {
+      await reportService.blockUser(ride.driver._id);
+      setIsBlocked(true);
+    } catch {
+      alert("Erreur lors du blocage");
+    } finally {
+      setIsBlocking(false);
+    }
+  };
 
   const handleBooking = async () => {
     if (!canBook) {
@@ -42,10 +83,10 @@ const RideDetails = () => {
   const hasMap = Boolean(departureCoords?.length || destinationCoords?.length);
   const hasDriverPhoto = Boolean(ride.driver?.photo);
   const hasDriverStats = Boolean(ride.driver?.ratingCount);
-  const isDriver = Boolean(
-    user && ride.driver?._id && user._id === ride.driver._id,
-  );
   const canBook = ride.availableSeats > 0 && !isDriver;
+  const rideIsPast = ride.date && new Date(ride.date) < new Date();
+  const canBlockDriver = !isDriver && !!user && !!ride.driver && rideIsPast;
+  const canBlockPassenger = isDriver && rideIsPast;
 
   return (
     <div className="w-full px-6 lg:px-12 py-8">
@@ -139,7 +180,64 @@ const RideDetails = () => {
                 )}
               </div>
             </div>
+            {canBlockDriver && (
+              <div className="border-t pt-4 mt-2">
+                <button
+                  type="button"
+                  data-testid="block-driver-button"
+                  onClick={handleBlock}
+                  disabled={isBlocking || isBlocked}
+                  className={`w-full py-2 px-4 rounded-lg text-sm font-medium transition-colors border ${
+                    isBlocked
+                      ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                      : "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                  } disabled:opacity-60`}
+                >
+                  {isBlocked ? "Conducteur bloqué" : isBlocking ? "Blocage en cours..." : "Bloquer le conducteur"}
+                </button>
+              </div>
+            )}
+            {/* TODO: Signalement en attente du back office admin */}
           </Card>
+
+          {/* Passagers confirmés — visible par tous */}
+          {passengers.length > 0 && (
+            <Card className="h-full">
+              <h3 className="font-semibold mb-4">Passagers confirmés</h3>
+              <div className="space-y-3">
+                {passengers.map((passenger) => (
+                  <div
+                    key={passenger._id}
+                    className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center text-xs font-semibold text-primary-700">
+                        {passenger.firstName[0]}
+                        {passenger.lastName[0]}
+                      </div>
+                      <span className="text-sm font-medium text-gray-800">
+                        {passenger.firstName} {passenger.lastName}
+                      </span>
+                    </div>
+                    {canBlockPassenger && (
+                      <button
+                        type="button"
+                        onClick={() => handleBlockPassenger(passenger._id)}
+                        disabled={blockedPassengers.has(passenger._id)}
+                        className={`text-xs font-medium px-3 py-1 rounded-full border transition-colors ${
+                          blockedPassengers.has(passenger._id)
+                            ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                            : "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                        }`}
+                      >
+                        {blockedPassengers.has(passenger._id) ? "Bloqué" : "Bloquer"}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
 
           <Card className="h-full">
             <h3 className="font-semibold mb-4">Réserver</h3>
@@ -215,6 +313,17 @@ const RideDetails = () => {
           </Card>
         </div>
       </div>
+
+      {/* TODO: Signalement en attente du back office admin
+      {ride.driver && (
+        <ReportModal
+          isOpen={isReportModalOpen}
+          onClose={() => setIsReportModalOpen(false)}
+          userId={ride.driver._id}
+          userName={`${ride.driver.firstName} ${ride.driver.lastName}`}
+        />
+      )}
+      */}
     </div>
   );
 };

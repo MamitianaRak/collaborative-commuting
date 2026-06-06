@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Card, Loading } from "../../../shared/components";
 import { userService } from "../../users/services/user.service";
+import { reportService } from "../../users/services/report.service";
 import { paymentService } from "../services/payment.service";
 import type { PopulatedBooking } from "../types/ride.types";
 import { useAuth } from "../../auth/context/AuthContext";
@@ -35,6 +36,8 @@ const ReservationDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
+  const [isBlocking, setIsBlocking] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
 
   useEffect(() => {
     const loadBooking = async () => {
@@ -60,6 +63,20 @@ const ReservationDetails = () => {
     };
     loadBooking();
   }, [user, bookingId]);
+
+  const handleBlock = async () => {
+    if (!booking?.ride?.driver?._id) return;
+    setIsBlocking(true);
+    try {
+      await reportService.blockUser(booking.ride.driver._id);
+      setIsBlocked(true);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Erreur inconnue";
+      setError(`Erreur lors du blocage: ${message}`);
+    } finally {
+      setIsBlocking(false);
+    }
+  };
 
   const handlePay = async () => {
     if (!booking) return;
@@ -156,6 +173,24 @@ const ReservationDetails = () => {
                   )}
                 </div>
               </div>
+              {booking.status === "confirmed" &&
+                booking.ride?.date &&
+                new Date(booking.ride.date) < new Date() && (
+                  <div className="border-t mt-4 pt-4">
+                    <button
+                      type="button"
+                      onClick={handleBlock}
+                      disabled={isBlocking || isBlocked}
+                      className="text-sm text-red-600 hover:text-red-700 disabled:opacity-50 transition-colors"
+                    >
+                      {isBlocked
+                        ? "Conducteur bloqué"
+                        : isBlocking
+                          ? "Blocage..."
+                          : "Bloquer le conducteur"}
+                    </button>
+                  </div>
+                )}
             </Card>
           )}
 
