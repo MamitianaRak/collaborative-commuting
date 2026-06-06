@@ -5,17 +5,28 @@ import Stripe from 'stripe';
 
 @Injectable()
 export class PaymentsService {
-  private stripe: InstanceType<typeof Stripe>;
+  private stripe: InstanceType<typeof Stripe> | null;
 
   constructor(
     @InjectModel('Booking') private readonly bookingModel: Model<any>,
   ) {
-    this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-      apiVersion: '2026-04-22.dahlia',
-    });
+    const stripeKey = process.env.STRIPE_SECRET_KEY;
+    this.stripe = stripeKey
+      ? new Stripe(stripeKey, {
+          apiVersion: '2026-05-27.dahlia',
+        })
+      : null;
+  }
+
+  private getStripe(): InstanceType<typeof Stripe> {
+    if (!this.stripe) {
+      throw new BadRequestException('Stripe is not configured');
+    }
+    return this.stripe;
   }
 
   async createCheckoutSession(bookingId: string, frontendUrl: string) {
+    const stripe = this.getStripe();
     const booking = await this.bookingModel
       .findById(bookingId)
       .populate('ride')
@@ -30,7 +41,7 @@ export class PaymentsService {
     const ride = booking.ride as any;
     const totalAmount = ride.price * booking.seats;
 
-    const session = await this.stripe.checkout.sessions.create({
+    const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       mode: 'payment',
       line_items: [
@@ -59,10 +70,11 @@ export class PaymentsService {
   }
 
   async handleWebhook(payload: Buffer, signature: string) {
+    const stripe = this.getStripe();
     let event: ReturnType<InstanceType<typeof Stripe>['webhooks']['constructEvent']>;
 
     try {
-      event = this.stripe.webhooks.constructEvent(
+      event = stripe.webhooks.constructEvent(
         payload,
         signature,
         process.env.STRIPE_WEBHOOK_SECRET || '',
