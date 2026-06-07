@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { MapPin, Star, User, Zap } from "lucide-react-native";
+import { MapPin, User, Zap } from "lucide-react-native";
 import type { Ride } from "../types/ride.types";
 import { colors } from "../../../shared/theme";
 
@@ -74,12 +74,6 @@ export const RideCard: React.FC<RideCardProps> = ({ ride, onPress }) => {
                 ? `${ride.driver.firstName} ${ride.driver.lastName}`
                 : "Conducteur"}
             </Text>
-            <View style={styles.ratingRow}>
-              <Star size={12} color={colors.warning} />
-              <Text style={styles.ratingText}>
-                {ride.driver?.rating ?? "5.0"}
-              </Text>
-            </View>
           </View>
         </View>
 

@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import {
   User,
-  Star,
   Mail,
   Phone,
   Calendar,
@@ -71,12 +70,6 @@ export const ProfileScreen: React.FC = () => {
           <User size={36} color={colors.white} />
         </View>
         <Text style={styles.name}>{fullName}</Text>
-        <View style={styles.ratingContainer}>
-          <Star size={14} color={colors.warning} fill={colors.warning} />
-          <Text style={styles.ratingText}>
-            {user?.rating?.toFixed(1) || "0"} ({user?.ratingCount || 0} avis)
-          </Text>
-        </View>
       </View>
 
       <View style={styles.section}>
@@ -115,7 +108,10 @@ export const ProfileScreen: React.FC = () => {
       </View>
 
       <View style={styles.section}>
-        <TouchableOpacity style={styles.menuItem}>
+        <TouchableOpacity
+          style={styles.menuItem}
+          onPress={() => navigation.navigate("EditProfile")}
+        >
           <View style={styles.menuLeft}>
             <Edit size={18} color={colors.primary[600]} />
             <Text style={styles.menuText}>Modifier mon profil</Text>

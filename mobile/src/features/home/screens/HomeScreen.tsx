@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
-import { Search, PlusCircle, Star, MessageSquare } from "lucide-react-native";
+import { Search, PlusCircle } from "lucide-react-native";
 import { useAuth } from "../../auth/context/AuthContext";
 import { colors } from "../../../shared/theme";
 import type { MainTabParamList } from "../../../navigation/RootNavigator";
@@ -52,23 +52,6 @@ export const HomeScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      <View style={styles.statsSection}>
-        <Text style={styles.sectionTitle}>Vos statistiques</Text>
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Star size={20} color={colors.warning} />
-            <Text style={styles.statValue}>
-              {user?.rating?.toFixed(1) || "0"}
-            </Text>
-            <Text style={styles.statLabel}>Note</Text>
-          </View>
-          <View style={styles.statItem}>
-            <MessageSquare size={20} color={colors.primary[500]} />
-            <Text style={styles.statValue}>{user?.ratingCount || 0}</Text>
-            <Text style={styles.statLabel}>Avis</Text>
-          </View>
-        </View>
-      </View>
     </ScrollView>
   );
 };

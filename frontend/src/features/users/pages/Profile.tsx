@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { User, Star, UserX } from 'lucide-react'
+import { User, UserX, Camera } from 'lucide-react'
 import { useAuth } from '../../auth/context/AuthContext'
 import { Card, ControlledInput, Button } from '../../../shared/components'
 import { userService } from '../services/user.service'
@@ -16,14 +16,31 @@ interface Message {
 }
 
 const Profile = () => {
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
   const [message, setMessage] = useState<Message>({ type: '', text: '' })
   const [blockedUsers, setBlockedUsers] = useState<UserType[]>([])
   const [unblockingId, setUnblockingId] = useState<string | null>(null)
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     reportService.getBlockedUsers().then(setBlockedUsers).catch(() => {})
   }, [])
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !user) return
+    setUploadingPhoto(true)
+    try {
+      const updatedUser = await userService.uploadPhoto(user._id, file)
+      updateUser({ ...user, photo: updatedUser.photo })
+      setMessage({ type: 'success', text: 'Photo mise à jour avec succès' })
+    } catch {
+      setMessage({ type: 'error', text: "Erreur lors de l'upload de la photo" })
+    } finally {
+      setUploadingPhoto(false)
+    }
+  }
 
   const handleUnblock = async (userId: string) => {
     setUnblockingId(userId)
@@ -89,17 +106,32 @@ const Profile = () => {
           {/* Profile Card */}
           <Card className="lg:col-span-1">
             <div className="text-center">
-              <div className="w-32 h-32 mx-auto rounded-full bg-primary-100 flex items-center justify-center mb-4">
-                <User size={48} className="text-primary-600" />
+              <div className="relative w-32 h-32 mx-auto mb-4">
+                <div className="w-32 h-32 rounded-full bg-primary-100 flex items-center justify-center overflow-hidden">
+                  {user?.photo ? (
+                    <img src={user.photo} alt="Photo de profil" className="w-full h-full object-cover" />
+                  ) : (
+                    <User size={48} className="text-primary-600" />
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploadingPhoto}
+                  className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-primary-600 text-white flex items-center justify-center hover:bg-primary-700 disabled:opacity-50 transition-colors shadow-md"
+                >
+                  <Camera size={16} />
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={handlePhotoChange}
+                />
               </div>
               <h2 className="text-xl font-semibold mb-1">{fullName}</h2>
               <p className="text-gray-600 mb-4">{user?.email}</p>
-              <div className="flex items-center justify-center gap-1 text-lg">
-                <Star size={18} className="text-yellow-400 fill-yellow-400" />
-                <span className="font-medium">
-                  {user?.rating || 0} ({user?.ratingCount || 0} avis)
-                </span>
-              </div>
               <p className="text-sm text-gray-600 mt-2">
                 Membre depuis {new Date(user?.createdAt || Date.now()).getFullYear()}
               </p>

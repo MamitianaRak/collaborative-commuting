@@ -28,6 +28,9 @@ export default [
         process: "readonly",
         alert: "readonly",
         __DEV__: "readonly",
+        global: "readonly",
+        FormData: "readonly",
+        Blob: "readonly",
       },
     },
     plugins: {

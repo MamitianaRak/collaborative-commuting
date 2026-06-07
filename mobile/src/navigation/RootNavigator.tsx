@@ -26,6 +26,7 @@ import {
   SuggestionsScreen,
 } from "../features/rides";
 import { ProfileScreen } from "../features/users/screens/ProfileScreen";
+import { EditProfileScreen } from "../features/users/screens/EditProfileScreen";
 import { ChatListScreen } from "../features/messages";
 import { ChatScreen } from "../features/messages/screens/ChatScreen";
 import { Loading } from "../shared/components";
@@ -37,6 +38,7 @@ export type RootStackParamList = {
   ForgotPassword: undefined;
   ResetPassword: { resetToken?: string };
   VerifyEmail: { token: string };
+  EditProfile: undefined;
   MainTabs: undefined;
   Suggestions: undefined;
   Chat: { peerId: string; peerName?: string };
@@ -213,6 +215,15 @@ export const RootNavigator: React.FC = () => {
               options={{
                 headerShown: true,
                 title: "Détail réservation",
+                headerBackTitle: "Retour",
+              }}
+            />
+            <Stack.Screen
+              name="EditProfile"
+              component={EditProfileScreen}
+              options={{
+                headerShown: true,
+                title: "Modifier mon profil",
                 headerBackTitle: "Retour",
               }}
             />

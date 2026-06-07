@@ -7,6 +7,7 @@ interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
+  updateUser: (updatedFields: Partial<AuthState['user']>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -81,8 +82,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     });
   };
 
+  const updateUser = async (updatedFields: Partial<AuthState['user']>): Promise<void> => {
+    if (!authState.user) return;
+    const updatedUser = { ...authState.user, ...updatedFields };
+    setAuthState((prev) => ({ ...prev, user: updatedUser }));
+    await authService.getToken(); // ensure token still valid
+    const AsyncStorage = (await import('@react-native-async-storage/async-storage')).default;
+    await AsyncStorage.setItem('@auth_user', JSON.stringify(updatedUser));
+  };
+
   return (
-    <AuthContext.Provider value={{ ...authState, login, register, logout }}>
+    <AuthContext.Provider value={{ ...authState, login, register, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
