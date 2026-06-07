@@ -45,6 +45,8 @@ describe('Payments (e2e)', () => {
   let bookingId: string;
 
   beforeAll(async () => {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_fake_key_for_tests';
+
     // Setup MongoDB in-memory database
     mongod = await MongoMemoryServer.create();
     const uri = mongod.getUri();
@@ -122,6 +124,7 @@ describe('Payments (e2e)', () => {
   afterAll(async () => {
     await app.close();
     await mongod.stop();
+    delete process.env.STRIPE_SECRET_KEY;
   });
 
   describe('POST /api/payments/checkout-session', () => {
