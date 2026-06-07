@@ -302,13 +302,13 @@ export const RideDetailsScreen: React.FC = () => {
           ) : null}
         </View>
 
-<<<<<<< HEAD
         {booked && !isDriver && (
           <Pressable style={styles.contactButton} onPress={handleContactDriver}>
             <MessageCircle size={18} color={colors.white} />
             <Text style={styles.contactButtonText}>Contacter le conducteur</Text>
           </Pressable>
-=======
+        )}
+
         {passengers.length > 0 && (
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Passagers confirmés</Text>
@@ -338,7 +338,6 @@ export const RideDetailsScreen: React.FC = () => {
               </View>
             ))}
           </View>
->>>>>>> origin/main
         )}
 
         <View style={styles.card}>
