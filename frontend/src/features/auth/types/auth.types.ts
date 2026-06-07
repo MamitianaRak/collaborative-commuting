@@ -12,6 +12,7 @@ export interface AuthContextType {
   login: (credentials: LoginCredentials) => Promise<AuthResponse>
   register: (userData: RegisterData) => Promise<AuthResponse>
   logout: () => Promise<void>
+  updateUser: (user: User) => void
   isAuthenticated: boolean
   loading: boolean
 }

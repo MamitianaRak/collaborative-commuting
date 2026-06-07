@@ -166,11 +166,6 @@ const ReservationDetails = () => {
                   <div className="font-semibold">
                     {driver.firstName} {driver.lastName}
                   </div>
-                  {driver.rating != null && (
-                    <div className="text-sm text-gray-600">
-                      ★ {driver.rating.toFixed(1)} ({driver.ratingCount} avis)
-                    </div>
-                  )}
                 </div>
               </div>
               {booking.status === "confirmed" &&

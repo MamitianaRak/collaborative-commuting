@@ -27,4 +27,14 @@ export const userService = {
     const response = await api.post(`/users/${userId}/rate`, { rating })
     return response.data
   },
+
+  // Upload photo de profil
+  uploadPhoto: async (userId: string, file: File): Promise<User> => {
+    const formData = new FormData()
+    formData.append('photo', file)
+    const response = await api.post(`/users/${userId}/photo`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    return response.data
+  },
 }

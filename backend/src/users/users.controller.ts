@@ -1,5 +1,7 @@
-import { Controller, Get, Put, Post, Param, Body, Logger } from '@nestjs/common';
+import { Controller, Get, Put, Post, Param, Body, Logger, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { UsersService } from './users.service';
+import { UploadService } from '../upload/upload.service';
 import { Auth, CurrentUser } from '../auth/decorators';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { RateUserDto } from './dto/rate-user.dto';
@@ -8,7 +10,10 @@ import { RateUserDto } from './dto/rate-user.dto';
 export class UsersController {
   private readonly logger = new Logger(UsersController.name);
 
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly uploadService: UploadService,
+  ) {}
 
   @Get(':id')
   async getProfile(@Param('id') id: string) {
@@ -51,5 +56,18 @@ export class UsersController {
   async getUserBookings(@Param('id') id: string) {
     this.logger.log(`GET user bookings: userId=${id}`);
     return this.usersService.getUserBookings(id);
+  }
+
+  @Auth()
+  @Post(':id/photo')
+  @UseInterceptors(FileInterceptor('photo', { storage: undefined }))
+  async uploadPhoto(
+    @Param('id') id: string,
+    @UploadedFile() file: { buffer: Buffer; mimetype: string; size: number; originalname: string },
+    @CurrentUser('_id') currentUserId: string,
+  ) {
+    this.logger.log(`POST upload photo: userId=${id} by ${currentUserId}`);
+    const photoUrl = await this.uploadService.uploadProfilePhoto(file);
+    return this.usersService.updateProfile(id, currentUserId.toString(), { photo: photoUrl });
   }
 }

@@ -17,7 +17,6 @@ import {
   Clock,
   CreditCard,
   MapPin,
-  Star,
   Users,
 } from "lucide-react-native";
 import { usePaymentSheet } from "@stripe/stripe-react-native";
@@ -248,16 +247,6 @@ export const ReservationDetailsScreen: React.FC = () => {
                 <Text style={styles.driverName}>
                   {driver.firstName} {driver.lastName}
                 </Text>
-                <View style={styles.ratingRow}>
-                  <Star
-                    size={12}
-                    color={colors.warning ?? "#d97706"}
-                    fill={colors.warning ?? "#d97706"}
-                  />
-                  <Text style={styles.ratingText}>
-                    {driver.rating?.toFixed(1) ?? "—"} ({driver.ratingCount ?? 0} avis)
-                  </Text>
-                </View>
               </View>
             </View>
             {canBlock && (

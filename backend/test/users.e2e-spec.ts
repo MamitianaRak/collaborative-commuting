@@ -200,4 +200,21 @@ describe('Users (e2e)', () => {
         .expect(403);
     });
   });
+
+  describe('POST /api/users/:id/photo', () => {
+    it('should reject without authentication', async () => {
+      await request(app.getHttpServer())
+        .post(`/api/users/${driverId}/photo`)
+        .attach('photo', Buffer.from('fake-image'), { filename: 'photo.jpg', contentType: 'image/jpeg' })
+        .expect(401);
+    });
+
+    it('should reject invalid file type', async () => {
+      await request(app.getHttpServer())
+        .post(`/api/users/${driverId}/photo`)
+        .set('Authorization', `Bearer ${driverToken}`)
+        .attach('photo', Buffer.from('fake-image'), { filename: 'photo.gif', contentType: 'image/gif' })
+        .expect(400);
+    });
+  });
 });

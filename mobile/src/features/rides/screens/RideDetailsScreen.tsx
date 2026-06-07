@@ -259,12 +259,6 @@ export const RideDetailsScreen: React.FC = () => {
             </View>
             <View style={styles.driverInfo}>
               <Text style={styles.driverName}>{driverName}</Text>
-              <Text style={styles.driverRating}>
-                Note: {ride.driver?.rating ?? "5.0"}
-                {ride.driver?.ratingCount
-                  ? ` (${ride.driver.ratingCount} avis)`
-                  : ""}
-              </Text>
             </View>
           </View>
           {!isDriver && user ? (

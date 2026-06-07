@@ -82,7 +82,6 @@ const RideDetails = () => {
     ride.destinationLocation?.coordinates ?? ride.destinationCoordinates;
   const hasMap = Boolean(departureCoords?.length || destinationCoords?.length);
   const hasDriverPhoto = Boolean(ride.driver?.photo);
-  const hasDriverStats = Boolean(ride.driver?.ratingCount);
   const canBook = ride.availableSeats > 0 && !isDriver;
   const rideIsPast = ride.date && new Date(ride.date) < new Date();
   const canBlockDriver = !isDriver && !!user && !!ride.driver && rideIsPast;
@@ -167,13 +166,7 @@ const RideDetails = () => {
                     ? `${ride.driver.firstName} ${ride.driver.lastName}`
                     : "Conducteur"}
                 </div>
-                <div className="flex items-center gap-1 text-sm text-gray-600">
-                  <span>{ride.driver?.rating || "5.0"}</span>
-                  {hasDriverStats && (
-                    <span>({ride.driver?.ratingCount} avis)</span>
-                  )}
-                </div>
-                {hasDriverPhoto && hasDriverStats && (
+                {hasDriverPhoto && (
                   <span className="inline-flex mt-2 rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-700">
                     Profil verifie
                   </span>
