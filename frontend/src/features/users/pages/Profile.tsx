@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { User, Star } from 'lucide-react'
+import { User, UserX, Camera } from 'lucide-react'
 import { useAuth } from '../../auth/context/AuthContext'
 import { Card, ControlledInput, Button } from '../../../shared/components'
 import { userService } from '../services/user.service'
+import { reportService } from '../services/report.service'
 import { profileSchema, type ProfileFormData } from '../zod-schemas/profile.schema'
 import type { AxiosError } from 'axios'
+import type { User as UserType } from '../types/user.types'
 
 interface Message {
   type: 'success' | 'error' | ''
@@ -14,8 +16,43 @@ interface Message {
 }
 
 const Profile = () => {
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
   const [message, setMessage] = useState<Message>({ type: '', text: '' })
+  const [blockedUsers, setBlockedUsers] = useState<UserType[]>([])
+  const [unblockingId, setUnblockingId] = useState<string | null>(null)
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    reportService.getBlockedUsers().then(setBlockedUsers).catch(() => {})
+  }, [])
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !user) return
+    setUploadingPhoto(true)
+    try {
+      const updatedUser = await userService.uploadPhoto(user._id, file)
+      updateUser({ ...user, photo: updatedUser.photo })
+      setMessage({ type: 'success', text: 'Photo mise à jour avec succès' })
+    } catch {
+      setMessage({ type: 'error', text: "Erreur lors de l'upload de la photo" })
+    } finally {
+      setUploadingPhoto(false)
+    }
+  }
+
+  const handleUnblock = async (userId: string) => {
+    setUnblockingId(userId)
+    try {
+      await reportService.unblockUser(userId)
+      setBlockedUsers((prev) => prev.filter((u) => u._id !== userId))
+    } catch {
+      setMessage({ type: 'error', text: 'Erreur lors du déblocage' })
+    } finally {
+      setUnblockingId(null)
+    }
+  }
 
   const {
     control,
@@ -69,17 +106,32 @@ const Profile = () => {
           {/* Profile Card */}
           <Card className="lg:col-span-1">
             <div className="text-center">
-              <div className="w-32 h-32 mx-auto rounded-full bg-primary-100 flex items-center justify-center mb-4">
-                <User size={48} className="text-primary-600" />
+              <div className="relative w-32 h-32 mx-auto mb-4">
+                <div className="w-32 h-32 rounded-full bg-primary-100 flex items-center justify-center overflow-hidden">
+                  {user?.photo ? (
+                    <img src={user.photo} alt="Photo de profil" className="w-full h-full object-cover" />
+                  ) : (
+                    <User size={48} className="text-primary-600" />
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploadingPhoto}
+                  className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-primary-600 text-white flex items-center justify-center hover:bg-primary-700 disabled:opacity-50 transition-colors shadow-md"
+                >
+                  <Camera size={16} />
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={handlePhotoChange}
+                />
               </div>
               <h2 className="text-xl font-semibold mb-1">{fullName}</h2>
               <p className="text-gray-600 mb-4">{user?.email}</p>
-              <div className="flex items-center justify-center gap-1 text-lg">
-                <Star size={18} className="text-yellow-400 fill-yellow-400" />
-                <span className="font-medium">
-                  {user?.rating || 0} ({user?.ratingCount || 0} avis)
-                </span>
-              </div>
               <p className="text-sm text-gray-600 mt-2">
                 Membre depuis {new Date(user?.createdAt || Date.now()).getFullYear()}
               </p>
@@ -153,6 +205,43 @@ const Profile = () => {
             </Card>
           </div>
         </div>
+
+        {/* Blocked users */}
+        {blockedUsers.length > 0 && (
+          <div className="mt-6">
+            <Card>
+              <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
+                <UserX size={20} className="text-gray-500" />
+                Utilisateurs bloqués
+              </h2>
+              <div className="space-y-3">
+                {blockedUsers.map((blocked) => (
+                  <div
+                    key={blocked._id}
+                    className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-semibold text-gray-600">
+                        {blocked.firstName[0]}{blocked.lastName[0]}
+                      </div>
+                      <span className="text-sm font-medium text-gray-800">
+                        {blocked.firstName} {blocked.lastName}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleUnblock(blocked._id)}
+                      disabled={unblockingId === blocked._id}
+                      className="text-xs font-medium px-3 py-1 rounded-full border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 disabled:opacity-50 transition-colors"
+                    >
+                      {unblockingId === blocked._id ? "Déblocage..." : "Débloquer"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   )

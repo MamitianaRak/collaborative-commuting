@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { MapPin, User, Zap, Star } from "lucide-react";
+import { MapPin, User, Zap } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Card } from "../../../shared/components";
@@ -60,10 +60,6 @@ const RideCard = ({ ride }: RideCardProps) => {
               {ride.driver
                 ? `${ride.driver.firstName} ${ride.driver.lastName}`
                 : "Conducteur"}
-            </div>
-            <div className="flex items-center gap-1 text-sm text-gray-600">
-              <Star size={12} className="text-yellow-500 fill-yellow-500" />
-              <span>{ride.driver?.rating || "5.0"}</span>
             </div>
           </div>
         </div>

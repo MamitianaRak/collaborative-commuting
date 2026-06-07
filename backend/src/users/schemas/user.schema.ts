@@ -21,6 +21,7 @@ export const UserSchema = new Schema(
     emailVerificationToken: { type: String },
     emailVerificationExpires: { type: Date },
     phoneVerified: { type: Boolean, default: false },
+    blockedUsers: [{ type: Schema.Types.ObjectId, ref: 'User' }],
   },
   { timestamps: true },
 );

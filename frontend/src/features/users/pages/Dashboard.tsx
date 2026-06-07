@@ -4,7 +4,6 @@ import {
   Car,
   Ticket,
   BarChart3,
-  Star,
   Calendar,
   ArrowRight,
   MapPin,
@@ -108,10 +107,9 @@ const Dashboard = () => {
         <Card>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-gray-600 text-sm">Note moyenne</p>
-              <p className="text-3xl font-bold text-primary-600 flex items-center gap-1">
-                {user?.rating || "5.0"}{" "}
-                <Star size={20} className="text-yellow-400 fill-yellow-400" />
+              <p className="text-gray-600 text-sm">Trajets effectués</p>
+              <p className="text-3xl font-bold text-primary-600">
+                {myRides.length}
               </p>
             </div>
             <BarChart3 size={36} className="text-primary-400" />
@@ -270,11 +268,6 @@ const Dashboard = () => {
                             <span className="font-medium text-gray-700">
                               {driver.firstName} {driver.lastName}
                             </span>
-                            {driver.rating != null && (
-                              <span className="ml-1 text-yellow-600">
-                                ★ {driver.rating.toFixed(1)}
-                              </span>
-                            )}
                           </p>
                         )}
                       </div>

@@ -229,6 +229,54 @@ describe('Rides (e2e)', () => {
     });
   });
 
+  // ─── GET PASSENGERS ─────────────────────────────────
+
+  describe('GET /api/rides/:id/passengers', () => {
+    let rideWithPassengerId: string;
+
+    beforeAll(async () => {
+      // Create a fresh ride
+      const rideRes = await request(app.getHttpServer())
+        .post('/api/rides')
+        .set('Authorization', `Bearer ${driverToken}`)
+        .send({
+          departure: 'Fianarantsoa',
+          destination: 'Toliara',
+          date: '2099-05-10',
+          time: '07:00',
+          availableSeats: 3,
+          price: 25000,
+        });
+      rideWithPassengerId = rideRes.body._id;
+
+      // Passenger books the ride
+      await request(app.getHttpServer())
+        .post(`/api/rides/${rideWithPassengerId}/book`)
+        .set('Authorization', `Bearer ${passengerToken}`)
+        .send({ seats: 1 });
+    });
+
+    it('should return passengers list without authentication', async () => {
+      const res = await request(app.getHttpServer())
+        .get(`/api/rides/${rideWithPassengerId}/passengers`)
+        .expect(200);
+
+      expect(Array.isArray(res.body)).toBe(true);
+    });
+
+    it('should return passengers list for the driver', async () => {
+      const res = await request(app.getHttpServer())
+        .get(`/api/rides/${rideWithPassengerId}/passengers`)
+        .set('Authorization', `Bearer ${driverToken}`)
+        .expect(200);
+
+      expect(Array.isArray(res.body)).toBe(true);
+      expect(res.body.length).toBeGreaterThanOrEqual(1);
+      expect(res.body[0].firstName).toBeDefined();
+      expect(res.body[0].lastName).toBeDefined();
+    });
+  });
+
   // ─── DELETE RIDE ────────────────────────────────────
 
   describe('DELETE /api/rides/:id', () => {

@@ -8,12 +8,14 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import type { StackNavigationProp } from "@react-navigation/stack";
 import { CalendarDays, Clock3, MapPin, MessageCircle, Users } from "lucide-react-native";
 import { rideService } from "../services/ride.service";
+import { reportService } from "../../users/services/report.service";
 import type { Ride } from "../types/ride.types";
 import type { RootStackParamList } from "../../../navigation/RootNavigator";
 import { LocationMapModal } from "../components/LocationMapModal";
@@ -45,6 +47,11 @@ export const RideDetailsScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
   const [isMapVisible, setIsMapVisible] = useState(false);
+  // TODO: const [isReportVisible, setIsReportVisible] = useState(false);
+  const [isBlocking, setIsBlocking] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [passengers, setPassengers] = useState<Array<{ _id: string; firstName: string; lastName: string; photo?: string }>>([]);
+  const [blockedPassengers, setBlockedPassengers] = useState<Set<string>>(new Set());
   const [bookingSeats, setBookingSeats] = useState(1);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [isBooking, setIsBooking] = useState(false);
@@ -85,6 +92,20 @@ export const RideDetailsScreen: React.FC = () => {
     return `${ride.driver.firstName} ${ride.driver.lastName}`;
   }, [ride]);
 
+  const handleBlock = async () => {
+    if (!ride?.driver?._id) return;
+    setIsBlocking(true);
+    try {
+      await reportService.blockUser(ride.driver._id);
+      setIsBlocked(true);
+      Alert.alert("Succès", "Utilisateur bloqué avec succès");
+    } catch {
+      Alert.alert("Erreur", "Impossible de bloquer cet utilisateur");
+    } finally {
+      setIsBlocking(false);
+    }
+  };
+
   const departureCoords = useMemo(() => {
     return ride?.departureLocation?.coordinates ?? ride?.departureCoordinates;
   }, [ride]);
@@ -121,6 +142,23 @@ export const RideDetailsScreen: React.FC = () => {
     }
   };
   const maxSeats = ride ? Math.min(ride.availableSeats, 8) : 0;
+  const rideIsPast = ride?.date && new Date(ride.date) < new Date();
+  const canBlockPassenger = isDriver && rideIsPast;
+
+  useEffect(() => {
+    if (!rideId) return;
+    rideService.getPassengers(rideId).then(setPassengers).catch(() => {});
+  }, [rideId]);
+
+  const handleBlockPassenger = async (passengerId: string) => {
+    try {
+      await reportService.blockUser(passengerId);
+      setBlockedPassengers((prev) => new Set(prev).add(passengerId));
+      Alert.alert("Succès", "Passager bloqué avec succès");
+    } catch {
+      Alert.alert("Erreur", "Impossible de bloquer ce passager");
+    }
+  };
 
   const handleBooking = async () => {
     if (!ride || !canBook) {
@@ -237,21 +275,70 @@ export const RideDetailsScreen: React.FC = () => {
             </View>
             <View style={styles.driverInfo}>
               <Text style={styles.driverName}>{driverName}</Text>
-              <Text style={styles.driverRating}>
-                Note: {ride.driver?.rating ?? "5.0"}
-                {ride.driver?.ratingCount
-                  ? ` (${ride.driver.ratingCount} avis)`
-                  : ""}
-              </Text>
             </View>
           </View>
+          {!isDriver && user ? (
+            <View style={styles.actionRow}>
+              <TouchableOpacity
+                style={[styles.blockButton, isBlocked && styles.blockButtonDisabled]}
+                onPress={handleBlock}
+                disabled={isBlocking || isBlocked}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.blockButtonText}>
+                  {isBlocked ? "Bloqué" : isBlocking ? "Blocage..." : "Bloquer cet utilisateur"}
+                </Text>
+              </TouchableOpacity>
+              {/* TODO: Signalement en attente du back office admin
+              <TouchableOpacity
+                style={styles.reportButton}
+                onPress={() => setIsReportVisible(true)}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.reportButtonText}>Signaler ce conducteur</Text>
+              </TouchableOpacity>
+              */}
+            </View>
+          ) : null}
         </View>
 
+<<<<<<< HEAD
         {booked && !isDriver && (
           <Pressable style={styles.contactButton} onPress={handleContactDriver}>
             <MessageCircle size={18} color={colors.white} />
             <Text style={styles.contactButtonText}>Contacter le conducteur</Text>
           </Pressable>
+=======
+        {passengers.length > 0 && (
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Passagers confirmés</Text>
+            {passengers.map((passenger) => (
+              <View key={passenger._id} style={styles.passengerRow}>
+                <View style={styles.passengerAvatar}>
+                  <Text style={styles.passengerInitials}>
+                    {passenger.firstName[0]}{passenger.lastName[0]}
+                  </Text>
+                </View>
+                <Text style={styles.passengerName}>
+                  {passenger.firstName} {passenger.lastName}
+                </Text>
+                {canBlockPassenger && (
+                  <TouchableOpacity
+                    onPress={() => handleBlockPassenger(passenger._id)}
+                    disabled={blockedPassengers.has(passenger._id)}
+                  >
+                    <Text style={[
+                      styles.blockPassengerText,
+                      blockedPassengers.has(passenger._id) && styles.blockPassengerTextDisabled,
+                    ]}>
+                      {blockedPassengers.has(passenger._id) ? "Bloqué" : "Bloquer"}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            ))}
+          </View>
+>>>>>>> origin/main
         )}
 
         <View style={styles.card}>
@@ -329,6 +416,17 @@ export const RideDetailsScreen: React.FC = () => {
         destinationCoordinates={mapDestination}
         onClose={() => setIsMapVisible(false)}
       />
+
+      {/* TODO: Signalement en attente du back office admin
+      {ride.driver?._id ? (
+        <ReportBottomSheet
+          visible={isReportVisible}
+          onClose={() => setIsReportVisible(false)}
+          userId={ride.driver._id}
+          userName={driverName}
+        />
+      ) : null}
+      */}
     </SafeAreaView>
   );
 };
@@ -548,5 +646,86 @@ const styles = StyleSheet.create({
     color: colors.danger,
     textAlign: "center",
     fontSize: 14,
+  },
+  reportButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "flex-start",
+    paddingVertical: 4,
+  },
+  reportButtonText: {
+    fontSize: 12,
+    color: colors.gray[500],
+  },
+  actionRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.gray[200],
+  },
+  blockButton: {
+    marginTop: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#fecaca",
+    backgroundColor: "#fff1f2",
+    alignItems: "center",
+  },
+  blockButtonDisabled: {
+    borderColor: colors.gray[200],
+    backgroundColor: colors.gray[100],
+  },
+  blockButtonText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.danger,
+  },
+  passengerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.gray[100],
+    gap: 10,
+  },
+  passengerAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.primary[100],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  passengerInitials: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: colors.primary[600],
+  },
+  passengerName: {
+    flex: 1,
+    fontSize: 14,
+    color: colors.gray[800],
+  },
+  blockPassengerText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: colors.danger,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#fecaca",
+    backgroundColor: "#fff1f2",
+    overflow: "hidden",
+  },
+  blockPassengerTextDisabled: {
+    color: colors.gray[400],
+    borderColor: colors.gray[200],
+    backgroundColor: colors.gray[100],
   },
 });

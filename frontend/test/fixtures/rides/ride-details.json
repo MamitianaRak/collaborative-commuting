@@ -1,0 +1,20 @@
+{
+  "_id": "ride-1",
+  "departure": "Paris",
+  "destination": "Lyon",
+  "date": "2025-01-01T08:00:00.000Z",
+  "time": "08:00",
+  "availableSeats": 2,
+  "totalSeats": 3,
+  "price": 15,
+  "status": "active",
+  "description": "Trajet test",
+  "driver": {
+    "_id": "driver-1",
+    "firstName": "Alice",
+    "lastName": "Martin",
+    "rating": 4.8,
+    "ratingCount": 12,
+    "photo": null
+  }
+}

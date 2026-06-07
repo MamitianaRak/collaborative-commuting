@@ -59,6 +59,10 @@ const mockBookingModel = {
 
 const mockUserModel = {
   findByIdAndUpdate: jest.fn(),
+  findById: jest.fn().mockReturnValue({
+    select: jest.fn().mockResolvedValue({ blockedUsers: [] }),
+  }),
+  find: jest.fn().mockResolvedValue([]),
 };
 
 describe('RidesService', () => {
@@ -211,6 +215,28 @@ describe('RidesService', () => {
       await expect(
         service.bookRide(mockRideId.toString(), mockUserId.toString(), { seats: 1 }),
       ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should throw ForbiddenException if passenger blocked the driver', async () => {
+      mockRideModel.findById.mockResolvedValue({ ...mockRide, driver: mockDriverId });
+      mockUserModel.findById
+        .mockReturnValueOnce({ select: jest.fn().mockResolvedValue({ blockedUsers: [mockDriverId] }) })
+        .mockReturnValueOnce({ select: jest.fn().mockResolvedValue({ blockedUsers: [] }) });
+
+      await expect(
+        service.bookRide(mockRideId.toString(), mockUserId.toString(), { seats: 1 }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should throw ForbiddenException if driver blocked the passenger', async () => {
+      mockRideModel.findById.mockResolvedValue({ ...mockRide, driver: mockDriverId });
+      mockUserModel.findById
+        .mockReturnValueOnce({ select: jest.fn().mockResolvedValue({ blockedUsers: [] }) })
+        .mockReturnValueOnce({ select: jest.fn().mockResolvedValue({ blockedUsers: [mockUserId] }) });
+
+      await expect(
+        service.bookRide(mockRideId.toString(), mockUserId.toString(), { seats: 1 }),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 
