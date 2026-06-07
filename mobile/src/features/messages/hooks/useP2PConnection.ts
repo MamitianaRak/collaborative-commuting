@@ -158,10 +158,20 @@ export function useP2PConnection({
   );
 
   useEffect(() => {
+    if (!peer || !myPeerId || !remotePeerId) return;
+
+    const outgoing = peer.connect(remotePeerId, { reliable: true });
+    attachConnectionListeners(outgoing);
+
+    return () => {
+      if (outgoing?.open) outgoing.close();
+    };
+  }, [peer, myPeerId, remotePeerId, attachConnectionListeners]);
+
+  useEffect(() => {
     if (!peer || !myPeerId) return;
 
     const handleIncomingConnection = (conn: any) => {
-      // Prefer the incoming connection for shared bidirectional messaging.
       if (!remotePeerId || conn?.peer === remotePeerId) {
         activeConnectionRef.current = conn;
         attachConnectionListeners(conn);

@@ -8,6 +8,7 @@ import {
   registerGlobals,
 } from 'react-native-webrtc';
 import { API_CONFIG } from '../../../shared/config/api.config';
+import { peerService } from '../services/message.service';
 
 const setupWebRTCGlobals = () => {
   if (Platform.OS === 'web') {
@@ -35,10 +36,12 @@ const setupWebRTCGlobals = () => {
 
 interface UsePeerOptions {
   userId: string;
+  username: string;
+  isDriver: boolean;
   peerId?: string;
 }
 
-export function usePeer({ userId, peerId }: UsePeerOptions) {
+export function usePeer({ userId, username, isDriver, peerId }: UsePeerOptions) {
   const peerRef = useRef<Peer | null>(null);
   const [peer, setPeer] = useState<Peer | null>(null);
   const [generatedPeerId, setGeneratedPeerId] = useState<string>('');
@@ -81,6 +84,7 @@ export function usePeer({ userId, peerId }: UsePeerOptions) {
           setPeer(newPeer);
           setConnected(true);
           setError(null);
+          peerService.registerPeer(id, userId, username, isDriver);
         });
 
         newPeer.on('error', (err: any) => {
@@ -106,10 +110,12 @@ export function usePeer({ userId, peerId }: UsePeerOptions) {
     return () => {
       isCancelled = true;
       if (peerRef.current) {
+        const id = peerRef.current.id;
         peerRef.current.destroy();
+        if (id) peerService.disconnectPeer(id);
       }
     };
-  }, [peerId, userId]);
+  }, [peerId, userId, username, isDriver]);
 
   return {
     peer,

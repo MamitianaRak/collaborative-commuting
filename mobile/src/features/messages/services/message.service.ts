@@ -2,6 +2,33 @@ import api from '../../../shared/config/api.config';
 import axios from 'axios';
 import { Message, Conversation } from '../types/message.types';
 
+export const peerService = {
+  async registerPeer(peerId: string, userId: string, username: string, isDriver: boolean) {
+    try {
+      await api.post('/peer/register', { peerId, userId, username, isDriver });
+    } catch {
+      // silent — peer registration is best-effort
+    }
+  },
+
+  async getPeerByUserId(userId: string): Promise<string | null> {
+    try {
+      const response = await api.get(`/peer/user/${userId}`);
+      return response.data?.data?.peerId ?? null;
+    } catch {
+      return null;
+    }
+  },
+
+  async disconnectPeer(peerId: string) {
+    try {
+      await api.delete(`/peer/disconnect/${peerId}`);
+    } catch {
+      // silent
+    }
+  },
+};
+
 const getUserName = (user: any): string => {
   if (!user) return 'User';
   if (user.name) return user.name;

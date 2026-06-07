@@ -9,7 +9,9 @@ const MessagesPeerContext = createContext<MessagesPeerContextValue | null>(null)
 export const MessagesPeerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const userId = user?._id || 'anonymous';
-  const peerState = usePeer({ userId });
+  const username = user ? `${user.firstName} ${user.lastName}`.trim() || user.email : 'Utilisateur';
+  const isDriver = user?.isDriver ?? false;
+  const peerState = usePeer({ userId, username, isDriver });
 
   return <MessagesPeerContext.Provider value={peerState}>{children}</MessagesPeerContext.Provider>;
 };
