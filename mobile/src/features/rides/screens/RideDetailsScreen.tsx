@@ -11,8 +11,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { RouteProp, useRoute } from "@react-navigation/native";
-import { CalendarDays, Clock3, MapPin, Users } from "lucide-react-native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import type { StackNavigationProp } from "@react-navigation/stack";
+import { CalendarDays, Clock3, MapPin, MessageCircle, Users } from "lucide-react-native";
 import { rideService } from "../services/ride.service";
 import { reportService } from "../../users/services/report.service";
 import type { Ride } from "../types/ride.types";
@@ -20,9 +21,10 @@ import type { RootStackParamList } from "../../../navigation/RootNavigator";
 import { LocationMapModal } from "../components/LocationMapModal";
 import { colors } from "../../../shared/theme";
 import { useAuth } from "../../auth/context/AuthContext";
-// TODO: import { ReportBottomSheet } from "../../users/components/ReportBottomSheet";
+import { peerService } from "../../messages/services/message.service";
 
 type RideDetailsRoute = RouteProp<RootStackParamList, "RideDetails">;
+type RideDetailsNav = StackNavigationProp<RootStackParamList>;
 
 const formatDate = (value?: string): string => {
   if (!value) return "Date inconnue";
@@ -37,6 +39,7 @@ const formatDate = (value?: string): string => {
 
 export const RideDetailsScreen: React.FC = () => {
   const route = useRoute<RideDetailsRoute>();
+  const navigation = useNavigation<RideDetailsNav>();
   const { rideId } = route.params;
   const { user } = useAuth();
 
@@ -52,6 +55,7 @@ export const RideDetailsScreen: React.FC = () => {
   const [bookingSeats, setBookingSeats] = useState(1);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [isBooking, setIsBooking] = useState(false);
+  const [booked, setBooked] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -126,6 +130,17 @@ export const RideDetailsScreen: React.FC = () => {
     user && ride?.driver?._id && user._id === ride.driver._id
   );
   const canBook = (ride?.availableSeats ?? 0) > 0 && !isDriver;
+
+  const handleContactDriver = async () => {
+    if (!ride?.driver?._id) return;
+    const driverPeerId = await peerService.getPeerByUserId(ride.driver._id);
+    const driverName = `${ride.driver.firstName} ${ride.driver.lastName}`.trim();
+    if (driverPeerId) {
+      navigation.navigate("Chat", { peerId: driverPeerId, peerName: driverName });
+    } else {
+      Alert.alert("Indisponible", "Le conducteur n'est pas connecté pour le moment.");
+    }
+  };
   const maxSeats = ride ? Math.min(ride.availableSeats, 8) : 0;
   const rideIsPast = ride?.date && new Date(ride.date) < new Date();
   const canBlockPassenger = isDriver && rideIsPast;
@@ -163,6 +178,7 @@ export const RideDetailsScreen: React.FC = () => {
       await rideService.bookRide(ride._id, bookingSeats);
       const refreshed = await rideService.getRideById(ride._id);
       setRide(refreshed);
+      setBooked(true);
       Alert.alert("Reservation", "Reservation effectuee avec succes.");
     } catch (error) {
       const errorMsg =
@@ -285,6 +301,13 @@ export const RideDetailsScreen: React.FC = () => {
             </View>
           ) : null}
         </View>
+
+        {booked && !isDriver && (
+          <Pressable style={styles.contactButton} onPress={handleContactDriver}>
+            <MessageCircle size={18} color={colors.white} />
+            <Text style={styles.contactButtonText}>Contacter le conducteur</Text>
+          </Pressable>
+        )}
 
         {passengers.length > 0 && (
           <View style={styles.card}>
@@ -573,6 +596,20 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "800",
     color: colors.primary[700],
+  },
+  contactButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: colors.primary[700],
+    borderRadius: 12,
+    paddingVertical: 14,
+  },
+  contactButtonText: {
+    color: colors.white,
+    fontWeight: "700",
+    fontSize: 15,
   },
   bookButton: {
     marginTop: 8,
