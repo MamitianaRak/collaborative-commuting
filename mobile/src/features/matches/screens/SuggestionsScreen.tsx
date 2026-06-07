@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -123,15 +123,23 @@ export const SuggestionsScreen: React.FC = () => {
           <View style={styles.rowInputs}>
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Rayon (km)</Text>
-              <View style={styles.inlineInputShell}>
-                <Text style={styles.inlineInput}>{proximityThreshold}</Text>
-              </View>
+              <TextInput
+                style={styles.inlineInputShell}
+                value={proximityThreshold}
+                onChangeText={setProximityThreshold}
+                keyboardType="numeric"
+                returnKeyType="done"
+              />
             </View>
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Max résultats</Text>
-              <View style={styles.inlineInputShell}>
-                <Text style={styles.inlineInput}>{maxResults}</Text>
-              </View>
+              <TextInput
+                style={styles.inlineInputShell}
+                value={maxResults}
+                onChangeText={setMaxResults}
+                keyboardType="numeric"
+                returnKeyType="done"
+              />
             </View>
           </View>
 
@@ -307,8 +315,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gray[50],
     paddingHorizontal: 12,
     paddingVertical: 12,
-  },
-  inlineInput: {
     fontSize: 15,
     color: colors.gray[900],
     fontWeight: "700",
