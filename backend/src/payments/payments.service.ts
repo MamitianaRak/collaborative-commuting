@@ -5,10 +5,17 @@ import Stripe from 'stripe';
 
 @Injectable()
 export class PaymentsService {
-  private stripe: InstanceType<typeof Stripe>;
+  private stripe: InstanceType<typeof Stripe> | null = null;
 
   constructor(@InjectModel('Booking') private readonly bookingModel: Model<any>) {
-    this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
+    const key = process.env.STRIPE_SECRET_KEY || '';
+    if (!key) {
+      // Stripe not configured in this environment - continue without payments
+      // to allow the app to run for development or test environments.
+      return;
+    }
+
+    this.stripe = new Stripe(key, {
       apiVersion: '2026-04-22.dahlia',
     });
   }
@@ -27,6 +34,8 @@ export class PaymentsService {
 
     const ride = booking.ride as any;
     const totalAmount = ride.price * booking.seats;
+
+    if (!this.stripe) throw new BadRequestException('Stripe non configuré');
 
     const session = await this.stripe.checkout.sessions.create({
       payment_method_types: ['card'],
@@ -71,6 +80,8 @@ export class PaymentsService {
     const ride = booking.ride as any;
     const totalAmount = ride.price * booking.seats;
 
+    if (!this.stripe) throw new BadRequestException('Stripe non configuré');
+
     const intent = await this.stripe.paymentIntents.create({
       amount: Math.round(totalAmount * 100),
       currency: 'eur',
@@ -90,6 +101,8 @@ export class PaymentsService {
 
   async handleWebhook(payload: Buffer, signature: string) {
     let event: ReturnType<InstanceType<typeof Stripe>['webhooks']['constructEvent']>;
+
+    if (!this.stripe) throw new BadRequestException('Stripe non configuré');
 
     try {
       event = this.stripe.webhooks.constructEvent(

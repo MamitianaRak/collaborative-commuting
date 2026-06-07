@@ -23,6 +23,7 @@ import {
   ReservationDetailsScreen,
   RideDetailsScreen,
   SearchRidesScreen,
+  SuggestionsScreen,
 } from "../features/rides";
 import { ProfileScreen } from "../features/users/screens/ProfileScreen";
 import { ChatListScreen } from "../features/messages";
@@ -37,6 +38,7 @@ export type RootStackParamList = {
   ResetPassword: { resetToken?: string };
   VerifyEmail: { token: string };
   MainTabs: undefined;
+  Suggestions: undefined;
   Chat: { peerId: string; peerName?: string };
   RideDetails: { rideId: string };
   MyRides: undefined;
@@ -133,6 +135,7 @@ const linking: LinkingOptions<RootStackParamList> = {
       Register: "register",
       ForgotPassword: "forgot-password",
       ResetPassword: "reset-password",
+      Suggestions: "suggestions",
     },
   },
 };
@@ -167,6 +170,15 @@ export const RootNavigator: React.FC = () => {
         ) : (
           <>
             <Stack.Screen name="MainTabs" component={MainTabs} />
+            <Stack.Screen
+              name="Suggestions"
+              component={SuggestionsScreen}
+              options={{
+                headerShown: true,
+                title: "Suggestions",
+                headerBackTitle: "Retour",
+              }}
+            />
             <Stack.Screen name="Chat" component={ChatScreen} />
             <Stack.Screen
               name="RideDetails"

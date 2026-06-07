@@ -163,6 +163,17 @@ export const SearchRidesScreen: React.FC = () => {
             )}
           </TouchableOpacity>
 
+          <TouchableOpacity
+            style={styles.suggestionsButton}
+            onPress={() => navigation.navigate("Suggestions")}
+            accessibilityRole="button"
+            accessibilityLabel="Voir les suggestions"
+          >
+            <Text style={styles.suggestionsButtonText}>
+              Voir les suggestions
+            </Text>
+          </TouchableOpacity>
+
           {apiError ? <Text style={styles.apiError}>{apiError}</Text> : null}
         </View>
 
@@ -259,6 +270,21 @@ const styles = StyleSheet.create({
   },
   searchButtonText: {
     color: colors.white,
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  suggestionsButton: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 13,
+    borderRadius: 12,
+    backgroundColor: colors.gray[100],
+    borderWidth: 1,
+    borderColor: colors.gray[200],
+    marginTop: 10,
+  },
+  suggestionsButtonText: {
+    color: colors.gray[800],
     fontSize: 15,
     fontWeight: "700",
   },

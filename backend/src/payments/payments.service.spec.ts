@@ -52,6 +52,7 @@ describe('PaymentsService', () => {
   let service: PaymentsService;
 
   beforeEach(async () => {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_fake_key_for_tests';
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PaymentsService,
@@ -62,7 +63,10 @@ describe('PaymentsService', () => {
     service = module.get<PaymentsService>(PaymentsService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => {
+    jest.clearAllMocks();
+    delete process.env.STRIPE_SECRET_KEY;
+  });
 
   describe('createCheckoutSession', () => {
     it('retourne une URL de session Stripe', async () => {
