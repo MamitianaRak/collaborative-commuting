@@ -185,6 +185,7 @@ describe('RidesService', () => {
         ride: mockRideId.toString(),
         user: mockUserId.toString(),
         seats: 1,
+        status: 'confirmed',
       });
       expect(result.seats).toBe(1);
     });
