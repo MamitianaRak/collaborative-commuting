@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, Logger, Request } from '@nestjs/common';
+import { Controller, Get, Post, Put, Patch, Delete, Body, Param, Query, Logger, Request } from '@nestjs/common';
 import { RidesService } from './rides.service';
 import { CreateRideDto } from './dto/create-ride.dto';
 import { UpdateRideDto } from './dto/update-ride.dto';
@@ -89,5 +89,27 @@ export class RidesController {
   async getRidePassengers(@Param('id') id: string) {
     this.logger.log(`GET /rides/${id}/passengers`);
     return this.ridesService.getRidePassengers(id);
+  }
+
+  @Auth()
+  @Patch(':rideId/bookings/:bookingId/approve')
+  async approveBooking(
+    @Param('rideId') rideId: string,
+    @Param('bookingId') bookingId: string,
+    @CurrentUser('_id') userId: string,
+  ) {
+    this.logger.log(`PATCH /rides/${rideId}/bookings/${bookingId}/approve by ${userId}`);
+    return this.ridesService.approveBooking(rideId, bookingId, userId);
+  }
+
+  @Auth()
+  @Patch(':rideId/bookings/:bookingId/reject')
+  async rejectBooking(
+    @Param('rideId') rideId: string,
+    @Param('bookingId') bookingId: string,
+    @CurrentUser('_id') userId: string,
+  ) {
+    this.logger.log(`PATCH /rides/${rideId}/bookings/${bookingId}/reject by ${userId}`);
+    return this.ridesService.rejectBooking(rideId, bookingId, userId);
   }
 }
