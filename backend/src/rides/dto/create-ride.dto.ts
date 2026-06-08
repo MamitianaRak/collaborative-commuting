@@ -6,6 +6,7 @@ import {
   IsBoolean,
   IsDateString,
   IsArray,
+  IsIn,
   Min,
   Max,
   MaxLength,
@@ -57,4 +58,9 @@ export class CreateRideDto {
   @IsBoolean()
   @IsOptional()
   isImmediate?: boolean;
+
+  @IsString()
+  @IsOptional()
+  @IsIn(['automatic', 'manual'])
+  approvalMode?: 'automatic' | 'manual';
 }

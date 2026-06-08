@@ -41,6 +41,7 @@ export class RidesService {
       price: dto.price,
       description: dto.description,
       isImmediate: dto.isImmediate || false,
+      approvalMode: dto.approvalMode || 'automatic',
     };
 
     if (dto.departureCoordinates?.length === 2) {
@@ -313,17 +314,70 @@ export class RidesService {
       throw new ConflictException('You have already booked this ride');
     }
 
+    const bookingStatus = (ride as any).approvalMode === 'manual' ? 'pending' : 'confirmed';
+
     const booking = await this.bookingModel.create({
       ride: rideId,
       user: userId,
       seats: dto.seats,
+      status: bookingStatus,
     });
 
     await this.userModel.findByIdAndUpdate(userId, {
       $addToSet: { ridesTaken: rideId },
     });
 
-    this.logger.log(`Booking created: ${userId} → ride ${rideId} (${dto.seats} seat(s))`);
+    this.logger.log(
+      `Booking created: ${userId} → ride ${rideId} (${dto.seats} seat(s), status: ${bookingStatus})`,
+    );
+    return booking;
+  }
+
+  async approveBooking(
+    rideId: string,
+    bookingId: string,
+    driverId: string,
+  ): Promise<BookingDocument> {
+    const ride = await this.rideModel.findById(rideId);
+    if (!ride) throw new NotFoundException('Ride not found');
+    if (ride.driver.toString() !== driverId.toString()) {
+      throw new ForbiddenException('Only the driver can approve bookings');
+    }
+
+    const booking = await this.bookingModel.findOne({ _id: bookingId, ride: rideId });
+    if (!booking) throw new NotFoundException('Booking not found');
+    if (booking.status !== 'pending') {
+      throw new BadRequestException('Only pending bookings can be approved');
+    }
+
+    booking.status = 'confirmed';
+    await booking.save();
+
+    this.logger.log(`Booking approved: ${bookingId} on ride ${rideId} by driver ${driverId}`);
+    return booking;
+  }
+
+  async rejectBooking(
+    rideId: string,
+    bookingId: string,
+    driverId: string,
+  ): Promise<BookingDocument> {
+    const ride = await this.rideModel.findById(rideId);
+    if (!ride) throw new NotFoundException('Ride not found');
+    if (ride.driver.toString() !== driverId.toString()) {
+      throw new ForbiddenException('Only the driver can reject bookings');
+    }
+
+    const booking = await this.bookingModel.findOne({ _id: bookingId, ride: rideId });
+    if (!booking) throw new NotFoundException('Booking not found');
+    if (booking.status !== 'pending') {
+      throw new BadRequestException('Only pending bookings can be rejected');
+    }
+
+    booking.status = 'cancelled';
+    await booking.save();
+
+    this.logger.log(`Booking rejected: ${bookingId} on ride ${rideId} by driver ${driverId}`);
     return booking;
   }
 

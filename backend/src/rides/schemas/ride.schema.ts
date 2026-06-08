@@ -23,6 +23,11 @@ export const RideSchema = new Schema(
       enum: ['pending', 'confirmed', 'completed', 'cancelled'],
       default: 'pending',
     },
+    approvalMode: {
+      type: String,
+      enum: ['automatic', 'manual'],
+      default: 'automatic',
+    },
     isImmediate: { type: Boolean, default: false },
     expiresAt: { type: Date },
   },
