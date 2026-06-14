@@ -115,6 +115,23 @@ describe('UsersService', () => {
       expect(result).not.toHaveProperty('email');
       expect(result).not.toHaveProperty('password');
     });
+
+    it('should include driver preferences', async () => {
+      const userWithPreferences = {
+        ...mockUser,
+        preferences: { music: true, silence: false, animals: true, smoker: false },
+      };
+      const chain = { select: jest.fn().mockResolvedValue(userWithPreferences) };
+      userModel.findById.mockReturnValue(chain);
+
+      const result = await service.getPublicProfile('user1');
+      expect(result.preferences).toEqual({
+        music: true,
+        silence: false,
+        animals: true,
+        smoker: false,
+      });
+    });
   });
 
   describe('updateProfile', () => {
@@ -140,6 +157,22 @@ describe('UsersService', () => {
       await expect(service.updateProfile('user1', 'user1', { bio: 'Test' })).rejects.toThrow(
         NotFoundException,
       );
+    });
+
+    it('should update driver preferences', async () => {
+      const preferences = { music: true, silence: false, animals: true, smoker: false };
+      const updated = { ...mockUser, preferences };
+      const chain = { select: jest.fn().mockResolvedValue(updated) };
+      userModel.findByIdAndUpdate.mockReturnValue(chain);
+
+      const result = await service.updateProfile('user1', 'user1', { preferences });
+
+      expect(userModel.findByIdAndUpdate).toHaveBeenCalledWith(
+        'user1',
+        { $set: { preferences } },
+        { new: true },
+      );
+      expect(result.preferences).toEqual(preferences);
     });
   });
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { User, UserX, Camera } from 'lucide-react'
+import { User, UserX, Camera, Music, VolumeX, PawPrint, Cigarette } from 'lucide-react'
 import { useAuth } from '../../auth/context/AuthContext'
 import { Card, ControlledInput, Button } from '../../../shared/components'
 import { userService } from '../services/user.service'
@@ -9,6 +9,15 @@ import { reportService } from '../services/report.service'
 import { profileSchema, type ProfileFormData } from '../zod-schemas/profile.schema'
 import type { AxiosError } from 'axios'
 import type { User as UserType } from '../types/user.types'
+
+const DEFAULT_PREFERENCES = { music: false, silence: false, animals: false, smoker: false }
+
+const PREFERENCE_OPTIONS = [
+  { name: 'preferences.music' as const, icon: Music, label: 'Musique', description: "J'aime écouter de la musique pendant le trajet" },
+  { name: 'preferences.silence' as const, icon: VolumeX, label: 'Silence', description: 'Je préfère les trajets calmes, sans discussion' },
+  { name: 'preferences.animals' as const, icon: PawPrint, label: 'Animaux', description: "J'accepte les animaux de compagnie à bord" },
+  { name: 'preferences.smoker' as const, icon: Cigarette, label: 'Fumeur', description: 'Il est possible de fumer pendant le trajet' },
+]
 
 interface Message {
   type: 'success' | 'error' | ''
@@ -67,6 +76,7 @@ const Profile = () => {
       lastName: '',
       phone: '',
       bio: '',
+      preferences: DEFAULT_PREFERENCES,
     },
   })
 
@@ -77,6 +87,7 @@ const Profile = () => {
         lastName: user.lastName || '',
         phone: user.phone || '',
         bio: user.bio || '',
+        preferences: { ...DEFAULT_PREFERENCES, ...user.preferences },
       })
     }
   }, [user, reset])
@@ -84,7 +95,8 @@ const Profile = () => {
   const onSubmit = async (data: ProfileFormData) => {
     setMessage({ type: '', text: '' })
     try {
-      await userService.updateProfile(user!._id, data)
+      const updated = await userService.updateProfile(user!._id, data)
+      updateUser({ ...user!, ...updated })
       setMessage({ type: 'success', text: 'Profil mis à jour avec succès' })
     } catch (err) {
       const axiosError = err as AxiosError<{ message: string }>
@@ -192,6 +204,49 @@ const Profile = () => {
                   {errors.bio && (
                     <p className="text-red-500 text-sm mt-1">{errors.bio.message}</p>
                   )}
+                </div>
+
+                <div className="mb-4">
+                  <h3 className="block text-sm font-medium text-gray-700 mb-1">
+                    Préférences de trajet
+                  </h3>
+                  <div className="divide-y divide-gray-100">
+                    {PREFERENCE_OPTIONS.map(({ name, icon: Icon, label, description }) => (
+                      <Controller
+                        key={name}
+                        control={control}
+                        name={name}
+                        render={({ field }) => (
+                          <label className="flex items-center justify-between gap-3 py-3 cursor-pointer">
+                            <div className="flex items-center gap-3">
+                              <Icon size={20} className="text-gray-500" />
+                              <div>
+                                <p className="text-sm font-medium text-gray-800">{label}</p>
+                                <p className="text-xs text-gray-500">{description}</p>
+                              </div>
+                            </div>
+                            <input
+                              type="checkbox"
+                              checked={field.value}
+                              onChange={(e) => field.onChange(e.target.checked)}
+                              className="sr-only"
+                            />
+                            <div
+                              className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${
+                                field.value ? 'bg-primary-600' : 'bg-gray-300'
+                              }`}
+                            >
+                              <div
+                                className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
+                                  field.value ? 'translate-x-5' : ''
+                                }`}
+                              />
+                            </div>
+                          </label>
+                        )}
+                      />
+                    ))}
+                  </div>
                 </div>
 
                 <Button

@@ -1,10 +1,12 @@
 import apiClient from "../../../shared/config/api.config";
+import type { UserPreferences } from "../../auth/types/auth.types";
 
 export interface UpdateProfileData {
   firstName?: string;
   lastName?: string;
   phone?: string;
   bio?: string;
+  preferences?: UserPreferences;
 }
 
 export interface UserProfile {
@@ -18,6 +20,7 @@ export interface UserProfile {
   isDriver: boolean;
   rating: number;
   ratingCount: number;
+  preferences?: UserPreferences;
 }
 
 class UserService {
