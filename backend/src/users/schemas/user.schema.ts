@@ -22,6 +22,12 @@ export const UserSchema = new Schema(
     emailVerificationExpires: { type: Date },
     phoneVerified: { type: Boolean, default: false },
     blockedUsers: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    preferences: {
+      music: { type: Boolean, default: false },
+      silence: { type: Boolean, default: false },
+      animals: { type: Boolean, default: false },
+      smoker: { type: Boolean, default: false },
+    },
   },
   { timestamps: true },
 );

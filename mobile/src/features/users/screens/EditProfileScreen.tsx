@@ -9,14 +9,35 @@ import {
   Alert,
   ActivityIndicator,
   Image,
+  Switch,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { useNavigation } from "@react-navigation/native";
-import { Camera, User } from "lucide-react-native";
+import { Camera, User, Music, VolumeX, PawPrint, Cigarette } from "lucide-react-native";
 import { useAuth } from "../../auth/context/AuthContext";
 import { userService } from "../services/user.service";
 import { colors } from "../../../shared/theme";
+import type { UserPreferences } from "../../auth/types/auth.types";
+
+const DEFAULT_PREFERENCES: UserPreferences = {
+  music: false,
+  silence: false,
+  animals: false,
+  smoker: false,
+};
+
+const PREFERENCE_OPTIONS: {
+  key: keyof UserPreferences;
+  icon: typeof Music;
+  label: string;
+  description: string;
+}[] = [
+  { key: "music", icon: Music, label: "Musique", description: "J'aime écouter de la musique pendant le trajet" },
+  { key: "silence", icon: VolumeX, label: "Silence", description: "Je préfère les trajets calmes, sans discussion" },
+  { key: "animals", icon: PawPrint, label: "Animaux", description: "J'accepte les animaux de compagnie à bord" },
+  { key: "smoker", icon: Cigarette, label: "Fumeur", description: "Il est possible de fumer pendant le trajet" },
+];
 
 export const EditProfileScreen: React.FC = () => {
   const { user, updateUser } = useAuth();
@@ -27,6 +48,10 @@ export const EditProfileScreen: React.FC = () => {
   const [phone, setPhone] = useState(user?.phone || "");
   const [bio, setBio] = useState(user?.bio || "");
   const [photo, setPhoto] = useState(user?.photo || "");
+  const [preferences, setPreferences] = useState<UserPreferences>({
+    ...DEFAULT_PREFERENCES,
+    ...user?.preferences,
+  });
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
@@ -65,8 +90,8 @@ export const EditProfileScreen: React.FC = () => {
     if (!user) return;
     setSaving(true);
     try {
-      await userService.updateProfile(user._id, { firstName, lastName, phone, bio });
-      await updateUser({ firstName, lastName, phone, bio });
+      await userService.updateProfile(user._id, { firstName, lastName, phone, bio, preferences });
+      await updateUser({ firstName, lastName, phone, bio, preferences });
       Alert.alert("Succès", "Profil mis à jour avec succès", [
         { text: "OK", onPress: () => navigation.goBack() },
       ]);
@@ -151,6 +176,31 @@ export const EditProfileScreen: React.FC = () => {
               textAlignVertical="top"
             />
           </View>
+        </View>
+
+        {/* Preferences */}
+        <View style={styles.form}>
+          <Text style={styles.sectionTitle}>Préférences de trajet</Text>
+          {PREFERENCE_OPTIONS.map(({ key, icon: Icon, label, description }, index) => (
+            <View
+              key={key}
+              style={[styles.preferenceRow, index === PREFERENCE_OPTIONS.length - 1 && styles.preferenceRowLast]}
+            >
+              <View style={styles.preferenceInfo}>
+                <Icon size={20} color={colors.gray[500]} />
+                <View style={styles.preferenceText}>
+                  <Text style={styles.preferenceLabel}>{label}</Text>
+                  <Text style={styles.preferenceDescription}>{description}</Text>
+                </View>
+              </View>
+              <Switch
+                value={preferences[key]}
+                onValueChange={(value) => setPreferences((prev) => ({ ...prev, [key]: value }))}
+                trackColor={{ false: colors.gray[300], true: colors.primary[600] }}
+                thumbColor={colors.white}
+              />
+            </View>
+          ))}
         </View>
 
         <TouchableOpacity
@@ -250,6 +300,43 @@ const styles = StyleSheet.create({
   bioInput: {
     height: 100,
     paddingTop: 10,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.gray[700],
+  },
+  preferenceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.gray[100],
+  },
+  preferenceRowLast: {
+    borderBottomWidth: 0,
+    paddingBottom: 0,
+  },
+  preferenceInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    flex: 1,
+    marginRight: 12,
+  },
+  preferenceText: {
+    flex: 1,
+    gap: 2,
+  },
+  preferenceLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.gray[800],
+  },
+  preferenceDescription: {
+    fontSize: 12,
+    color: colors.gray[500],
   },
   saveButton: {
     backgroundColor: colors.primary[600],

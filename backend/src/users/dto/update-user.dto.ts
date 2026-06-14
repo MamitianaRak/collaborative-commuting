@@ -1,5 +1,23 @@
-import { IsString, IsOptional, IsBoolean, MaxLength, Matches } from 'class-validator';
-import { Transform } from 'class-transformer';
+import { IsString, IsOptional, IsBoolean, MaxLength, Matches, ValidateNested } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+
+export class UpdatePreferencesDto {
+  @IsBoolean()
+  @IsOptional()
+  music?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  silence?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  animals?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  smoker?: boolean;
+}
 
 export class UpdateUserDto {
   @IsString()
@@ -31,4 +49,9 @@ export class UpdateUserDto {
   @IsBoolean()
   @IsOptional()
   isDriver?: boolean;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdatePreferencesDto)
+  preferences?: UpdatePreferencesDto;
 }

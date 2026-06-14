@@ -1,5 +1,12 @@
 import { Document, Types } from 'mongoose';
 
+export interface UserPreferences {
+  music: boolean;
+  silence: boolean;
+  animals: boolean;
+  smoker: boolean;
+}
+
 export interface UserDocument extends Document {
   firstName: string;
   lastName: string;
@@ -21,6 +28,7 @@ export interface UserDocument extends Document {
   emailVerificationExpires?: Date;
   phoneVerified: boolean;
   blockedUsers?: Types.ObjectId[];
+  preferences?: UserPreferences;
   createdAt: Date;
   updatedAt: Date;
 }

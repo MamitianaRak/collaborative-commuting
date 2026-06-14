@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Document } from 'mongoose';
-import { UserDocument } from './interfaces/user.interface';
+import { UserDocument, UserPreferences } from './interfaces/user.interface';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { RateUserDto } from './dto/rate-user.dto';
 
@@ -50,6 +50,7 @@ export class UsersService {
     isDriver: boolean;
     rating: number;
     ratingCount: number;
+    preferences?: UserPreferences;
     createdAt: Date;
   }> {
     const user = await this.findById(id);
@@ -62,6 +63,7 @@ export class UsersService {
       isDriver: user.isDriver,
       rating: user.rating,
       ratingCount: user.ratingCount,
+      preferences: user.preferences,
       createdAt: user.createdAt,
     };
   }
