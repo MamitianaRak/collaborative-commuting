@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ChatBox } from '../components';
-import { usePeer, useP2PConnection, type P2PMessage } from '../hooks';
+import { ChatBox, CallBar } from '../components';
+import { usePeer, useP2PConnection, usePeerCall, type P2PMessage } from '../hooks';
 import { useAuth } from '../../auth';
 
 import { messageService } from '../services/message.service';
@@ -22,6 +22,21 @@ export function MessagesPage() {
     myPeerId: peerId,
     remotePeerId,
   });
+
+  // P2P voice call hook
+  const {
+    callStatus,
+    incomingCallerId,
+    isMuted,
+    callDuration,
+    remoteStream,
+    error: callError,
+    startCall,
+    answerCall,
+    rejectCall,
+    endCall,
+    toggleMute,
+  } = usePeerCall({ peer, remotePeerId });
 
   // Sync incoming P2P messages
   useEffect(() => {
@@ -122,14 +137,30 @@ export function MessagesPage() {
       </div>
 
       {/* Chat View - Using ChatBox Component */}
-      <div className="hidden md:flex md:col-span-2 h-screen w-full">
-        <ChatBox
+      <div className="hidden md:flex md:col-span-2 h-screen w-full flex-col">
+        <CallBar
+          callStatus={callStatus}
+          incomingCallerId={incomingCallerId}
           remotePeerId={remotePeerId}
-          messages={p2pMessages}
-          onSendMessage={handleSendMessage}
-          connected={connected}
-          myPeerId={peerId}
+          callDuration={callDuration}
+          isMuted={isMuted}
+          remoteStream={remoteStream}
+          error={callError}
+          onStartCall={startCall}
+          onAnswerCall={answerCall}
+          onRejectCall={rejectCall}
+          onEndCall={endCall}
+          onToggleMute={toggleMute}
         />
+        <div className="flex-1 min-h-0">
+          <ChatBox
+            remotePeerId={remotePeerId}
+            messages={p2pMessages}
+            onSendMessage={handleSendMessage}
+            connected={connected}
+            myPeerId={peerId}
+          />
+        </div>
       </div>
     </div>
   );
