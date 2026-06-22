@@ -20,6 +20,32 @@ export interface RideDocument extends Document {
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
   isImmediate: boolean;
   expiresAt?: Date;
+  subscription?: Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface RideSubscriptionDocument extends Document {
+  driver: Types.ObjectId;
+  departure: string;
+  destination: string;
+  departureLocation?: {
+    type: string;
+    coordinates: number[];
+  };
+  destinationLocation?: {
+    type: string;
+    coordinates: number[];
+  };
+  daysOfWeek: number[];
+  time: string;
+  totalSeats: number;
+  price: number;
+  description?: string;
+  approvalMode: 'automatic' | 'manual';
+  active: boolean;
+  startDate: Date;
+  endDate?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
