@@ -38,14 +38,22 @@ describe('RideRequests (e2e)', () => {
     );
     await app.init();
 
-    const passengerRes = await request(app.getHttpServer())
-      .post('/api/auth/register')
-      .send({ email: 'passenger@test.com', password: 'Test1234!', firstName: 'Marie', lastName: 'Rakoto', phone: '+261340000001' });
+    const passengerRes = await request(app.getHttpServer()).post('/api/auth/register').send({
+      email: 'passenger@test.com',
+      password: 'Test1234!',
+      firstName: 'Marie',
+      lastName: 'Rakoto',
+      phone: '+261340000001',
+    });
     passengerToken = passengerRes.body.token;
 
-    const driverRes = await request(app.getHttpServer())
-      .post('/api/auth/register')
-      .send({ email: 'driver@test.com', password: 'Test1234!', firstName: 'Jean', lastName: 'Dupont', phone: '+261340000002' });
+    const driverRes = await request(app.getHttpServer()).post('/api/auth/register').send({
+      email: 'driver@test.com',
+      password: 'Test1234!',
+      firstName: 'Jean',
+      lastName: 'Dupont',
+      phone: '+261340000002',
+    });
     driverToken = driverRes.body.token;
 
     const UserModel = moduleFixture.get('UserModel');
@@ -63,7 +71,11 @@ describe('RideRequests (e2e)', () => {
     it('returns 401 without token', async () => {
       await request(app.getHttpServer())
         .post('/api/ride-requests')
-        .send({ departure: 'Gare routière', destination: 'Aéroport', pickupCoordinates: [47.5361, -18.8792] })
+        .send({
+          departure: 'Gare routière',
+          destination: 'Aéroport',
+          pickupCoordinates: [47.5361, -18.8792],
+        })
         .expect(401);
     });
 
@@ -71,7 +83,12 @@ describe('RideRequests (e2e)', () => {
       const res = await request(app.getHttpServer())
         .post('/api/ride-requests')
         .set('Authorization', `Bearer ${passengerToken}`)
-        .send({ departure: 'Gare routière', destination: 'Aéroport', pickupCoordinates: [47.5361, -18.8792], seats: 1 })
+        .send({
+          departure: 'Gare routière',
+          destination: 'Aéroport',
+          pickupCoordinates: [47.5361, -18.8792],
+          seats: 1,
+        })
         .expect(201);
 
       expect(res.body.status).toBe('pending');
@@ -82,7 +99,11 @@ describe('RideRequests (e2e)', () => {
       await request(app.getHttpServer())
         .post('/api/ride-requests')
         .set('Authorization', `Bearer ${passengerToken}`)
-        .send({ departure: 'Autre départ', destination: 'Autre destination', pickupCoordinates: [47.54, -18.88] })
+        .send({
+          departure: 'Autre départ',
+          destination: 'Autre destination',
+          pickupCoordinates: [47.54, -18.88],
+        })
         .expect(409);
     });
 
@@ -90,7 +111,11 @@ describe('RideRequests (e2e)', () => {
       await request(app.getHttpServer())
         .post('/api/ride-requests')
         .set('Authorization', `Bearer ${driverToken}`)
-        .send({ departure: 'Même endroit', destination: 'Même endroit', pickupCoordinates: [47.5361, -18.8792] })
+        .send({
+          departure: 'Même endroit',
+          destination: 'Même endroit',
+          pickupCoordinates: [47.5361, -18.8792],
+        })
         .expect(400);
     });
   });
@@ -227,7 +252,12 @@ describe('RideRequests (e2e)', () => {
       const res = await request(app.getHttpServer())
         .post('/api/ride-requests')
         .set('Authorization', `Bearer ${passengerToken}`)
-        .send({ departure: 'Centre ville', destination: 'Université', pickupCoordinates: [47.54, -18.88], seats: 1 });
+        .send({
+          departure: 'Centre ville',
+          destination: 'Université',
+          pickupCoordinates: [47.54, -18.88],
+          seats: 1,
+        });
       cancelRequestId = res.body._id;
     });
 

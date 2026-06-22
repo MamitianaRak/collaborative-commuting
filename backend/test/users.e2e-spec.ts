@@ -205,7 +205,10 @@ describe('Users (e2e)', () => {
     it('should reject without authentication', async () => {
       await request(app.getHttpServer())
         .post(`/api/users/${driverId}/photo`)
-        .attach('photo', Buffer.from('fake-image'), { filename: 'photo.jpg', contentType: 'image/jpeg' })
+        .attach('photo', Buffer.from('fake-image'), {
+          filename: 'photo.jpg',
+          contentType: 'image/jpeg',
+        })
         .expect(401);
     });
 
@@ -213,7 +216,10 @@ describe('Users (e2e)', () => {
       await request(app.getHttpServer())
         .post(`/api/users/${driverId}/photo`)
         .set('Authorization', `Bearer ${driverToken}`)
-        .attach('photo', Buffer.from('fake-image'), { filename: 'photo.gif', contentType: 'image/gif' })
+        .attach('photo', Buffer.from('fake-image'), {
+          filename: 'photo.gif',
+          contentType: 'image/gif',
+        })
         .expect(400);
     });
   });

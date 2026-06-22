@@ -66,9 +66,7 @@ export class RideRequestsService {
     }
 
     const rideRequest = await this.rideRequestModel.create(data);
-    this.logger.log(
-      `RideRequest created: ${rideRequest._id} by passenger ${passengerId}`,
-    );
+    this.logger.log(`RideRequest created: ${rideRequest._id} by passenger ${passengerId}`);
     return rideRequest;
   }
 
@@ -133,25 +131,37 @@ export class RideRequestsService {
       .populate('passenger', 'firstName lastName photo');
 
     // Exclude the driver's own requests
-    return requests.filter(
-      (r) => r.passenger.toString() !== driverId.toString(),
-    );
+    return requests.filter((r) => r.passenger.toString() !== driverId.toString());
   }
 
   // ─── PROPOSE ─────────────────────────────────────────
 
-  async propose(requestId: string, driverId: string, price: number, seats: number): Promise<RideRequestDocument> {
+  async propose(
+    requestId: string,
+    driverId: string,
+    price: number,
+    seats: number,
+  ): Promise<RideRequestDocument> {
     const rideRequest = await this.rideRequestModel.findOneAndUpdate(
       { _id: requestId, status: 'pending' },
-      { $set: { status: 'proposed', proposedBy: driverId, proposedPrice: price, proposedSeats: seats } },
+      {
+        $set: {
+          status: 'proposed',
+          proposedBy: driverId,
+          proposedPrice: price,
+          proposedSeats: seats,
+        },
+      },
       { new: true },
     );
 
     if (!rideRequest) {
-      throw new ConflictException('Cette demande n\'est plus disponible');
+      throw new ConflictException("Cette demande n'est plus disponible");
     }
 
-    this.logger.log(`RideRequest ${requestId} proposed by driver ${driverId} at ${price}€ for ${seats} seat(s)`);
+    this.logger.log(
+      `RideRequest ${requestId} proposed by driver ${driverId} at ${price}€ for ${seats} seat(s)`,
+    );
     return rideRequest;
   }
 
@@ -208,7 +218,10 @@ export class RideRequestsService {
   async reject(requestId: string, passengerId: string): Promise<RideRequestDocument> {
     const rideRequest = await this.rideRequestModel.findOneAndUpdate(
       { _id: requestId, passenger: passengerId, status: 'proposed' },
-      { $set: { status: 'pending' }, $unset: { proposedBy: 1, proposedPrice: 1, proposedSeats: 1 } },
+      {
+        $set: { status: 'pending' },
+        $unset: { proposedBy: 1, proposedPrice: 1, proposedSeats: 1 },
+      },
       { new: true },
     );
 
@@ -230,9 +243,7 @@ export class RideRequestsService {
     );
 
     if (!rideRequest) {
-      throw new NotFoundException(
-        'Demande introuvable ou déjà traitée',
-      );
+      throw new NotFoundException('Demande introuvable ou déjà traitée');
     }
 
     this.logger.log(`RideRequest ${requestId} cancelled by passenger ${passengerId}`);

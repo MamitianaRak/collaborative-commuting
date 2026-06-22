@@ -13,7 +13,11 @@ export class UploadService {
     });
   }
 
-  async uploadProfilePhoto(file: { buffer: Buffer; mimetype: string; size: number }): Promise<string> {
+  async uploadProfilePhoto(file: {
+    buffer: Buffer;
+    mimetype: string;
+    size: number;
+  }): Promise<string> {
     if (!file) {
       throw new BadRequestException('No file provided');
     }

@@ -13,11 +13,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 import { MapPin, ArrowRight, Navigation } from "lucide-react-native";
-import { useNavigation } from "@react-navigation/native";
-import type { NavigationProp } from "@react-navigation/native";
 import { rideRequestService } from "../services/rideRequest.service";
 import type { RideRequest } from "../types/ride-request.types";
-import type { RootStackParamList } from "../../../navigation/RootNavigator";
 import { colors } from "../../../shared/theme";
 
 const POLL_INTERVAL_MS = 5000;
@@ -40,8 +37,6 @@ function getDistanceKm(
 }
 
 export const NearbyRequestsScreen: React.FC = () => {
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-
   const [requests, setRequests] = useState<RideRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

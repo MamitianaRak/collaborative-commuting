@@ -1,14 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Patch,
-  Delete,
-  Body,
-  Param,
-  Query,
-  Logger,
-} from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, Logger } from '@nestjs/common';
 import { RideRequestsService } from './ride-requests.service';
 import { CreateRideRequestDto } from './dto/create-ride-request.dto';
 import { NearbyRideRequestDto } from './dto/nearby-ride-request.dto';
@@ -24,30 +14,21 @@ export class RideRequestsController {
 
   @Auth()
   @Post()
-  async create(
-    @Body() dto: CreateRideRequestDto,
-    @CurrentUser('_id') userId: string,
-  ) {
+  async create(@Body() dto: CreateRideRequestDto, @CurrentUser('_id') userId: string) {
     this.logger.log(`POST /ride-requests by ${userId}`);
     return this.rideRequestsService.create(userId, dto);
   }
 
   @Auth()
   @Get('nearby')
-  async getNearby(
-    @Query() query: NearbyRideRequestDto,
-    @CurrentUser('_id') userId: string,
-  ) {
+  async getNearby(@Query() query: NearbyRideRequestDto, @CurrentUser('_id') userId: string) {
     this.logger.log(`GET /ride-requests/nearby by ${userId}`);
     return this.rideRequestsService.getNearby(userId, query.lat, query.lng, query.radius);
   }
 
   @Auth()
   @Get(':id')
-  async getStatus(
-    @Param('id') id: string,
-    @CurrentUser('_id') userId: string,
-  ) {
+  async getStatus(@Param('id') id: string, @CurrentUser('_id') userId: string) {
     this.logger.log(`GET /ride-requests/${id} by ${userId}`);
     return this.rideRequestsService.getStatus(id, userId);
   }
@@ -65,30 +46,21 @@ export class RideRequestsController {
 
   @Auth()
   @Patch(':id/confirm')
-  async confirm(
-    @Param('id') id: string,
-    @CurrentUser('_id') userId: string,
-  ) {
+  async confirm(@Param('id') id: string, @CurrentUser('_id') userId: string) {
     this.logger.log(`PATCH /ride-requests/${id}/confirm by ${userId}`);
     return this.rideRequestsService.confirm(id, userId);
   }
 
   @Auth()
   @Patch(':id/reject')
-  async reject(
-    @Param('id') id: string,
-    @CurrentUser('_id') userId: string,
-  ) {
+  async reject(@Param('id') id: string, @CurrentUser('_id') userId: string) {
     this.logger.log(`PATCH /ride-requests/${id}/reject by ${userId}`);
     return this.rideRequestsService.reject(id, userId);
   }
 
   @Auth()
   @Delete(':id')
-  async cancel(
-    @Param('id') id: string,
-    @CurrentUser('_id') userId: string,
-  ) {
+  async cancel(@Param('id') id: string, @CurrentUser('_id') userId: string) {
     this.logger.log(`DELETE /ride-requests/${id} by ${userId}`);
     return this.rideRequestsService.cancel(id, userId);
   }
