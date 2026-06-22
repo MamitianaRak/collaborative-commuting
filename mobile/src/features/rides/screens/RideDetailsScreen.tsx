@@ -165,7 +165,7 @@ export const RideDetailsScreen: React.FC = () => {
       if (isDriver) {
         Alert.alert(
           "Reservation",
-          "Vous ne pouvez pas reserver votre propre trajet."
+          "Vous ne pouvez pas réserver votre propre trajet."
         );
       }
       return;
@@ -179,11 +179,11 @@ export const RideDetailsScreen: React.FC = () => {
       const refreshed = await rideService.getRideById(ride._id);
       setRide(refreshed);
       setBooked(true);
-      Alert.alert("Reservation", "Reservation effectuee avec succes.");
+      Alert.alert("Réservation", "Réservation effectuée avec succès.");
     } catch (error) {
       const errorMsg =
         error instanceof Error ? error.message : "Erreur inconnue";
-      setBookingError(`Impossible de reserver. ${errorMsg}`);
+      setBookingError(`Impossible de réserver. ${errorMsg}`);
     } finally {
       setIsBooking(false);
     }
@@ -241,7 +241,7 @@ export const RideDetailsScreen: React.FC = () => {
             </View>
             <View style={styles.metaItem}>
               <Text style={styles.metaLabel}>Prix</Text>
-              <Text style={styles.priceValue}>{ride.price} EUR</Text>
+              <Text style={styles.priceValue}>{ride.price} €</Text>
             </View>
           </View>
 
@@ -377,7 +377,7 @@ export const RideDetailsScreen: React.FC = () => {
               <View style={styles.priceRow}>
                 <Text style={styles.metaLabel}>Total</Text>
                 <Text style={styles.totalPrice}>
-                  {ride.price * bookingSeats} EUR
+                  {ride.price * bookingSeats} €
                 </Text>
               </View>
 
@@ -394,14 +394,14 @@ export const RideDetailsScreen: React.FC = () => {
                 ]}
               >
                 <Text style={styles.bookButtonText}>
-                  {isBooking ? "Reservation..." : "Reserver"}
+                  {isBooking ? "Réservation..." : "Réserver"}
                 </Text>
               </Pressable>
             </View>
           ) : (
             <Text style={styles.emptyText}>
               {isDriver
-                ? "Vous ne pouvez pas reserver votre propre trajet."
+                ? "Vous ne pouvez pas réserver votre propre trajet."
                 : "Aucune place disponible pour ce trajet."}
             </Text>
           )}

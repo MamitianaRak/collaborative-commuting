@@ -71,14 +71,14 @@ export const SearchRidesScreen: React.FC = () => {
 
   const emptyMessage = useMemo(() => {
     if (!hasSearched) {
-      return "Saisis ton depart, ta destination et la date pour rechercher des trajets.";
+      return "Saisis ton départ, ta destination et la date pour rechercher des trajets.";
     }
 
     if (isLoading) {
       return "Recherche en cours...";
     }
 
-    return "Aucun trajet trouve pour ces criteres.";
+    return "Aucun trajet trouvé pour ces critères.";
   }, [hasSearched, isLoading]);
 
   return (
@@ -90,7 +90,7 @@ export const SearchRidesScreen: React.FC = () => {
         <View style={styles.header}>
           <Text style={styles.title}>Rechercher un trajet</Text>
           <Text style={styles.subtitle}>
-            Trouve rapidement un covoiturage disponible.
+            Trouvez rapidement un covoiturage disponible.
           </Text>
         </View>
 
@@ -100,7 +100,7 @@ export const SearchRidesScreen: React.FC = () => {
             name="departure"
             render={({ field: { onChange, value } }) => (
               <LocationPicker
-                label="Depart"
+                label="Départ"
                 value={value}
                 onInputChange={onChange}
                 onLocationChange={(name) => onChange(name)}

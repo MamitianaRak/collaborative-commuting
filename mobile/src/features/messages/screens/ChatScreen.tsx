@@ -94,7 +94,7 @@ export const ChatScreen: React.FC<Props> = ({ route, navigation }) => {
 
       <View style={styles.peerBanner}>
         <Text style={styles.peerBannerText}>
-          Communication temps reel active entre appareils via PeerJS.
+          Communication temps réel active entre appareils via PeerJS.
         </Text>
       </View>
 
@@ -146,7 +146,7 @@ export const ChatScreen: React.FC<Props> = ({ route, navigation }) => {
       <View style={styles.inputBar}>
         <TextInput
           style={styles.input}
-          placeholder="Ecrire un message..."
+          placeholder="Écrire un message..."
           placeholderTextColor="#9ca3af"
           value={draft}
           onChangeText={setDraft}

@@ -18,7 +18,7 @@ import { useAuth } from "../../auth/context/AuthContext";
 import { colors } from "../../../shared/theme";
 
 const emptyStateMessage =
-  "Aucun trajet propose pour le moment. Cree un trajet pour le voir ici.";
+  "Aucun trajet proposé pour le moment. Créez un trajet pour le voir ici.";
 
 type MyRidesNavigationProp = NavigationProp<RootStackParamList>;
 
@@ -33,7 +33,7 @@ export const MyRidesScreen: React.FC = () => {
   const loadRides = useCallback(async () => {
     if (!user?._id) {
       setRides([]);
-      setError("Utilisateur non connecte.");
+      setError("Utilisateur non connecté.");
       setLoading(false);
       return;
     }
@@ -70,9 +70,9 @@ export const MyRidesScreen: React.FC = () => {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.title}>Mes trajets proposes</Text>
+          <Text style={styles.title}>Mes trajets proposés</Text>
           <Text style={styles.subtitle}>
-            Retrouvez tous les trajets que vous avez proposes.
+            Retrouvez tous les trajets que vous avez proposés.
           </Text>
         </View>
 

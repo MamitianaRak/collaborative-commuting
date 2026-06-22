@@ -1,21 +1,36 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 
 @Injectable()
 export class EmailService {
   private readonly transporter: nodemailer.Transporter;
+  private readonly logger = new Logger(EmailService.name);
+  private readonly isReal: boolean;
 
   constructor() {
-    this.transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_APP_PASSWORD,
-      },
-    });
+    const isProd = process.env.NODE_ENV === 'production';
+    const hasCredentials = !!process.env.GMAIL_USER && !!process.env.GMAIL_APP_PASSWORD;
+    this.isReal = isProd && hasCredentials;
+
+    if (this.isReal) {
+      this.transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: process.env.GMAIL_USER,
+          pass: process.env.GMAIL_APP_PASSWORD,
+        },
+      });
+    } else {
+      // Fake transport : log only, no real delivery
+      this.transporter = nodemailer.createTransport({ jsonTransport: true });
+    }
   }
 
   async sendVerificationEmail(email: string, token: string): Promise<void> {
+    if (!this.isReal) {
+      this.logger.debug(`[DEV] Verification email for ${email} — token: ${token}`);
+      return;
+    }
     const webUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/auth/verify-email?token=${token}`;
     const mobileUrl = `covoithub://verify-email?token=${token}`;
 
@@ -40,6 +55,10 @@ export class EmailService {
   }
 
   async sendPasswordResetEmail(email: string, token: string): Promise<void> {
+    if (!this.isReal) {
+      this.logger.debug(`[DEV] Password reset email for ${email} — token: ${token}`);
+      return;
+    }
     const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/auth/reset-password?token=${token}`;
 
     await this.transporter.sendMail({
