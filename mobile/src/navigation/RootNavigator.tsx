@@ -27,6 +27,8 @@ import {
 } from "../features/rides";
 import { ProfileScreen } from "../features/users/screens/ProfileScreen";
 import { EditProfileScreen } from "../features/users/screens/EditProfileScreen";
+import { ImmediateRideScreen } from "../features/rides/screens/ImmediateRideScreen";
+import { NearbyRequestsScreen } from "../features/rides/screens/NearbyRequestsScreen";
 import { ChatListScreen } from "../features/messages";
 import { ChatScreen } from "../features/messages/screens/ChatScreen";
 import { Loading } from "../shared/components";
@@ -46,6 +48,8 @@ export type RootStackParamList = {
   MyRides: undefined;
   MyReservations: undefined;
   ReservationDetails: { bookingId: string };
+  ImmediateRide: undefined;
+  NearbyRequests: undefined;
 };
 
 export type MainTabParamList = {
@@ -224,6 +228,24 @@ export const RootNavigator: React.FC = () => {
               options={{
                 headerShown: true,
                 title: "Modifier mon profil",
+                headerBackTitle: "Retour",
+              }}
+            />
+            <Stack.Screen
+              name="ImmediateRide"
+              component={ImmediateRideScreen}
+              options={{
+                headerShown: true,
+                title: "Trajet immédiat",
+                headerBackTitle: "Retour",
+              }}
+            />
+            <Stack.Screen
+              name="NearbyRequests"
+              component={NearbyRequestsScreen}
+              options={{
+                headerShown: true,
+                title: "Demandes à proximité",
                 headerBackTitle: "Retour",
               }}
             />

@@ -61,7 +61,7 @@ export const RegisterScreen: React.FC = () => {
       });
       Alert.alert(
         "Inscription réussie",
-        "Un email de vérification a été envoyé. Vérifiez votre boite mail avant de vous connecter.",
+        "Un email de vérification a été envoyé. Vérifiez votre boîte mail avant de vous connecter.",
         [{ text: "OK", onPress: () => navigation.navigate("Login") }]
       );
     } catch (error) {
