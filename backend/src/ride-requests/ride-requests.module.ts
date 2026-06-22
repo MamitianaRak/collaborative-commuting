@@ -8,9 +8,7 @@ import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([
-      { name: 'RideRequest', schema: RideRequestSchema },
-    ]),
+    MongooseModule.forFeature([{ name: 'RideRequest', schema: RideRequestSchema }]),
     RidesModule,
     UsersModule,
   ],

@@ -31,7 +31,7 @@ class UserService {
 
   async uploadPhoto(userId: string, imageUri: string, mimeType: string): Promise<UserProfile> {
     const filename = imageUri.split('/').pop() || 'photo.jpg';
-    // eslint-disable-next-line no-undef
+     
     const body = new FormData();
     body.append('photo', { uri: imageUri, name: filename, type: mimeType } as unknown as Blob);
 

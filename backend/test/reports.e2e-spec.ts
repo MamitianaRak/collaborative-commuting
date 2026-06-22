@@ -191,9 +191,7 @@ describe('Reports (e2e)', () => {
     });
 
     it('should reject without authentication', async () => {
-      await request(app.getHttpServer())
-        .post(`/api/users/${reportedId}/block`)
-        .expect(401);
+      await request(app.getHttpServer()).post(`/api/users/${reportedId}/block`).expect(401);
     });
   });
 
@@ -210,7 +208,6 @@ describe('Reports (e2e)', () => {
 
     it('should reject without authentication', async () => {
       await request(app.getHttpServer()).get('/api/users/me/blocked').expect(401);
-
     });
   });
 
@@ -225,9 +222,7 @@ describe('Reports (e2e)', () => {
     });
 
     it('should reject without authentication', async () => {
-      await request(app.getHttpServer())
-        .delete(`/api/users/${reportedId}/block`)
-        .expect(401);
+      await request(app.getHttpServer()).delete(`/api/users/${reportedId}/block`).expect(401);
     });
   });
 });

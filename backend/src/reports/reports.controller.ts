@@ -22,20 +22,14 @@ export class ReportsController {
 
   @Auth()
   @Post(':id/block')
-  async blockUser(
-    @Param('id') blockedId: string,
-    @CurrentUser('_id') blockerId: string,
-  ) {
+  async blockUser(@Param('id') blockedId: string, @CurrentUser('_id') blockerId: string) {
     this.logger.log(`POST /users/${blockedId}/block by ${blockerId}`);
     return this.reportsService.blockUser(blockerId, blockedId);
   }
 
   @Auth()
   @Delete(':id/block')
-  async unblockUser(
-    @Param('id') blockedId: string,
-    @CurrentUser('_id') blockerId: string,
-  ) {
+  async unblockUser(@Param('id') blockedId: string, @CurrentUser('_id') blockerId: string) {
     this.logger.log(`DELETE /users/${blockedId}/block by ${blockerId}`);
     return this.reportsService.unblockUser(blockerId, blockedId);
   }

@@ -24,7 +24,9 @@ const mockPendingRequest = {
   seats: 1,
   status: 'pending',
   expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-  toObject: function () { return { ...this }; },
+  toObject: function () {
+    return { ...this };
+  },
   save: jest.fn().mockResolvedValue(true),
 };
 
@@ -140,10 +142,7 @@ describe('RideRequestsService', () => {
         }),
       });
 
-      const result = await service.getStatus(
-        mockRequestId.toString(),
-        mockPassengerId.toString(),
-      );
+      const result = await service.getStatus(mockRequestId.toString(), mockPassengerId.toString());
       expect(result).toBeDefined();
     });
 
@@ -272,10 +271,7 @@ describe('RideRequestsService', () => {
       rideModel.create.mockResolvedValue(createdRide);
       bookingModel.create.mockResolvedValue(createdBooking);
 
-      const result = await service.confirm(
-        mockRequestId.toString(),
-        mockPassengerId.toString(),
-      );
+      const result = await service.confirm(mockRequestId.toString(), mockPassengerId.toString());
 
       expect(result.status).toBe('proposed');
       expect(rideModel.create).toHaveBeenCalledWith(
@@ -302,10 +298,7 @@ describe('RideRequestsService', () => {
       const resetRequest = { ...mockPendingRequest, status: 'pending' };
       rideRequestModel.findOneAndUpdate.mockResolvedValue(resetRequest);
 
-      const result = await service.reject(
-        mockRequestId.toString(),
-        mockPassengerId.toString(),
-      );
+      const result = await service.reject(mockRequestId.toString(), mockPassengerId.toString());
 
       expect(result.status).toBe('pending');
     });
@@ -326,10 +319,7 @@ describe('RideRequestsService', () => {
       const cancelledRequest = { ...mockPendingRequest, status: 'cancelled' };
       rideRequestModel.findOneAndUpdate.mockResolvedValue(cancelledRequest);
 
-      const result = await service.cancel(
-        mockRequestId.toString(),
-        mockPassengerId.toString(),
-      );
+      const result = await service.cancel(mockRequestId.toString(), mockPassengerId.toString());
 
       expect(result.message).toBe('Ride request cancelled');
     });
