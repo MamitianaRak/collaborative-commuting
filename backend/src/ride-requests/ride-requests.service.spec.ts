@@ -132,26 +132,25 @@ describe('RideRequestsService', () => {
   // ─── GET STATUS ───────────────────────────────────────
 
   describe('getStatus', () => {
-    it('returns the request for its owner', async () => {
-      rideRequestModel.findById.mockReturnValue({
+    const mockFindByIdChain = (resolvedValue: unknown) => ({
+      populate: jest.fn().mockReturnValue({
         populate: jest.fn().mockReturnValue({
-          populate: jest.fn().mockResolvedValue({
-            ...mockPendingRequest,
-            passenger: mockPassengerId,
-          }),
+          populate: jest.fn().mockResolvedValue(resolvedValue),
         }),
-      });
+      }),
+    });
+
+    it('returns the request for its owner', async () => {
+      rideRequestModel.findById.mockReturnValue(
+        mockFindByIdChain({ ...mockPendingRequest, passenger: mockPassengerId }),
+      );
 
       const result = await service.getStatus(mockRequestId.toString(), mockPassengerId.toString());
       expect(result).toBeDefined();
     });
 
     it('throws NotFoundException when request does not exist', async () => {
-      rideRequestModel.findById.mockReturnValue({
-        populate: jest.fn().mockReturnValue({
-          populate: jest.fn().mockResolvedValue(null),
-        }),
-      });
+      rideRequestModel.findById.mockReturnValue(mockFindByIdChain(null));
 
       await expect(
         service.getStatus(mockRequestId.toString(), mockPassengerId.toString()),
@@ -159,14 +158,9 @@ describe('RideRequestsService', () => {
     });
 
     it('throws ForbiddenException when user is not the passenger', async () => {
-      rideRequestModel.findById.mockReturnValue({
-        populate: jest.fn().mockReturnValue({
-          populate: jest.fn().mockResolvedValue({
-            ...mockPendingRequest,
-            passenger: mockPassengerId,
-          }),
-        }),
-      });
+      rideRequestModel.findById.mockReturnValue(
+        mockFindByIdChain({ ...mockPendingRequest, passenger: mockPassengerId }),
+      );
 
       await expect(
         service.getStatus(mockRequestId.toString(), mockDriverId.toString()),
