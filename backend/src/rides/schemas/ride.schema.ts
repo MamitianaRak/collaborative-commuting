@@ -30,6 +30,7 @@ export const RideSchema = new Schema(
     },
     isImmediate: { type: Boolean, default: false },
     expiresAt: { type: Date },
+    subscription: { type: Schema.Types.ObjectId, ref: 'RideSubscription' },
   },
   { timestamps: true },
 );
@@ -40,6 +41,8 @@ RideSchema.index({ destinationLocation: '2dsphere' }, { sparse: true });
 RideSchema.index({ departure: 'text', destination: 'text' });
 
 RideSchema.index({ date: 1, status: 1 });
+
+RideSchema.index({ subscription: 1, date: 1 }, { sparse: true });
 
 RideSchema.index(
   { expiresAt: 1 },
