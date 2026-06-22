@@ -15,6 +15,8 @@ import type { RootStackParamList } from '../../../navigation/RootNavigator';
 import { useAuth } from '../../auth/context/AuthContext';
 import { useMessagesPeer } from '../context/MessagesPeerContext';
 import { useP2PConnection, type P2PMessage } from '../hooks/useP2PConnection';
+import { usePeerCall } from '../hooks/usePeerCall';
+import { CallBar } from '../components/CallBar';
 
 type ChatScreenRouteProp = RouteProp<RootStackParamList, 'Chat'>;
 type ChatScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Chat'>;
@@ -41,6 +43,18 @@ export const ChatScreen: React.FC<Props> = ({ route, navigation }) => {
     myPeerId,
     remotePeerId,
   });
+  const {
+    callStatus,
+    incomingCallerId,
+    isMuted,
+    callDuration,
+    error: callError,
+    startCall,
+    answerCall,
+    rejectCall,
+    endCall,
+    toggleMute,
+  } = usePeerCall({ peer, remotePeerId });
   const [draft, setDraft] = useState('');
 
   useEffect(() => {
@@ -83,6 +97,20 @@ export const ChatScreen: React.FC<Props> = ({ route, navigation }) => {
           Communication temps reel active entre appareils via PeerJS.
         </Text>
       </View>
+
+      <CallBar
+        callStatus={callStatus}
+        incomingCallerId={incomingCallerId}
+        remotePeerId={remotePeerId}
+        callDuration={callDuration}
+        isMuted={isMuted}
+        error={callError}
+        onStartCall={startCall}
+        onAnswerCall={answerCall}
+        onRejectCall={rejectCall}
+        onEndCall={endCall}
+        onToggleMute={toggleMute}
+      />
 
       {error ? (
         <View style={styles.errorBox}>

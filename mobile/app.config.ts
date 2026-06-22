@@ -36,6 +36,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       backgroundColor: "#ffffff",
     },
     edgeToEdgeEnabled: true,
+    permissions: ["RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"],
   },
   web: {
     favicon: "./assets/favicon.png",
