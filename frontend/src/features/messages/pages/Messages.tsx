@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { DataConnection } from 'peerjs';
 import { ChatBox, CallBar } from '../components';
 import { usePeer, useP2PConnection, usePeerCall } from '../hooks';
 import { useAuth } from '../../auth';
@@ -69,7 +70,7 @@ export function MessagesPage() {
   useEffect(() => {
     if (!peer || !peerId) return;
 
-    const handleIncomingConnection = (conn: { peer: string; on: (event: string, cb: (data: unknown) => void) => void }) => {
+    const handleIncomingConnection = (conn: DataConnection) => {
       conn.on('data', (data: unknown) => {
         const payload = data as Record<string, unknown>;
         if (!payload || typeof payload.content !== 'string' || !payload.content.trim()) return;
