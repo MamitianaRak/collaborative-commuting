@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 import { authService } from '../services/auth.service';
+import { pushNotificationsService } from '../../notifications/services/push-notifications.service';
 import type { LoginCredentials, RegisterData } from '../zod-schemas/auth.schemas';
 import type { AuthState } from '../types/auth.types';
 
@@ -46,6 +47,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           isAuthenticated: true,
           isLoading: false,
         });
+        pushNotificationsService.syncToken().catch(() => undefined);
       } else {
         setAuthState((prev) => ({ ...prev, isLoading: false }));
       }
@@ -66,6 +68,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       isAuthenticated: true,
       isLoading: false,
     });
+    pushNotificationsService.syncToken().catch(() => undefined);
   };
 
   const register = async (data: RegisterData): Promise<void> => {
@@ -73,6 +76,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   const logout = async (): Promise<void> => {
+    await pushNotificationsService.unregisterToken().catch(() => undefined);
     await authService.logout();
     setAuthState({
       user: null,

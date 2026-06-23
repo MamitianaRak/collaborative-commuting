@@ -14,6 +14,7 @@ import { CreateRideDto } from './dto/create-ride.dto';
 import { UpdateRideDto } from './dto/update-ride.dto';
 import { SearchRideDto } from './dto/search-ride.dto';
 import { BookRideDto } from './dto/book-ride.dto';
+import { PushService } from '../notifications/push.service';
 
 @Injectable()
 export class RidesService {
@@ -23,6 +24,7 @@ export class RidesService {
     @InjectModel('Ride') private readonly rideModel: Model<RideDocument>,
     @InjectModel('Booking') private readonly bookingModel: Model<BookingDocument>,
     @InjectModel('User') private readonly userModel: Model<UserDocument>,
+    private readonly pushService: PushService,
   ) {}
 
   // ─── CRUD ────────────────────────────────────────────
@@ -330,6 +332,14 @@ export class RidesService {
     this.logger.log(
       `Booking created: ${userId} → ride ${rideId} (${dto.seats} seat(s), status: ${bookingStatus})`,
     );
+
+    this.notifyUser(
+      ride.driver.toString(),
+      'Nouvelle réservation',
+      `${dto.seats} place(s) réservée(s) sur votre trajet ${ride.departure} → ${ride.destination}`,
+      { type: 'booking', rideId },
+    ).catch((error) => this.logger.warn(`Failed to send push notification: ${(error as Error).message}`));
+
     return booking;
   }
 
@@ -354,6 +364,14 @@ export class RidesService {
     await booking.save();
 
     this.logger.log(`Booking approved: ${bookingId} on ride ${rideId} by driver ${driverId}`);
+
+    this.notifyUser(
+      booking.user.toString(),
+      'Réservation confirmée',
+      `Votre réservation pour le trajet ${ride.departure} → ${ride.destination} a été confirmée`,
+      { type: 'booking', rideId },
+    ).catch((error) => this.logger.warn(`Failed to send push notification: ${(error as Error).message}`));
+
     return booking;
   }
 
@@ -378,6 +396,14 @@ export class RidesService {
     await booking.save();
 
     this.logger.log(`Booking rejected: ${bookingId} on ride ${rideId} by driver ${driverId}`);
+
+    this.notifyUser(
+      booking.user.toString(),
+      'Réservation refusée',
+      `Votre réservation pour le trajet ${ride.departure} → ${ride.destination} a été refusée`,
+      { type: 'booking', rideId },
+    ).catch((error) => this.logger.warn(`Failed to send push notification: ${(error as Error).message}`));
+
     return booking;
   }
 
@@ -469,6 +495,19 @@ export class RidesService {
   }
 
   // ─── HELPER ──────────────────────────────────────────
+
+  private async notifyUser(
+    userId: string,
+    title: string,
+    body: string,
+    data?: Record<string, unknown>,
+  ): Promise<void> {
+    const user = await this.userModel.findById(userId).select('pushTokens');
+    if (!user?.pushTokens?.length) {
+      return;
+    }
+    await this.pushService.sendToTokens(user.pushTokens, title, body, data);
+  }
 
   private isRideExpired(ride: RideDocument) {
     const rideDateTime = new Date(ride.date);

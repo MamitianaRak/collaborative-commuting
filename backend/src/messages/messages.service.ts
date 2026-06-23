@@ -12,6 +12,7 @@ import { SendMessageDto } from './dto/send-message.dto';
 import { MarkReadDto } from './dto/mark-read.dto';
 import { UserDocument } from '../users/interfaces/user.interface';
 import { RideDocument } from '../rides/interfaces/ride.interface';
+import { PushService } from '../notifications/push.service';
 
 @Injectable()
 export class MessagesService {
@@ -21,6 +22,7 @@ export class MessagesService {
     @InjectModel('Message') private readonly messageModel: Model<MessageDocument>,
     @InjectModel('User') private readonly userModel: Model<UserDocument>,
     @InjectModel('Ride') private readonly rideModel: Model<RideDocument>,
+    private readonly pushService: PushService,
   ) {}
 
   async getConversations(currentUserId: string): Promise<any[]> {
@@ -129,6 +131,12 @@ export class MessagesService {
 
     this.logger.log(`Message sent by ${currentUserId} (messageId: ${message._id})`);
 
+    if (dto.receiverId) {
+      this.notifyNewMessage(currentUserId, dto.receiverId, dto.content).catch((error) =>
+        this.logger.warn(`Failed to send push notification: ${(error as Error).message}`),
+      );
+    }
+
     return this.messageModel
       .findById(message._id)
       .populate('sender', 'firstName lastName photo')
@@ -188,5 +196,29 @@ export class MessagesService {
     }
 
     return messages;
+  }
+
+  private async notifyNewMessage(
+    senderId: string,
+    receiverId: string,
+    content: string,
+  ): Promise<void> {
+    const [sender, receiver] = await Promise.all([
+      this.userModel.findById(senderId).select('firstName lastName'),
+      this.userModel.findById(receiverId).select('pushTokens'),
+    ]);
+
+    if (!receiver?.pushTokens?.length) {
+      return;
+    }
+
+    const senderName = [sender?.firstName, sender?.lastName].filter(Boolean).join(' ').trim();
+
+    await this.pushService.sendToTokens(
+      receiver.pushTokens,
+      senderName || 'Nouveau message',
+      content,
+      { type: 'message', senderId },
+    );
   }
 }

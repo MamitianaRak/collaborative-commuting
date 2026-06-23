@@ -28,6 +28,7 @@ export interface UserDocument extends Document {
   emailVerificationExpires?: Date;
   phoneVerified: boolean;
   blockedUsers?: Types.ObjectId[];
+  pushTokens?: string[];
   preferences?: UserPreferences;
   createdAt: Date;
   updatedAt: Date;

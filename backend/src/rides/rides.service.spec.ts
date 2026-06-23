@@ -6,7 +6,12 @@ import {
   BadRequestException,
   ConflictException,
 } from '@nestjs/common';
+jest.mock('expo-server-sdk', () => ({
+  Expo: jest.fn().mockImplementation(() => ({})),
+}));
+
 import { RidesService } from './rides.service';
+import { PushService } from '../notifications/push.service';
 import { Types } from 'mongoose';
 
 const mockRideId = new Types.ObjectId();
@@ -75,6 +80,7 @@ describe('RidesService', () => {
         { provide: getModelToken('Ride'), useValue: mockRideModel },
         { provide: getModelToken('Booking'), useValue: mockBookingModel },
         { provide: getModelToken('User'), useValue: mockUserModel },
+        { provide: PushService, useValue: { sendToTokens: jest.fn() } },
       ],
     }).compile();
 

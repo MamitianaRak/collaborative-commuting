@@ -5,6 +5,7 @@ import { MessagesService } from './messages.service';
 import { MessageSchema } from './schemas/message.schema';
 import { UserSchema } from '../users/schemas/user.schema';
 import { RideSchema } from '../rides/schemas/ride.schema';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { RideSchema } from '../rides/schemas/ride.schema';
       { name: 'User', schema: UserSchema },
       { name: 'Ride', schema: RideSchema },
     ]),
+    NotificationsModule,
   ],
   controllers: [MessagesController],
   providers: [MessagesService],

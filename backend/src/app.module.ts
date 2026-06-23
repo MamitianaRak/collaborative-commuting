@@ -13,6 +13,7 @@ import { MatchesModule } from './matches/matches.module';
 import { MessagesModule } from './messages/messages.module';
 import { PaymentsModule } from './payments/payments.module';
 import { ReportsModule } from './reports/reports.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { RideRequestsModule } from './ride-requests/ride-requests.module';
 
 @Module({
@@ -39,6 +40,7 @@ import { RideRequestsModule } from './ride-requests/ride-requests.module';
     MessagesModule,
     PaymentsModule,
     ReportsModule,
+    NotificationsModule,
     RideRequestsModule,
   ],
   controllers: [AppController, TestController],

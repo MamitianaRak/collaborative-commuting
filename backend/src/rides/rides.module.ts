@@ -8,6 +8,7 @@ import { RideSchema } from './schemas/ride.schema';
 import { BookingSchema } from './schemas/booking.schema';
 import { RideSubscriptionSchema } from './schemas/ride-subscription.schema';
 import { UsersModule } from '../users/users.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { UsersModule } from '../users/users.module';
       { name: 'RideSubscription', schema: RideSubscriptionSchema },
     ]),
     UsersModule,
+    NotificationsModule,
   ],
   // RideSubscriptionsController must be registered before RidesController so that
   // /rides/subscriptions isn't matched by RidesController's `@Get(':id')` route.
