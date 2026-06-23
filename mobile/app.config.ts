@@ -25,6 +25,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         enableGooglePay: true,
       },
     ],
+    "expo-notifications",
   ],
   ios: {
     supportsTablet: true,
@@ -49,5 +50,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     apiTimeout: Number(process.env.API_TIMEOUT) || 10000,
     peerHost: process.env.PEER_HOST || "localhost",
     peerPort: Number(process.env.PEER_PORT) || 5000,
+    eas: {
+      projectId: "f0737c32-81cc-41b2-9744-393a5b726da2",
+    },
   },
 });

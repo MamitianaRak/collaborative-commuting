@@ -22,6 +22,7 @@ export const UserSchema = new Schema(
     emailVerificationExpires: { type: Date },
     phoneVerified: { type: Boolean, default: false },
     blockedUsers: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    pushTokens: [{ type: String }],
     preferences: {
       music: { type: Boolean, default: false },
       silence: { type: Boolean, default: false },

@@ -13,6 +13,7 @@ import { MatchesModule } from './matches/matches.module';
 import { MessagesModule } from './messages/messages.module';
 import { PaymentsModule } from './payments/payments.module';
 import { ReportsModule } from './reports/reports.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { ReportsModule } from './reports/reports.module';
     MessagesModule,
     PaymentsModule,
     ReportsModule,
+    NotificationsModule,
   ],
   controllers: [AppController, TestController],
   providers: [AppService],
