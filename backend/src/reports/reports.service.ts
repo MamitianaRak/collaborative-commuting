@@ -39,7 +39,9 @@ export class ReportsService {
     // Vérifier qu'ils ont eu un trajet en commun
     const hasSharedRide = await this.hasSharedRide(reporterId, reportedId);
     if (!hasSharedRide) {
-      throw new BadRequestException('Vous ne pouvez signaler que des utilisateurs avec qui vous avez voyagé');
+      throw new BadRequestException(
+        'Vous ne pouvez signaler que des utilisateurs avec qui vous avez voyagé',
+      );
     }
 
     const existing = await this.reportModel.findOne({
@@ -97,7 +99,9 @@ export class ReportsService {
 
     const hasSharedRide = await this.hasSharedRide(blockerId, blockedId);
     if (!hasSharedRide) {
-      throw new BadRequestException('Vous ne pouvez bloquer que des utilisateurs avec qui vous avez voyagé');
+      throw new BadRequestException(
+        'Vous ne pouvez bloquer que des utilisateurs avec qui vous avez voyagé',
+      );
     }
 
     const blocker = await this.userModel.findById(blockerId);
@@ -105,9 +109,7 @@ export class ReportsService {
       throw new NotFoundException('Utilisateur introuvable');
     }
 
-    const alreadyBlocked = blocker.blockedUsers?.some(
-      (id) => id.toString() === blockedId,
-    );
+    const alreadyBlocked = blocker.blockedUsers?.some((id) => id.toString() === blockedId);
     if (alreadyBlocked) {
       throw new ConflictException('Cet utilisateur est déjà bloqué');
     }

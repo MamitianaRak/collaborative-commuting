@@ -29,6 +29,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ],
   ios: {
     supportsTablet: true,
+    bundleIdentifier: "com.anonymous.covoithub",
   },
   android: {
     package: "com.anonymous.covoithub",

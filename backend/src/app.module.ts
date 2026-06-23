@@ -14,6 +14,7 @@ import { MessagesModule } from './messages/messages.module';
 import { PaymentsModule } from './payments/payments.module';
 import { ReportsModule } from './reports/reports.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { RideRequestsModule } from './ride-requests/ride-requests.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { NotificationsModule } from './notifications/notifications.module';
     PaymentsModule,
     ReportsModule,
     NotificationsModule,
+    RideRequestsModule,
   ],
   controllers: [AppController, TestController],
   providers: [AppService],

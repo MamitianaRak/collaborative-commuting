@@ -36,7 +36,9 @@ const mockUserModel = {
 };
 
 const mockRideModel = {
-  find: jest.fn().mockReturnValue({ select: jest.fn().mockResolvedValue([{ _id: new Types.ObjectId() }]) }),
+  find: jest
+    .fn()
+    .mockReturnValue({ select: jest.fn().mockResolvedValue([{ _id: new Types.ObjectId() }]) }),
 };
 
 const mockBookingModel = {
@@ -105,11 +107,9 @@ describe('ReportsService', () => {
       mockBookingModel.findOne.mockResolvedValue(null);
 
       await expect(
-        service.reportUser(
-          mockReporterId.toString(),
-          mockReportedId.toString(),
-          { reason: ReportReason.NO_SHOW },
-        ),
+        service.reportUser(mockReporterId.toString(), mockReportedId.toString(), {
+          reason: ReportReason.NO_SHOW,
+        }),
       ).rejects.toThrow(BadRequestException);
     });
 
@@ -117,11 +117,9 @@ describe('ReportsService', () => {
       mockUserModel.findById.mockResolvedValue(null);
 
       await expect(
-        service.reportUser(
-          mockReporterId.toString(),
-          mockReportedId.toString(),
-          { reason: ReportReason.NO_SHOW },
-        ),
+        service.reportUser(mockReporterId.toString(), mockReportedId.toString(), {
+          reason: ReportReason.NO_SHOW,
+        }),
       ).rejects.toThrow(NotFoundException);
     });
 
@@ -130,11 +128,9 @@ describe('ReportsService', () => {
       mockReportModel.findOne.mockResolvedValue(mockReport);
 
       await expect(
-        service.reportUser(
-          mockReporterId.toString(),
-          mockReportedId.toString(),
-          { reason: ReportReason.FRAUD },
-        ),
+        service.reportUser(mockReporterId.toString(), mockReportedId.toString(), {
+          reason: ReportReason.FRAUD,
+        }),
       ).rejects.toThrow(ConflictException);
     });
   });
@@ -148,15 +144,11 @@ describe('ReportsService', () => {
         .mockResolvedValueOnce(mockUser(mockBlockerId, []));
       mockUserModel.findByIdAndUpdate.mockResolvedValue(true);
 
-      const result = await service.blockUser(
-        mockBlockerId.toString(),
-        mockBlockedId.toString(),
-      );
+      const result = await service.blockUser(mockBlockerId.toString(), mockBlockedId.toString());
 
-      expect(mockUserModel.findByIdAndUpdate).toHaveBeenCalledWith(
-        mockBlockerId.toString(),
-        { $addToSet: { blockedUsers: mockBlockedId.toString() } },
-      );
+      expect(mockUserModel.findByIdAndUpdate).toHaveBeenCalledWith(mockBlockerId.toString(), {
+        $addToSet: { blockedUsers: mockBlockedId.toString() },
+      });
       expect(result.message).toBeDefined();
     });
 
@@ -179,9 +171,7 @@ describe('ReportsService', () => {
     it('should throw ConflictException when user is already blocked', async () => {
       mockUserModel.findById
         .mockResolvedValueOnce(mockUser(mockBlockedId))
-        .mockResolvedValueOnce(
-          mockUser(mockBlockerId, [mockBlockedId]),
-        );
+        .mockResolvedValueOnce(mockUser(mockBlockerId, [mockBlockedId]));
 
       await expect(
         service.blockUser(mockBlockerId.toString(), mockBlockedId.toString()),
@@ -193,20 +183,14 @@ describe('ReportsService', () => {
 
   describe('unblockUser', () => {
     it('should unblock a user successfully', async () => {
-      mockUserModel.findById.mockResolvedValue(
-        mockUser(mockBlockerId, [mockBlockedId]),
-      );
+      mockUserModel.findById.mockResolvedValue(mockUser(mockBlockerId, [mockBlockedId]));
       mockUserModel.findByIdAndUpdate.mockResolvedValue(true);
 
-      const result = await service.unblockUser(
-        mockBlockerId.toString(),
-        mockBlockedId.toString(),
-      );
+      const result = await service.unblockUser(mockBlockerId.toString(), mockBlockedId.toString());
 
-      expect(mockUserModel.findByIdAndUpdate).toHaveBeenCalledWith(
-        mockBlockerId.toString(),
-        { $pull: { blockedUsers: mockBlockedId.toString() } },
-      );
+      expect(mockUserModel.findByIdAndUpdate).toHaveBeenCalledWith(mockBlockerId.toString(), {
+        $pull: { blockedUsers: mockBlockedId.toString() },
+      });
       expect(result.message).toBeDefined();
     });
   });

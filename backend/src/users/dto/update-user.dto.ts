@@ -1,4 +1,11 @@
-import { IsString, IsOptional, IsBoolean, MaxLength, Matches, ValidateNested } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsBoolean,
+  MaxLength,
+  Matches,
+  ValidateNested,
+} from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 
 export class UpdatePreferencesDto {

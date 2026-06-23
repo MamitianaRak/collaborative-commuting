@@ -8,12 +8,17 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
-import { Search, PlusCircle } from "lucide-react-native";
+import { Search, PlusCircle, Zap, Navigation } from "lucide-react-native";
 import { useAuth } from "../../auth/context/AuthContext";
 import { colors } from "../../../shared/theme";
-import type { MainTabParamList } from "../../../navigation/RootNavigator";
+import type { MainTabParamList, RootStackParamList } from "../../../navigation/RootNavigator";
+import type { CompositeNavigationProp } from "@react-navigation/native";
+import type { StackNavigationProp } from "@react-navigation/stack";
 
-type HomeNavigationProp = BottomTabNavigationProp<MainTabParamList, "Home">;
+type HomeNavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<MainTabParamList, "Home">,
+  StackNavigationProp<RootStackParamList>
+>;
 
 export const HomeScreen: React.FC = () => {
   const { user } = useAuth();
@@ -52,6 +57,29 @@ export const HomeScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
 
+      <View style={[styles.quickActions, styles.secondRow]}>
+        <TouchableOpacity
+          style={[styles.actionCard, styles.immediateCard]}
+          onPress={() => navigation.navigate("ImmediateRide")}
+        >
+          <View style={[styles.actionIconContainer, styles.immediateIcon]}>
+            <Zap size={28} color="#15803d" />
+          </View>
+          <Text style={styles.actionTitle}>Maintenant</Text>
+          <Text style={styles.actionDescription}>Trajet immédiat</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.actionCard}
+          onPress={() => navigation.navigate("NearbyRequests")}
+        >
+          <View style={styles.actionIconContainer}>
+            <Navigation size={28} color={colors.primary[600]} />
+          </View>
+          <Text style={styles.actionTitle}>Demandes</Text>
+          <Text style={styles.actionDescription}>Passagers proches</Text>
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 };
@@ -113,6 +141,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.gray[400],
     marginTop: 4,
+  },
+  secondRow: {
+    marginTop: 12,
+  },
+  immediateCard: {
+    borderWidth: 1,
+    borderColor: "#bbf7d0",
+  },
+  immediateIcon: {
+    backgroundColor: "#dcfce7",
   },
   statsSection: {
     margin: 16,

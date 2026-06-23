@@ -144,7 +144,7 @@ export class RidesService {
         const blockedByDriverIds = driversWhoBlockedUser.map((u) => u._id);
         if (query.driver) {
           (query.driver as Record<string, unknown>)['$nin'] = [
-            ...((query.driver as Record<string, unknown>)['$nin'] as unknown[] || []),
+            ...(((query.driver as Record<string, unknown>)['$nin'] as unknown[]) || []),
             ...blockedByDriverIds,
           ];
         } else {
