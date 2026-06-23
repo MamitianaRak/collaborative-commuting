@@ -136,7 +136,7 @@ export const RideDetailsScreen: React.FC = () => {
     const driverPeerId = await peerService.getPeerByUserId(ride.driver._id);
     const driverName = `${ride.driver.firstName} ${ride.driver.lastName}`.trim();
     if (driverPeerId) {
-      navigation.navigate("Chat", { peerId: driverPeerId, peerName: driverName });
+      navigation.navigate("Chat", { peerId: driverPeerId, peerName: driverName, rideId });
     } else {
       Alert.alert("Indisponible", "Le conducteur n'est pas connecté pour le moment.");
     }

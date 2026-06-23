@@ -26,7 +26,7 @@ const formatDuration = (seconds: number) => {
 
 export const CallBar: React.FC<CallBarProps> = ({
   callStatus,
-  incomingCallerId,
+  incomingCallerId: _incomingCallerId,
   remotePeerId,
   callDuration,
   isMuted,
@@ -66,14 +66,12 @@ export const CallBar: React.FC<CallBarProps> = ({
         <View style={[styles.row, styles.between]}>
           <View style={styles.row}>
             <PhoneIncoming size={16} color={colors.success} />
-            <Text style={styles.statusText}>
-              Appel entrant de {incomingCallerId?.slice(0, 12)}...
-            </Text>
+            <Text style={styles.statusText}>Appel entrant</Text>
           </View>
           <View style={styles.row}>
             <TouchableOpacity style={[styles.pill, styles.pillSuccess]} onPress={onAnswerCall}>
               <Phone size={14} color={colors.white} />
-              <Text style={styles.pillText}>Répondre</Text>
+              <Text style={styles.pillText}>Décrocher</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.pill, styles.pillDanger]} onPress={onRejectCall}>
               <PhoneOff size={14} color={colors.white} />

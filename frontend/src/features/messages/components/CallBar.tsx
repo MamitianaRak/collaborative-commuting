@@ -25,7 +25,7 @@ const formatDuration = (seconds: number) => {
 
 export function CallBar({
   callStatus,
-  incomingCallerId,
+  incomingCallerId: _incomingCallerId,
   remotePeerId,
   callDuration,
   isMuted,
@@ -81,7 +81,7 @@ export function CallBar({
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 text-sm text-gray-700">
             <PhoneIncoming size={16} className="text-green-600" />
-            Appel entrant de {incomingCallerId?.slice(0, 12)}...
+            Appel entrant
           </span>
           <div className="flex gap-2">
             <button

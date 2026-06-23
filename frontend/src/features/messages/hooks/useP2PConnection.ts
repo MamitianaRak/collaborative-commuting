@@ -10,16 +10,32 @@ export interface P2PMessage {
   timestamp: string;
 }
 
+interface LocationPayload {
+  type: 'location';
+  lat: number;
+  lng: number;
+}
+
+interface RideCompletedPayload {
+  type: 'ride_completed';
+}
+
+type TypedPayload = LocationPayload | RideCompletedPayload;
+
 interface UseP2PConnectionOptions {
   peer: Peer | null;
   myPeerId: string;
   remotePeerId: string;
+  onLocationUpdate?: (lat: number, lng: number) => void;
+  onRideCompleted?: () => void;
 }
 
 export function useP2PConnection({
   peer,
   myPeerId,
   remotePeerId,
+  onLocationUpdate,
+  onRideCompleted,
 }: UseP2PConnectionOptions) {
   const [messages, setMessages] = useState<P2PMessage[]>([]);
   const [isConnected, setIsConnected] = useState(false);
@@ -54,17 +70,36 @@ export function useP2PConnection({
     });
 
     conn.on('data', (data: unknown) => {
-      const msg = data as P2PMessage;
-      if (!msg || typeof msg.content !== 'string' || !msg.content.trim()) {
+      const payload = data as (P2PMessage & Partial<TypedPayload>);
+      if (!payload) return;
+
+      // Handle typed system messages first
+      if (payload.type === 'location') {
+        const loc = payload as unknown as LocationPayload;
+        if (typeof loc.lat === 'number' && typeof loc.lng === 'number') {
+          onLocationUpdate?.(loc.lat, loc.lng);
+        }
         return;
       }
 
-      appendMessage({
+      if (payload.type === 'ride_completed') {
+        onRideCompleted?.();
+        return;
+      }
+
+      // Regular chat message
+      const msg = payload as P2PMessage;
+      if (typeof msg.content !== 'string' || !msg.content.trim()) {
+        return;
+      }
+
+      const normalized: P2PMessage = {
         id: msg.id || `msg-${Date.now()}`,
         sender: msg.sender || remotePeerId || 'unknown',
         content: msg.content,
         timestamp: msg.timestamp || new Date().toISOString(),
-      });
+      };
+      appendMessage(normalized);
       setError(null);
     });
 
@@ -88,7 +123,7 @@ export function useP2PConnection({
       setIsConnected(true);
       setError(null);
     }
-  }, [appendMessage, remotePeerId]);
+  }, [appendMessage, remotePeerId, onLocationUpdate, onRideCompleted]);
 
   const sendMessage = useCallback(
     (content: string) => {
@@ -131,17 +166,18 @@ export function useP2PConnection({
     if (!peer || !myPeerId) return;
 
     const onIncomingConnection = (conn: any) => {
-      if (remotePeerId && conn?.peer && conn.peer !== remotePeerId) {
-        return;
-      }
+      // Accept connection from the active peer (or any peer when no specific peer is set)
+      if (remotePeerId && conn?.peer && conn.peer !== remotePeerId) return;
+      // Let attachConnectionListeners set activeConnectionRef and isConnected
       attachConnectionListeners(conn);
     };
 
     peer.on('connection', onIncomingConnection);
 
+    // Reuse existing open connection if available
     const existingByPeer = (peer as any).connections?.[remotePeerId];
     if (Array.isArray(existingByPeer) && existingByPeer.length > 0) {
-      const existingOpen = existingByPeer.find((conn: any) => conn?.open) || existingByPeer[0];
+      const existingOpen = existingByPeer.find((c: any) => c?.open) ?? existingByPeer[0];
       attachConnectionListeners(existingOpen);
     }
 
@@ -154,10 +190,15 @@ export function useP2PConnection({
     };
   }, [peer, myPeerId, remotePeerId, attachConnectionListeners]);
 
+  const clearMessages = useCallback(() => {
+    setMessages([]);
+  }, []);
+
   return {
     messages,
     isConnected,
     error,
     sendMessage,
+    clearMessages,
   };
 }

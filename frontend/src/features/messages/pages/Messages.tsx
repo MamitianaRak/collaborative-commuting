@@ -1,27 +1,101 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { DataConnection } from 'peerjs';
 import { ChatBox, CallBar } from '../components';
-import { usePeer, useP2PConnection, usePeerCall, type P2PMessage } from '../hooks';
+import { usePeer, useP2PConnection, usePeerCall } from '../hooks';
 import { useAuth } from '../../auth';
-
 import { messageService } from '../services/message.service';
+import { messageStore } from '../services/message-store';
+import type { PopulatedBooking } from '../../rides/types/ride.types';
+
+interface BookingConversation {
+  bookingId: string;
+  rideId: string;
+  departure: string;
+  destination: string;
+  date: string;
+  partnerName: string;
+  partnerId: string;
+  peerId: string;
+}
+
 export function MessagesPage() {
   const { user } = useAuth();
   const userId = user?._id || 'anonymous';
+  const username = user ? `${user.firstName} ${user.lastName}`.trim() : userId;
 
   // Peer initialization
-  const { peer, peerId, connected, error: peerError } = usePeer({ userId });
+  const { peer, peerId, connected, error: peerError } = usePeer({ userId, username });
 
   // State for P2P chat
   const [remotePeerId, setRemotePeerId] = useState('');
-  const [showPeerIdInput, setShowPeerIdInput] = useState(false);
-  const [p2pMessages, setP2pMessages] = useState<P2PMessage[]>([]);
+  const [selectedConversation, setSelectedConversation] = useState<BookingConversation | null>(null);
 
-  // P2P connection hook
-  const { messages: incomingMessages, sendMessage: sendP2PMessage } = useP2PConnection({
+  // State for live driver location and ride completion
+  const [driverPosition, setDriverPosition] = useState<[number, number] | null>(null);
+  const [rideCompleted, setRideCompleted] = useState(false);
+
+  // Bookings conversations state
+  const [bookings, setBookings] = useState<PopulatedBooking[]>([]);
+  const [conversations, setConversations] = useState<BookingConversation[]>([]);
+  const [loadingBookings, setLoadingBookings] = useState(true);
+  const [openingChat, setOpeningChat] = useState<string | null>(null);
+  const [chatError, setChatError] = useState<string | null>(null);
+
+  const handleLocationUpdate = useCallback((lat: number, lng: number) => {
+    setDriverPosition([lat, lng]);
+  }, []);
+
+  const handleRideCompleted = useCallback(() => {
+    setRideCompleted(true);
+  }, []);
+
+  // Ref updated synchronously each render — used by the global listener to find active conversation
+  const currentRemotePeerIdRef = useRef<string>('');
+  currentRemotePeerIdRef.current = remotePeerId;
+
+  // Displayed messages — read from module-level store (keyed by remotePeerId, survives page remount)
+  const [displayMessages, setDisplayMessages] = useState<ReturnType<typeof messageStore.get>>([]);
+
+  // P2P connection hook (outgoing only — incoming handled by global listener below)
+  const { sendMessage: sendP2PMessage, clearMessages } = useP2PConnection({
     peer,
     myPeerId: peerId,
     remotePeerId,
+    onLocationUpdate: handleLocationUpdate,
+    onRideCompleted: handleRideCompleted,
   });
+
+  // Global incoming listener — active as long as MessagesPage is mounted.
+  // Captures ALL messages from any sender, even when no specific chat is open.
+  useEffect(() => {
+    if (!peer || !peerId) return;
+
+    const handleIncomingConnection = (conn: DataConnection) => {
+      conn.on('data', (data: unknown) => {
+        const payload = data as Record<string, unknown>;
+        if (!payload || typeof payload.content !== 'string' || !payload.content.trim()) return;
+        if (payload.type) return; // skip system messages (location, ride_completed)
+        const senderPeerId: string = conn.peer;
+        const msg = {
+          id: typeof payload.id === 'string' ? payload.id : `msg-${senderPeerId}-${Date.now()}`,
+          sender: senderPeerId,
+          content: payload.content,
+          timestamp: typeof payload.timestamp === 'string' ? payload.timestamp : new Date().toISOString(),
+        };
+        messageStore.add(senderPeerId, msg);
+        if (currentRemotePeerIdRef.current === senderPeerId) {
+          setDisplayMessages([...messageStore.get(senderPeerId)]);
+        }
+      });
+    };
+
+    peer.on('connection', handleIncomingConnection);
+    return () => {
+      if (typeof (peer as unknown as { off?: unknown }).off === 'function') {
+        (peer as unknown as { off: (e: string, cb: unknown) => void }).off('connection', handleIncomingConnection);
+      }
+    };
+  }, [peer, peerId]);
 
   // P2P voice call hook
   const {
@@ -38,53 +112,114 @@ export function MessagesPage() {
     toggleMute,
   } = usePeerCall({ peer, remotePeerId });
 
-  // Sync incoming P2P messages
+  // Load confirmed bookings on mount
   useEffect(() => {
-    setP2pMessages((prev) => {
-      const newMessages = incomingMessages.filter(
-        (msg) => !prev.find((m) => m.id === msg.id)
-      );
-      return [...prev, ...newMessages];
-    });
-  }, [incomingMessages]);
+    if (!userId || userId === 'anonymous') return;
+    async function loadBookings() {
+      setLoadingBookings(true);
+      const result = await messageService.getMyBookings(userId);
+      setBookings(result.filter((b) => b.status === 'confirmed'));
+      setLoadingBookings(false);
+    }
+    loadBookings();
+  }, [userId]);
+
+  // When conversation changes: reset hook + load buffered messages from store (keyed by remotePeerId)
+  useEffect(() => {
+    clearMessages();
+    setDriverPosition(null);
+    setRideCompleted(false);
+    setDisplayMessages(remotePeerId ? messageStore.get(remotePeerId) : []);
+  }, [remotePeerId, clearMessages]);
 
   const handleSendMessage = async (content: string) => {
-    if (remotePeerId) {
-      sendP2PMessage(content);
-      // Persist message to backend (MongoDB fallback)
-      const isMongoObjectId = /^[a-f0-9]{24}$/i.test(remotePeerId);
-      if (isMongoObjectId) {
-        try {
-          await messageService.sendMessage(remotePeerId, content);
-        } catch (error) {
-          console.error('Failed to persist message to backend:', error);
-          // Continue anyway - P2P message was sent
-        }
-      }
+    if (!remotePeerId) return;
+    sendP2PMessage(content);
+    // Add sent message to store so it appears in display
+    const sentMsg = {
+      id: `msg-${peerId}-${Date.now()}`,
+      sender: peerId,
+      content,
+      timestamp: new Date().toISOString(),
+    };
+    messageStore.add(remotePeerId, sentMsg);
+    setDisplayMessages([...messageStore.get(remotePeerId)]);
+    // Persist to backend
+    const partnerId = selectedConversation?.partnerId;
+    if (partnerId) {
+      messageService.sendMessage(partnerId, content).catch((err) =>
+        console.error('Failed to persist message:', err)
+      );
     }
+  };
+
+  const handleOpenConversation = async (booking: PopulatedBooking) => {
+    const rideId = booking.ride._id;
+    setOpeningChat(booking._id);
+    setChatError(null);
+
+    try {
+      // Step 1: check chat access and get partner ID
+      const access = await messageService.getChatAccess(rideId);
+      if (!access.allowed) {
+        setChatError('Chat access not allowed for this ride.');
+        setOpeningChat(null);
+        return;
+      }
+
+      // Step 2: get partner's PeerJS peer ID
+      const partnerPeerId = await messageService.getPeerByUserId(access.partnerId);
+
+      const conv: BookingConversation = {
+        bookingId: booking._id,
+        rideId,
+        departure: booking.ride.departure,
+        destination: booking.ride.destination,
+        date: booking.ride.date,
+        partnerName: access.partnerName,
+        partnerId: access.partnerId,
+        peerId: partnerPeerId,
+      };
+
+      setConversations((prev) => {
+        const exists = prev.find((c) => c.bookingId === booking._id);
+        if (exists) return prev;
+        return [...prev, conv];
+      });
+
+      setSelectedConversation(conv);
+      setRemotePeerId(partnerPeerId);
+    } catch (error) {
+      console.error('Failed to open chat:', error);
+      setChatError('Unable to open chat. Please try again.');
+    } finally {
+      setOpeningChat(null);
+    }
+  };
+
+  const handleSelectConversation = (conv: BookingConversation) => {
+    setSelectedConversation(conv);
+    setRemotePeerId(conv.peerId);
+    setChatError(null);
   };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 h-screen bg-white">
-      {/* Sidebar - P2P Connection Info */}
+      {/* Sidebar - Booking Conversations */}
       <div className="md:col-span-1 border-r border-gray-200 overflow-y-auto flex flex-col">
         {/* Peer Connection Status */}
         <div className="p-4 border-b border-gray-200 bg-blue-50">
-          <h1 className="text-xl font-bold mb-2">P2P Messages</h1>
+          <h1 className="text-xl font-bold mb-2">Messages</h1>
           <div className="text-sm">
-            <div className="flex items-center gap-2 mb-2">
+            <div className="flex items-center gap-2">
               <div
                 className={`w-2 h-2 rounded-full ${
                   connected ? 'bg-green-500' : 'bg-red-500'
                 }`}
               />
               <span className={connected ? 'text-green-700' : 'text-red-700'}>
-                {connected ? 'Connected' : 'Disconnected'}
+                {connected ? 'Connecté' : 'Déconnecté'}
               </span>
-            </div>
-            <div className="bg-white p-2 rounded border border-gray-200">
-              <p className="text-xs text-gray-600">Your Peer ID:</p>
-              <p className="text-xs font-mono text-gray-900 break-all">{peerId || 'Loading...'}</p>
             </div>
           </div>
           {peerError && (
@@ -94,50 +229,83 @@ export function MessagesPage() {
           )}
         </div>
 
-        {/* P2P Connection Input */}
-        <div className="p-4 border-b border-gray-200">
-          {showPeerIdInput ? (
-            <div className="space-y-2">
-              <input
-                type="text"
-                placeholder="Paste remote Peer ID..."
-                value={remotePeerId}
-                onChange={(e) => setRemotePeerId(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+        {/* Chat error banner */}
+        {chatError && (
+          <div className="p-3 bg-red-50 border-b border-red-200 text-red-700 text-sm">
+            {chatError}
+          </div>
+        )}
+
+        {/* Already-opened conversations */}
+        {conversations.length > 0 && (
+          <div className="border-b border-gray-200">
+            <p className="px-4 pt-3 pb-1 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Conversations actives
+            </p>
+            {conversations.map((conv) => (
               <button
-                onClick={() => setShowPeerIdInput(false)}
-                className="w-full px-3 py-2 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                key={conv.bookingId}
+                onClick={() => handleSelectConversation(conv)}
+                className={`w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0 ${
+                  selectedConversation?.bookingId === conv.bookingId ? 'bg-blue-50' : ''
+                }`}
               >
-                Connect
+                <p className="font-medium text-sm text-gray-900">{conv.partnerName}</p>
+                <p className="text-xs text-gray-500 truncate">
+                  {conv.departure} → {conv.destination}
+                </p>
               </button>
+            ))}
+          </div>
+        )}
+
+        {/* Confirmed bookings list */}
+        <div className="flex-1 overflow-y-auto">
+          <p className="px-4 pt-3 pb-1 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            Vos trajets confirmés
+          </p>
+          {loadingBookings ? (
+            <div className="p-4 text-center text-gray-400 text-sm">Chargement...</div>
+          ) : bookings.length === 0 ? (
+            <div className="p-4 text-center text-gray-400 text-sm">
+              Aucune réservation confirmée. Réservez un trajet pour commencer à discuter.
             </div>
           ) : (
-            <button
-              onClick={() => setShowPeerIdInput(true)}
-              className="w-full px-3 py-2 text-sm border border-blue-500 text-blue-500 rounded-lg hover:bg-blue-50"
-            >
-              {remotePeerId ? `Connected to ${remotePeerId.slice(0, 8)}...` : 'Connect P2P'}
-            </button>
-          )}
-        </div>
-
-        {/* Info */}
-        <div className="flex-1 flex flex-col items-center justify-center p-4 text-gray-500 text-sm text-center">
-          <p className="mb-2">Share your Peer ID with someone to start chatting</p>
-          {peerId && (
-            <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200 w-full">
-              <p className="text-xs text-gray-600 mb-2">Your ID:</p>
-              <code className="text-xs bg-white p-2 block rounded border border-gray-200 break-all">
-                {peerId}
-              </code>
-            </div>
+            bookings.map((booking) => (
+              <div
+                key={booking._id}
+                className="px-4 py-3 border-b border-gray-100 last:border-b-0"
+              >
+                <p className="font-medium text-sm text-gray-900 truncate">
+                  {booking.ride.departure} → {booking.ride.destination}
+                </p>
+                <p className="text-xs text-gray-500 mb-2">
+                  {new Date(booking.ride.date).toLocaleDateString()} · {booking.seats} seat(s)
+                </p>
+                <button
+                  onClick={() => handleOpenConversation(booking)}
+                  disabled={openingChat === booking._id}
+                  className="text-xs px-3 py-1 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  {openingChat === booking._id ? 'Connexion...' : 'Ouvrir le chat'}
+                </button>
+              </div>
+            ))
           )}
         </div>
       </div>
 
-      {/* Chat View - Using ChatBox Component */}
+      {/* Chat View */}
       <div className="hidden md:flex md:col-span-2 h-screen w-full flex-col">
+        {selectedConversation && (
+          <div className="px-4 py-3 border-b border-gray-200 bg-gray-50">
+            <p className="font-semibold text-gray-900">{selectedConversation.partnerName}</p>
+            <p className="text-xs text-gray-500">
+              {selectedConversation.departure} → {selectedConversation.destination} ·{' '}
+              {new Date(selectedConversation.date).toLocaleDateString()}
+            </p>
+          </div>
+        )}
         <CallBar
           callStatus={callStatus}
           incomingCallerId={incomingCallerId}
@@ -153,13 +321,22 @@ export function MessagesPage() {
           onToggleMute={toggleMute}
         />
         <div className="flex-1 min-h-0">
-          <ChatBox
-            remotePeerId={remotePeerId}
-            messages={p2pMessages}
-            onSendMessage={handleSendMessage}
-            connected={connected}
-            myPeerId={peerId}
-          />
+          {remotePeerId ? (
+            <ChatBox
+              remotePeerId={remotePeerId}
+              messages={displayMessages}
+              onSendMessage={handleSendMessage}
+              connected={connected}
+              myPeerId={peerId}
+              driverPosition={driverPosition}
+              rideCompleted={rideCompleted}
+              partnerName={selectedConversation?.partnerName}
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full text-gray-400 text-sm">
+              Sélectionnez un trajet confirmé pour commencer à discuter
+            </div>
+          )}
         </div>
       </div>
     </div>

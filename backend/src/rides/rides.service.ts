@@ -407,6 +407,20 @@ export class RidesService {
     return booking;
   }
 
+  async completeRide(rideId: string, userId: string): Promise<{ message: string }> {
+    const ride = await this.rideModel.findById(rideId);
+    if (!ride) throw new NotFoundException('Ride not found');
+    if (ride.driver.toString() !== userId.toString())
+      throw new ForbiddenException('Only the driver can complete this ride');
+    if (['completed', 'cancelled'].includes(ride.status)) {
+      throw new BadRequestException(`Ride is already ${ride.status}`);
+    }
+    ride.status = 'completed';
+    await ride.save();
+    this.logger.log(`Ride completed: ${rideId} by driver ${userId}`);
+    return { message: 'Ride completed successfully' };
+  }
+
   async cancelBooking(rideId: string, userId: string): Promise<{ message: string }> {
     const booking = await this.bookingModel.findOne({
       ride: rideId,
@@ -426,6 +440,45 @@ export class RidesService {
   }
 
   // ─── PASSENGERS ──────────────────────────────────────
+
+  async getChatAccess(
+    rideId: string,
+    userId: string,
+  ): Promise<{ allowed: boolean; partnerId?: string; partnerName?: string }> {
+    const ride = await this.rideModel.findById(rideId).populate('driver', 'firstName lastName');
+    if (!ride) throw new NotFoundException('Ride not found');
+
+    if (ride.status === 'completed') return { allowed: false };
+
+    const driver = ride.driver as any;
+    const isDriver = driver._id.toString() === userId.toString();
+
+    if (isDriver) {
+      const booking = await this.bookingModel
+        .findOne({ ride: rideId, status: 'confirmed' })
+        .populate('user', 'firstName lastName');
+      if (!booking) return { allowed: false };
+      const passenger = (booking as any).user;
+      return {
+        allowed: true,
+        partnerId: passenger._id.toString(),
+        partnerName: `${passenger.firstName} ${passenger.lastName}`,
+      };
+    }
+
+    const booking = await this.bookingModel.findOne({
+      ride: rideId,
+      user: userId,
+      status: 'confirmed',
+    });
+    if (!booking) return { allowed: false };
+
+    return {
+      allowed: true,
+      partnerId: driver._id.toString(),
+      partnerName: `${driver.firstName} ${driver.lastName}`,
+    };
+  }
 
   async getRidePassengers(rideId: string) {
     const ride = await this.rideModel.findById(rideId);

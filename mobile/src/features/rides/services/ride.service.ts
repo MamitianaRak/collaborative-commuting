@@ -185,6 +185,18 @@ class RideService {
     const response = await this.apiClient.get(`/rides/${rideId}/passengers`);
     return response.data;
   }
+
+  async completeRide(rideId: string): Promise<{ message: string }> {
+    const response = await this.apiClient.patch<{ message: string }>(`/rides/${rideId}/complete`);
+    return response.data;
+  }
+
+  async getChatAccess(rideId: string): Promise<{ allowed: boolean; partnerId?: string; partnerName?: string }> {
+    const response = await this.apiClient.get<{ allowed: boolean; partnerId?: string; partnerName?: string }>(
+      `/rides/${rideId}/chat-access`,
+    );
+    return response.data;
+  }
 }
 
 export const rideService = new RideService();

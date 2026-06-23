@@ -267,4 +267,152 @@ describe('RidesService', () => {
       ).rejects.toThrow(NotFoundException);
     });
   });
+
+  describe('completeRide', () => {
+    it('marks ride as completed when caller is the driver', async () => {
+      const mockRideDoc = {
+        ...mockRide,
+        driver: mockDriverId,
+        status: 'confirmed',
+        save: jest.fn().mockResolvedValue(undefined),
+      };
+      mockRideModel.findById.mockResolvedValue(mockRideDoc);
+
+      const result = await service.completeRide(mockRideId.toString(), mockDriverId.toString());
+
+      expect(mockRideDoc.status).toBe('completed');
+      expect(mockRideDoc.save).toHaveBeenCalled();
+      expect(result).toEqual({ message: 'Ride completed successfully' });
+    });
+
+    it('throws ForbiddenException when caller is not the driver', async () => {
+      const mockRideDoc = { ...mockRide, driver: mockDriverId, status: 'confirmed' };
+      mockRideModel.findById.mockResolvedValue(mockRideDoc);
+
+      await expect(
+        service.completeRide(mockRideId.toString(), mockUserId.toString()),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('throws NotFoundException when ride does not exist', async () => {
+      mockRideModel.findById.mockResolvedValue(null);
+
+      await expect(
+        service.completeRide(mockRideId.toString(), mockDriverId.toString()),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('throws BadRequestException when ride is already completed', async () => {
+      const mockRideDoc = { ...mockRide, driver: mockDriverId, status: 'completed' };
+      mockRideModel.findById.mockResolvedValue(mockRideDoc);
+
+      await expect(
+        service.completeRide(mockRideId.toString(), mockDriverId.toString()),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('throws BadRequestException when ride is cancelled', async () => {
+      const mockRideDoc = { ...mockRide, driver: mockDriverId, status: 'cancelled' };
+      mockRideModel.findById.mockResolvedValue(mockRideDoc);
+
+      await expect(
+        service.completeRide(mockRideId.toString(), mockDriverId.toString()),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('getChatAccess', () => {
+    const mockPassengerId = new Types.ObjectId();
+    const mockBookingId = new Types.ObjectId();
+
+    it('returns allowed=true with driver info for a passenger with confirmed booking', async () => {
+      const mockRideDoc = {
+        ...mockRide,
+        driver: { _id: mockDriverId, firstName: 'Jean', lastName: 'Dupont' },
+        status: 'confirmed',
+      };
+      const mockBookingDoc = {
+        _id: mockBookingId,
+        ride: mockRideId,
+        user: mockPassengerId,
+        status: 'confirmed',
+      };
+      mockRideModel.findById.mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockRideDoc),
+      });
+      mockBookingModel.findOne.mockResolvedValue(mockBookingDoc);
+
+      const result = await service.getChatAccess(mockRideId.toString(), mockPassengerId.toString());
+
+      expect(result.allowed).toBe(true);
+      expect(result.partnerId).toBe(mockDriverId.toString());
+      expect(result.partnerName).toBe('Jean Dupont');
+    });
+
+    it('returns allowed=true for the driver when a passenger has confirmed booking', async () => {
+      const mockRideDoc = {
+        ...mockRide,
+        driver: { _id: mockDriverId, firstName: 'Jean', lastName: 'Dupont' },
+        status: 'confirmed',
+      };
+      const mockBookingDoc = {
+        _id: mockBookingId,
+        ride: mockRideId,
+        user: { _id: mockPassengerId, firstName: 'Marie', lastName: 'Rakoto' },
+        status: 'confirmed',
+      };
+      mockRideModel.findById.mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockRideDoc),
+      });
+      mockBookingModel.findOne.mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockBookingDoc),
+      });
+
+      const result = await service.getChatAccess(mockRideId.toString(), mockDriverId.toString());
+
+      expect(result.allowed).toBe(true);
+      expect(result.partnerId).toBe(mockPassengerId.toString());
+    });
+
+    it('returns allowed=false when ride is completed', async () => {
+      const mockRideDoc = {
+        ...mockRide,
+        driver: { _id: mockDriverId, firstName: 'Jean', lastName: 'Dupont' },
+        status: 'completed',
+      };
+      mockRideModel.findById.mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockRideDoc),
+      });
+
+      const result = await service.getChatAccess(mockRideId.toString(), mockPassengerId.toString());
+
+      expect(result.allowed).toBe(false);
+    });
+
+    it('returns allowed=false when no confirmed booking found', async () => {
+      const mockRideDoc = {
+        ...mockRide,
+        driver: { _id: mockDriverId, firstName: 'Jean', lastName: 'Dupont' },
+        status: 'confirmed',
+      };
+      mockRideModel.findById.mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockRideDoc),
+      });
+      mockBookingModel.findOne.mockResolvedValue(null);
+
+      const result = await service.getChatAccess(mockRideId.toString(), mockPassengerId.toString());
+
+      expect(result.allowed).toBe(false);
+    });
+
+    it('throws NotFoundException when ride does not exist', async () => {
+      mockRideModel.findById.mockReturnValue({
+        populate: jest.fn().mockResolvedValue(null),
+      });
+
+      await expect(
+        service.getChatAccess(mockRideId.toString(), mockPassengerId.toString()),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
 });
