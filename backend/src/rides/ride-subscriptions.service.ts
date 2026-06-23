@@ -18,10 +18,7 @@ export class RideSubscriptionsService {
     @InjectModel('Ride') private readonly rideModel: Model<RideDocument>,
   ) {}
 
-  async create(
-    userId: string,
-    dto: CreateRideSubscriptionDto,
-  ): Promise<RideSubscriptionDocument> {
+  async create(userId: string, dto: CreateRideSubscriptionDto): Promise<RideSubscriptionDocument> {
     const subscriptionData: Record<string, unknown> = {
       driver: userId,
       departure: dto.departure,

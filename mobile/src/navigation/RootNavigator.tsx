@@ -43,7 +43,7 @@ export type RootStackParamList = {
   EditProfile: undefined;
   MainTabs: undefined;
   Suggestions: undefined;
-  Chat: { peerId: string; peerName?: string };
+  Chat: { peerId: string; peerName?: string; rideId: string };
   RideDetails: { rideId: string };
   MyRides: undefined;
   MyReservations: undefined;

@@ -91,3 +91,17 @@ export interface UserBookingsResponse {
     createdAt?: string;
   }[];
 }
+
+export interface BookingWithRide {
+  _id: string;
+  status: 'pending' | 'confirmed' | 'cancelled';
+  seats: number;
+  ride: {
+    _id: string;
+    departure: string;
+    destination: string;
+    destinationLocation?: { type: string; coordinates: [number, number] };
+    driver: { _id: string; firstName: string; lastName: string; photo?: string } | string;
+    status: string;
+  };
+}

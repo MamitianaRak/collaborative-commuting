@@ -97,6 +97,20 @@ export class RidesController {
     return this.ridesService.cancelBooking(id, userId);
   }
 
+  @Auth()
+  @Patch(':id/complete')
+  async completeRide(@Param('id') id: string, @CurrentUser('_id') userId: string) {
+    this.logger.log(`PATCH /rides/${id}/complete by ${userId}`);
+    return this.ridesService.completeRide(id, userId);
+  }
+
+  @Auth()
+  @Get(':id/chat-access')
+  async getChatAccess(@Param('id') id: string, @CurrentUser('_id') userId: string) {
+    this.logger.log(`GET /rides/${id}/chat-access by ${userId}`);
+    return this.ridesService.getChatAccess(id, userId);
+  }
+
   @Get(':id/passengers')
   async getRidePassengers(@Param('id') id: string) {
     this.logger.log(`GET /rides/${id}/passengers`);

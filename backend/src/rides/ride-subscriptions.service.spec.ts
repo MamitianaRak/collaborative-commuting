@@ -107,9 +107,9 @@ describe('RideSubscriptionsService', () => {
     it('should throw NotFoundException if subscription does not exist', async () => {
       mockSubscriptionModel.findById.mockResolvedValue(null);
 
-      await expect(service.findById(mockSubscriptionId.toString(), mockDriverId.toString())).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.findById(mockSubscriptionId.toString(), mockDriverId.toString()),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw ForbiddenException if user is not the owner', async () => {
