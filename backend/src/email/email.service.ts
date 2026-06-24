@@ -1,29 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
-import * as nodemailer from 'nodemailer';
+import { BrevoClient } from '@getbrevo/brevo';
 
 @Injectable()
 export class EmailService {
-  private readonly transporter: nodemailer.Transporter;
+  private readonly client: BrevoClient;
   private readonly logger = new Logger(EmailService.name);
   private readonly isReal: boolean;
+  private readonly fromEmail = process.env.BREVO_SENDER_EMAIL || 'noreply@covoithub.fr';
+  private readonly fromName = 'CovoitHub';
 
   constructor() {
+    const apiKey = process.env.BREVO_API_KEY || '';
     const isProd = process.env.NODE_ENV === 'production';
-    const hasCredentials = !!process.env.GMAIL_USER && !!process.env.GMAIL_APP_PASSWORD;
-    this.isReal = isProd && hasCredentials;
-
-    if (this.isReal) {
-      this.transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          user: process.env.GMAIL_USER,
-          pass: process.env.GMAIL_APP_PASSWORD,
-        },
-      });
-    } else {
-      // Fake transport : log only, no real delivery
-      this.transporter = nodemailer.createTransport({ jsonTransport: true });
-    }
+    this.isReal = isProd && !!apiKey;
+    this.client = new BrevoClient({ apiKey });
   }
 
   async sendVerificationEmail(email: string, token: string): Promise<void> {
@@ -34,11 +24,11 @@ export class EmailService {
     const webUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/auth/verify-email?token=${token}`;
     const mobileUrl = `covoithub://verify-email?token=${token}`;
 
-    await this.transporter.sendMail({
-      from: `"CovoitHub" <${process.env.GMAIL_USER}>`,
-      to: email,
+    await this.client.transactionalEmails.sendTransacEmail({
+      sender: { email: this.fromEmail, name: this.fromName },
+      to: [{ email }],
       subject: 'Vérifiez votre email - CovoitHub',
-      html: `
+      htmlContent: `
         <h2>Bienvenue sur CovoitHub!</h2>
         <p>Cliquez sur le lien ci-dessous pour vérifier votre email:</p>
         <a href="${webUrl}" style="padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">
@@ -52,6 +42,7 @@ export class EmailService {
         <p>Si vous n'avez pas créé de compte, ignorez cet email.</p>
       `,
     });
+    this.logger.log(`Verification email sent to: ${email}`);
   }
 
   async sendPasswordResetEmail(email: string, token: string): Promise<void> {
@@ -61,11 +52,11 @@ export class EmailService {
     }
     const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/auth/reset-password?token=${token}`;
 
-    await this.transporter.sendMail({
-      from: `"CovoitHub" <${process.env.GMAIL_USER}>`,
-      to: email,
+    await this.client.transactionalEmails.sendTransacEmail({
+      sender: { email: this.fromEmail, name: this.fromName },
+      to: [{ email }],
       subject: 'Réinitialiser votre mot de passe - CovoitHub',
-      html: `
+      htmlContent: `
         <h2>Réinitialisation du mot de passe</h2>
         <p>Cliquez sur le lien ci-dessous pour réinitialiser votre mot de passe:</p>
         <a href="${resetUrl}" style="padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">
@@ -74,5 +65,6 @@ export class EmailService {
         <p>Ce lien expire dans 1 heure.</p>
       `,
     });
+    this.logger.log(`Password reset email sent to: ${email}`);
   }
 }
