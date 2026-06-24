@@ -5,7 +5,7 @@ Feature: Create ride
 
   Scenario: Create ride successfully
     Given I am authenticated with fixture "auth/login-success.json"
-    And I intercept GET "**/nominatim/search**" with fixture "rides/location-suggestions.json" as "locationSearch"
+    And I intercept GET "https://nominatim.openstreetmap.org/search**" with fixture "rides/location-suggestions.json" as "locationSearch"
     And I intercept POST "**/api/rides" with fixture "rides/create-success.json" as "createRideRequest"
     And I intercept GET "**/api/users/*/rides" with fixture "user/user-rides-with-created-ride.json" as "dashboardRidesRequest"
     And I intercept GET "**/api/users/*/bookings" with fixture "user/user-bookings.json" as "dashboardBookingsRequest"

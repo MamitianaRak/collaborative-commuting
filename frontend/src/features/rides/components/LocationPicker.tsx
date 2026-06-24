@@ -92,7 +92,7 @@ const LocationPicker = ({
       setIsSearching(true);
       try {
         const res = await fetch(
-          `/nominatim/search?format=json&q=${encodeURIComponent(q)}&limit=5&countrycodes=fr&accept-language=fr`,
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=5&countrycodes=fr&accept-language=fr`,
         );
 
         if (!res.ok) {
