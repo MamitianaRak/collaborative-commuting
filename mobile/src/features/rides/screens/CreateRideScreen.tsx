@@ -468,8 +468,11 @@ export const CreateRideScreen: React.FC = () => {
                     ]}
                     placeholder="1"
                     placeholderTextColor={colors.gray[400]}
-                    value={String(value)}
-                    onChangeText={(text) => onChange(Number(text))}
+                    value={isNaN(value) ? "" : String(value)}
+                    onChangeText={(text) => {
+                      const digits = text.replace(/[^0-9]/g, "");
+                      onChange(digits === "" ? 0 : parseInt(digits, 10));
+                    }}
                     onBlur={onBlur}
                     keyboardType="number-pad"
                     editable={!isBusy}
@@ -493,8 +496,17 @@ export const CreateRideScreen: React.FC = () => {
                     style={[styles.input, errors.price && styles.inputError]}
                     placeholder="0"
                     placeholderTextColor={colors.gray[400]}
-                    value={String(value)}
-                    onChangeText={(text) => onChange(Number(text))}
+                    value={isNaN(value) ? "" : String(value)}
+                    onChangeText={(text) => {
+                      const cleaned = text
+                        .replace(/[^0-9.]/g, "")
+                        .replace(/(\..*?)\..*/g, "$1");
+                      onChange(
+                        cleaned === "" || cleaned === "."
+                          ? 0
+                          : parseFloat(cleaned)
+                      );
+                    }}
                     onBlur={onBlur}
                     keyboardType="decimal-pad"
                     editable={!isBusy}

@@ -237,9 +237,15 @@ export const NearbyRequestsScreen: React.FC = () => {
             <TextInput
               style={styles.priceInput}
               value={priceInput}
-              onChangeText={setPriceInput}
+              onChangeText={(text) =>
+                setPriceInput(
+                  text
+                    .replace(/[^0-9.]/g, "")
+                    .replace(/(\..*?)\..*/g, "$1")
+                )
+              }
               placeholder="Ex: 15"
-              keyboardType="numeric"
+              keyboardType="decimal-pad"
               placeholderTextColor={colors.gray[400]}
               autoFocus
             />
@@ -248,7 +254,9 @@ export const NearbyRequestsScreen: React.FC = () => {
             <TextInput
               style={[styles.priceInput, styles.seatsInput]}
               value={seatsInput}
-              onChangeText={setSeatsInput}
+              onChangeText={(text) =>
+                setSeatsInput(text.replace(/[^0-9]/g, ""))
+              }
               placeholder="1"
               keyboardType="number-pad"
               placeholderTextColor={colors.gray[400]}
