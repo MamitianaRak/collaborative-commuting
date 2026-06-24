@@ -126,8 +126,10 @@ export const SuggestionsScreen: React.FC = () => {
               <TextInput
                 style={styles.inlineInputShell}
                 value={proximityThreshold}
-                onChangeText={setProximityThreshold}
-                keyboardType="numeric"
+                onChangeText={(text) =>
+                  setProximityThreshold(text.replace(/[^0-9]/g, ""))
+                }
+                keyboardType="number-pad"
                 returnKeyType="done"
               />
             </View>
@@ -136,8 +138,10 @@ export const SuggestionsScreen: React.FC = () => {
               <TextInput
                 style={styles.inlineInputShell}
                 value={maxResults}
-                onChangeText={setMaxResults}
-                keyboardType="numeric"
+                onChangeText={(text) =>
+                  setMaxResults(text.replace(/[^0-9]/g, ""))
+                }
+                keyboardType="number-pad"
                 returnKeyType="done"
               />
             </View>
