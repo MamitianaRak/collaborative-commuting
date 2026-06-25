@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DataConnection } from 'peerjs';
 import { ChatBox, CallBar } from '../components';
-import { usePeer, useP2PConnection, usePeerCall } from '../hooks';
+import { useP2PConnection, usePeerCall } from '../hooks';
+import { usePeerContext } from '../context/PeerContext';
 import { useAuth } from '../../auth';
 import { messageService } from '../services/message.service';
 import { messageStore } from '../services/message-store';
@@ -21,10 +22,9 @@ interface BookingConversation {
 export function MessagesPage() {
   const { user } = useAuth();
   const userId = user?._id || 'anonymous';
-  const username = user ? `${user.firstName} ${user.lastName}`.trim() : userId;
 
-  // Peer initialization
-  const { peer, peerId, connected, error: peerError } = usePeer({ userId, username });
+  // Peer initialization (global context — active regardless of current page)
+  const { peer, peerId, connected, error: peerError } = usePeerContext();
 
   // State for P2P chat
   const [remotePeerId, setRemotePeerId] = useState('');
@@ -63,6 +63,18 @@ export function MessagesPage() {
     remotePeerId,
     onLocationUpdate: handleLocationUpdate,
     onRideCompleted: handleRideCompleted,
+    // Called when data arrives on the outgoing connection (i.e. the remote replies
+    // back through the same DataChannel we opened). The global peer.on('connection')
+    // listener only fires for *incoming* connections, so without this callback the
+    // reply would be swallowed in useP2PConnection's internal state and never reach
+    // displayMessages / messageStore.
+    onMessage: useCallback(
+      (msg: import('../hooks/useP2PConnection').P2PMessage) => {
+        messageStore.add(remotePeerId, msg);
+        setDisplayMessages([...messageStore.get(remotePeerId)]);
+      },
+      [remotePeerId],
+    ),
   });
 
   // Global incoming listener — active as long as MessagesPage is mounted.
