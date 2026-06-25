@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StripeProvider } from '@stripe/stripe-react-native';
+import Constants from 'expo-constants';
 import { AuthProvider } from './src/features/auth';
 import { RootNavigator } from './src/navigation';
 import { MessagesPeerProvider, useMessagesPeer } from './src/features/messages/context/MessagesPeerContext';
@@ -37,7 +38,7 @@ function AppOverlays() {
 
 export default function App() {
   return (
-    <StripeProvider publishableKey={process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''}>
+    <StripeProvider publishableKey={Constants.expoConfig?.extra?.stripePublishableKey || process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''}>
       <SafeAreaProvider>
         <AuthProvider>
           <MessagesPeerProvider>
