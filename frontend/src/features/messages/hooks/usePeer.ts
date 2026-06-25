@@ -41,12 +41,13 @@ export function usePeer({ userId, username, peerId }: UsePeerOptions) {
       }, delay);
     };
 
-    const newPeer = new Peer(peerId || `user-${userId}`, {
-      host: peerHost,
-      secure: peerSecure,
-      port: peerPort,
-      path: peerPath,
-    });
+    // No fixed ID here: PeerJS generates a random one per connection.
+    // Other clients always resolve our *current* peerId via the backend
+    // (GET /peer/user/:userId), so a stable ID would only risk colliding
+    // with a stale session that the PeerServer hasn't expired yet.
+    const newPeer = peerId
+      ? new Peer(peerId, { host: peerHost, secure: peerSecure, port: peerPort, path: peerPath })
+      : new Peer({ host: peerHost, secure: peerSecure, port: peerPort, path: peerPath });
 
     newPeer.on("open", (id) => {
       registeredId = id;
