@@ -5,6 +5,12 @@ import { messageService } from "../services/message.service";
 const RECOVERABLE_ERRORS = ['network', 'server-error', 'socket-error', 'socket-closed', 'unavailable-id'];
 const MAX_RETRIES = 5;
 
+// Generated client-side rather than left blank: our PeerServer doesn't expose
+// the `/:key/id` generation endpoint PeerJS would otherwise call, which made
+// `new Peer()` (no id) fail with a "server-error" 404.
+const generateRandomPeerId = () =>
+  `peer-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
 interface UsePeerOptions {
   userId: string;
   username?: string;
@@ -41,13 +47,16 @@ export function usePeer({ userId, username, peerId }: UsePeerOptions) {
       }, delay);
     };
 
-    // No fixed ID here: PeerJS generates a random one per connection.
-    // Other clients always resolve our *current* peerId via the backend
-    // (GET /peer/user/:userId), so a stable ID would only risk colliding
-    // with a stale session that the PeerServer hasn't expired yet.
-    const newPeer = peerId
-      ? new Peer(peerId, { host: peerHost, secure: peerSecure, port: peerPort, path: peerPath })
-      : new Peer({ host: peerHost, secure: peerSecure, port: peerPort, path: peerPath });
+    // Random id per connection (not tied to userId): other clients always
+    // resolve our *current* peerId via the backend (GET /peer/user/:userId),
+    // so a stable id would only risk colliding with a stale session the
+    // PeerServer hasn't expired yet.
+    const newPeer = new Peer(peerId || generateRandomPeerId(), {
+      host: peerHost,
+      secure: peerSecure,
+      port: peerPort,
+      path: peerPath,
+    });
 
     newPeer.on("open", (id) => {
       registeredId = id;

@@ -13,6 +13,12 @@ import { peerService } from '../services/message.service';
 const RECOVERABLE_ERRORS = ['network', 'server-error', 'socket-error', 'socket-closed', 'unavailable-id'];
 const MAX_RETRIES = 5;
 
+// Generated client-side rather than left blank: our PeerServer doesn't expose
+// the `/:key/id` generation endpoint PeerJS would otherwise call, which made
+// `new Peer()` (no id) fail with a "server-error" 404.
+const generateRandomPeerId = () =>
+  `peer-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
 const setupWebRTCGlobals = () => {
   if (Platform.OS === 'web') return;
 
@@ -63,20 +69,17 @@ export function usePeer({ userId, username, isDriver, peerId }: UsePeerOptions) 
         const PeerConstructor = peerModule.default ?? peerModule;
         if (isCancelled) return;
 
-        // No fixed ID here: PeerJS generates a random one per connection.
-        // Other clients always resolve our *current* peerId via the backend
-        // (GET /peer/user/:userId), so a stable ID would only risk colliding
-        // with a stale session that the PeerServer hasn't expired yet.
-        const peerOptions = {
+        // Random id per connection (not tied to userId): other clients always
+        // resolve our *current* peerId via the backend (GET /peer/user/:userId),
+        // so a stable id would only risk colliding with a stale session the
+        // PeerServer hasn't expired yet.
+        const newPeer = new PeerConstructor(peerId || generateRandomPeerId(), {
           host: API_CONFIG.PEER_HOST,
           secure: false,
           port: Number(API_CONFIG.PEER_PORT || 5000),
           path: '/peer',
           debug: 2,
-        };
-        const newPeer = peerId
-          ? new PeerConstructor(peerId, peerOptions)
-          : new PeerConstructor(peerOptions);
+        });
 
         newPeer.on('open', (id: string) => {
           setGeneratedPeerId(id);
