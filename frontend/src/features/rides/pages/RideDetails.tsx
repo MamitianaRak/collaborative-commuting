@@ -10,7 +10,7 @@ import { reportService } from "../../users/services/report.service";
 import { rideService } from "../services/ride.service";
 // TODO: import ReportModal from "../../users/components/ReportModal";
 
-type Passenger = { _id: string; firstName: string; lastName: string; photo?: string };
+type Passenger = { _id: string; firstName: string; lastName: string; photo?: string; paymentStatus?: 'unpaid' | 'paid' | 'failed' };
 
 const RideDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -208,9 +208,20 @@ const RideDetails = () => {
                         {passenger.firstName[0]}
                         {passenger.lastName[0]}
                       </div>
-                      <span className="text-sm font-medium text-gray-800">
-                        {passenger.firstName} {passenger.lastName}
-                      </span>
+                      <div>
+                        <span className="text-sm font-medium text-gray-800">
+                          {passenger.firstName} {passenger.lastName}
+                        </span>
+                        <span className={`ml-2 text-xs font-semibold px-2 py-0.5 rounded-full ${
+                          passenger.paymentStatus === 'paid'
+                            ? 'bg-green-100 text-green-700'
+                            : passenger.paymentStatus === 'failed'
+                            ? 'bg-red-100 text-red-600'
+                            : 'bg-yellow-100 text-yellow-700'
+                        }`}>
+                          {passenger.paymentStatus === 'paid' ? 'Payé' : passenger.paymentStatus === 'failed' ? 'Échoué' : 'Non payé'}
+                        </span>
+                      </div>
                     </div>
                     {canBlockPassenger && (
                       <button

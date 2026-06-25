@@ -52,9 +52,10 @@ export interface RideSubscriptionDocument extends Document {
 
 export interface BookingDocument extends Document {
   ride: Types.ObjectId;
-  user: Types.ObjectId;
+  user: Types.ObjectId & { toObject(): Record<string, unknown> };
   seats: number;
   status: 'pending' | 'confirmed' | 'cancelled';
+  paymentStatus: 'unpaid' | 'paid' | 'failed';
   createdAt: Date;
   updatedAt: Date;
 }
