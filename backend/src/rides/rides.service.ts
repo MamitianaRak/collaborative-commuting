@@ -491,7 +491,10 @@ export class RidesService {
       .populate('user', 'firstName lastName photo _id');
 
     this.logger.log(`Fetched passengers for ride ${rideId}`);
-    return bookings.map((b) => b.user);
+    return bookings.map((b) => ({
+      ...b.user.toObject(),
+      paymentStatus: b.paymentStatus,
+    }));
   }
 
   // ─── HELPER ──────────────────────────────────────────
