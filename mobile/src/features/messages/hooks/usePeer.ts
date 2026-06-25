@@ -63,13 +63,20 @@ export function usePeer({ userId, username, isDriver, peerId }: UsePeerOptions) 
         const PeerConstructor = peerModule.default ?? peerModule;
         if (isCancelled) return;
 
-        const newPeer = new PeerConstructor(peerId || `user-${userId}`, {
+        // No fixed ID here: PeerJS generates a random one per connection.
+        // Other clients always resolve our *current* peerId via the backend
+        // (GET /peer/user/:userId), so a stable ID would only risk colliding
+        // with a stale session that the PeerServer hasn't expired yet.
+        const peerOptions = {
           host: API_CONFIG.PEER_HOST,
           secure: false,
           port: Number(API_CONFIG.PEER_PORT || 5000),
           path: '/peer',
           debug: 2,
-        });
+        };
+        const newPeer = peerId
+          ? new PeerConstructor(peerId, peerOptions)
+          : new PeerConstructor(peerOptions);
 
         newPeer.on('open', (id: string) => {
           setGeneratedPeerId(id);
