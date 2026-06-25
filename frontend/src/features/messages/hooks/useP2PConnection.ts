@@ -28,6 +28,7 @@ interface UseP2PConnectionOptions {
   remotePeerId: string;
   onLocationUpdate?: (lat: number, lng: number) => void;
   onRideCompleted?: () => void;
+  onMessage?: (msg: P2PMessage) => void;
 }
 
 export function useP2PConnection({
@@ -36,6 +37,7 @@ export function useP2PConnection({
   remotePeerId,
   onLocationUpdate,
   onRideCompleted,
+  onMessage,
 }: UseP2PConnectionOptions) {
   const [messages, setMessages] = useState<P2PMessage[]>([]);
   const [isConnected, setIsConnected] = useState(false);
@@ -62,6 +64,7 @@ export function useP2PConnection({
 
     (conn as any).__webListenersAttached = true;
     activeConnectionRef.current = conn;
+
 
     conn.on('open', () => {
       activeConnectionRef.current = conn;
@@ -100,6 +103,7 @@ export function useP2PConnection({
         timestamp: msg.timestamp || new Date().toISOString(),
       };
       appendMessage(normalized);
+      onMessage?.(normalized);
       setError(null);
     });
 
@@ -123,7 +127,7 @@ export function useP2PConnection({
       setIsConnected(true);
       setError(null);
     }
-  }, [appendMessage, remotePeerId, onLocationUpdate, onRideCompleted]);
+  }, [appendMessage, remotePeerId, onLocationUpdate, onRideCompleted, onMessage]);
 
   const sendMessage = useCallback(
     (content: string) => {

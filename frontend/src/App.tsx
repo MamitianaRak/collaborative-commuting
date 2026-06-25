@@ -16,11 +16,13 @@ import Profile from './features/users/pages/Profile'
 import Dashboard from './features/users/pages/Dashboard'
 import Suggestions from './features/matches/pages/Suggestions'
 import { MessagesPage } from './features/messages'
+import { PeerProvider } from './features/messages/context/PeerContext'
 import { AuthProvider, ProtectedRoute } from './features/auth'
 
 function App() {
   return (
     <AuthProvider>
+      <PeerProvider>
       <Routes>
         <Route path="/" element={<Layout />}>
           {/* Routes publiques */}
@@ -46,6 +48,7 @@ function App() {
           <Route path="messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
         </Route>
       </Routes>
+      </PeerProvider>
     </AuthProvider>
   )
 }
