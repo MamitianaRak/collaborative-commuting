@@ -1,22 +1,7 @@
-import { createContext, useContext, type ReactNode } from 'react';
-import type Peer from 'peerjs';
+import { type ReactNode } from 'react';
 import { usePeer } from '../hooks';
 import { useAuth } from '../../auth';
-
-interface PeerContextValue {
-  peer: Peer | null;
-  peerId: string;
-  connected: boolean;
-  error: string | null;
-}
-
-const PeerContext = createContext<PeerContextValue | null>(null);
-
-export function usePeerContext(): PeerContextValue {
-  const ctx = useContext(PeerContext);
-  if (!ctx) throw new Error('usePeerContext must be used within PeerProvider');
-  return ctx;
-}
+import { PeerContext } from './usePeerContext';
 
 function PeerInitializer({ children }: { children: ReactNode }) {
   const { user } = useAuth();
