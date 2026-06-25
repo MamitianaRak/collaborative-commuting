@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DataConnection } from 'peerjs';
 import { ChatBox, CallBar } from '../components';
 import { useP2PConnection, usePeerCall } from '../hooks';
-import { usePeerContext } from '../context/PeerContext';
+import { usePeerContext } from '../context/usePeerContext';
 import { useAuth } from '../../auth';
 import { messageService } from '../services/message.service';
 import { messageStore } from '../services/message-store';
